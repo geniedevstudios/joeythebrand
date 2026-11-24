@@ -99,7 +99,7 @@ async function fetchWithRetry(url: string, options: RequestInit, retries = 2, ti
         return response;
       }
       if (i === retries) return response; // Max retries reached
-    } catch (err: any) {
+    } catch (err: unknown) {
       clearTimeout(id);
       if (i === retries) throw err; // Max retries reached
     }

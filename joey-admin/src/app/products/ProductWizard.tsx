@@ -473,7 +473,7 @@ export default function ProductWizard({
                           setIsPublished(false);
                         }}
                       />
-                      /bespoke only
+                      Custom page only
                     </label>
                     <label className="flex cursor-pointer items-center gap-2">
                       <input
@@ -485,7 +485,7 @@ export default function ProductWizard({
                           setIsPublished(true);
                         }}
                       />
-                      Shop and /bespoke
+                      Shop and Custom page
                     </label>
                     <label className="flex cursor-pointer items-center gap-2">
                       <input

@@ -1,40 +1,17 @@
-.page { padding-top: 0; }
+.page { scroll-margin-top: var(--nav-height); }
 
-/* Header */
-.header {
-  position: relative;
-  background: var(--blue-athracite);
-  background-size: cover;
-  background-position: center top;
-  padding: calc(var(--nav-height) + var(--space-3xl)) 0 var(--space-2xl);
-  color: #fff;
+/* Intro */
+.intro {
+  background: var(--color-bg);
+  padding: var(--space-3xl) 0 0;
 }
 
-.header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(39, 43, 54, 0.78) 0%,
-    rgba(39, 43, 54, 0.5) 50%,
-    rgba(145, 126, 113, 0.35) 100%
-  );
-  z-index: 0;
-}
-
-.header > * {
-  position: relative;
-  z-index: 1;
-}
-
-.title {
-  color: #fff;
+.introTitle {
   font-weight: 300;
   margin-top: var(--space-sm);
 }
 
-.subtitle {
+.introSubtitle {
   font-family: var(--font-display);
   font-style: italic;
   color: var(--cinereous);

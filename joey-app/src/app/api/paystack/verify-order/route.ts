@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { Resend } from "resend";
+import { createResendOrderSender, flushDueOrderEmails } from "@/lib/orderEmailOutbox";
 import { verifyAndReconcileOrderPayment } from "@/lib/orderWorkflow";
 
 export const runtime = "nodejs";
@@ -10,16 +10,6 @@ function getSupabaseAdmin() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
   );
-}
-
-function getResendOrderSender() {
-  return {
-    send: (msg: any, options?: { idempotencyKey?: string }) =>
-      new Resend(process.env.RESEND_API_KEY).emails.send(
-        msg,
-        options?.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined,
-      ),
-  };
 }
 
 export async function POST(req: Request) {
@@ -40,11 +30,15 @@ export async function POST(req: Request) {
 
     const result = await verifyAndReconcileOrderPayment({
       supabaseAdmin: getSupabaseAdmin(),
-      emailSender: getResendOrderSender(),
+      emailSender: createResendOrderSender(),
       reference: String(reference).trim(),
       orderId: String(orderId).trim(),
       paystackSecretKey: secret,
     });
+
+    // Retry any other order emails still waiting (e.g. an earlier failed send).
+    const supabaseForFlush = getSupabaseAdmin();
+    after(() => flushDueOrderEmails(supabaseForFlush, "verify-order"));
 
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });

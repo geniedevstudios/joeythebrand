@@ -158,7 +158,6 @@ export default function CartDrawer() {
                             Color: {item.color}
                           </p>
                         )}
-                        {item.combo && <p className={styles.itemVariantText}>Combo: {item.combo}</p>}
                         <p className={styles.itemVariantText}>
                           Size: {formatSizeLabel(item.size, item.fit, item.wearTag)}{item.fit ? ` — ${item.fit} Fit` : ""}
                         </p>

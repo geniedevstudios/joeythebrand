@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 import styles from "./story.module.css";
 import StoryHero from "./StoryHero";
 import FounderSection from "@/components/home/FounderSection";
+import ContactSection from "@/components/contact/ContactSection";
 import { fetchSiteContentForHome } from "@/lib/fetchSiteContentServer";
 import { fetchCollectionsForHome } from "@/lib/fetchCollectionsServer";
 import { DEFAULT_SITE_CONTENT } from "@/lib/dataStore";
@@ -10,7 +11,7 @@ import { DEFAULT_SITE_CONTENT } from "@/lib/dataStore";
 
 export const metadata: Metadata = {
   title: "Our Story",
-  description: "The story behind JOEY THE BRAND — a contemporary fashion house born in Accra, Ghana, built on power, craftsmanship, identity and excellence.",
+  description: "The story behind JOEY THE BRAND — a contemporary fashion house born in Accra, Ghana. Get in touch, send us a message, or find our locations.",
 };
 
 const values = [
@@ -134,24 +135,10 @@ export default async function StoryPage() {
         </div>
       </section>
 
-      {/* CTA Banner */}
-      <section className={styles.ctaBanner}>
-        <div className="container">
-          <div className={styles.ctaInner}>
-            <h2 className={`t-display ${styles.ctaHeading}`}>
-              Power worn well.
-            </h2>
-            <div className={styles.ctaBtns}>
-              <Link href="/shop" className="btn btn-primary btn-lg" id="story-shop-cta">
-                Shop The Collection
-              </Link>
-              <Link href="/contact" className="btn btn-ghost btn-lg" id="story-contact-cta">
-                Get In Touch
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Contact form + store locations (formerly the Contact page) */}
+      <Suspense fallback={null}>
+        <ContactSection />
+      </Suspense>
     </div>
   );
 }

@@ -53,21 +53,22 @@ export default function AdminStyledSelect({
   const [menuLeft, setMenuLeft] = useState(0);
   const [menuWidth, setMenuWidth] = useState(0);
   const [menuMaxH, setMenuMaxH] = useState(320);
+  /** Where the menu portals to: the open <dialog> containing the select, else <body>. */
+  const [portalTarget, setPortalTarget] = useState<Element | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (defaultValue !== undefined && !isControlled) {
-      setInternalValue(defaultValue);
-    }
-  }, [defaultValue, isControlled]);
-
-  useEffect(() => {
-    if (disabled) setOpen(false);
-  }, [disabled]);
+  // Follow a changed defaultValue (uncontrolled use) and close when disabled — adjusted
+  // during render rather than in effects, so there is no extra render with stale state.
+  const [prevDefaultValue, setPrevDefaultValue] = useState(defaultValue);
+  if (defaultValue !== prevDefaultValue) {
+    setPrevDefaultValue(defaultValue);
+    if (defaultValue !== undefined && !isControlled) setInternalValue(defaultValue);
+  }
+  if (disabled && open) setOpen(false);
 
   const measure = useCallback(() => {
     const el = rootRef.current;
@@ -144,12 +145,13 @@ export default function AdminStyledSelect({
 
   function openMenu() {
     setSearch("");
+    setPortalTarget(rootRef.current?.closest("dialog[open]") ?? document.body);
     setOpen(true);
   }
 
   const panel =
     open &&
-    typeof document !== "undefined" &&
+    portalTarget &&
     createPortal(
       <div
         ref={menuRef}
@@ -209,7 +211,7 @@ export default function AdminStyledSelect({
         </ul>
         {visibleOptions.length === 0 && <p role="status" className="px-3.5 py-2.5 text-sm text-zinc-600">No matching options</p>}
       </div>,
-      rootRef.current?.closest("dialog[open]") ?? document.body,
+      portalTarget,
     );
 
   return (

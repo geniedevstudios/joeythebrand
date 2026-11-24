@@ -39,7 +39,6 @@ export function blankColour(defaultSizes: string[]): DraftColour {
     thumbnailUrl: "",
     images: ["", "", ""],
     quantity: 0,
-    combos: [],
     chosenSizes: [...defaultSizes],
     sizeQty: defaultSizes.map((size) => ({ size, quantity: 0 })),
   };
@@ -57,7 +56,7 @@ export function colourwaysFrom(product: Product | null, allSizes: string[]): Dra
   if (!product) return [blankColour(allSizes)];
 
   const colors = (product.variants || []).filter(
-    (v) => (v.type === "color" || !v.type) && v.id !== "fit-combo",
+    (v) => v.type === "color" || !v.type,
   );
   const fallbackSizes = sizesFromProduct(product, allSizes);
 
@@ -102,7 +101,6 @@ export function colourwaysFrom(product: Product | null, allSizes: string[]): Dra
         colorHex: v.colorHex || "",
         thumbnailUrl: thumbnail,
         images,
-        combos: [],
         chosenSizes,
         sizeQty,
       };
@@ -121,7 +119,6 @@ export function colourwaysFrom(product: Product | null, allSizes: string[]): Dra
       thumbnailUrl: main,
       images: [product.hoverImage?.trim() || "", extras[0] || "", extras[1] || ""],
       quantity: product.quantity,
-      combos: [],
       chosenSizes: fallbackSizes,
       sizeQty: fallbackSizes.map((size, idx) => ({
         size,
@@ -192,9 +189,7 @@ export function commitColourways(
     const extra2 = (way.images?.[2] || "").trim();
     const id =
       index === 0
-        ? way.id && way.id !== "fit-combo"
-          ? way.id
-          : "main-color"
+        ? way.id || "main-color"
         : way.id || `color-${index}`;
 
     colourways.push({
@@ -207,7 +202,6 @@ export function commitColourways(
       quantity,
       sizeStock: sizeQty,
       productNameOverride: way.productNameOverride?.trim() || undefined,
-      combos: [],
     });
   }
 

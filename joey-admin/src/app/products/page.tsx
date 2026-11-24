@@ -20,7 +20,7 @@ function isMadeToOrder(product: Product) {
 
 function colourwaysOf(product: Product) {
   const colors = (product.variants || []).filter(
-    (v) => (v.type === "color" || !v.type) && v.id !== "fit-combo",
+    (v) => v.type === "color" || !v.type,
   );
   if (colors.length) return colors;
   return product.image ? [{ id: "main-color", type: "color" as const, name: "", colorHex: "", thumbnailUrl: product.image }] : [];

@@ -14,7 +14,7 @@ const companyLinks = [
   { label: "Story", href: "/story" },
   { label: "Events", href: "/events" },
   { label: "Bespoke", href: "/bespoke" },
-  { label: "Contact", href: "/contact" },
+  { label: "Custom", href: "/custom" },
   { label: "News & Blog", href: "/news" },
   { label: "Report an Issue", href: "/report-issue" },
 ];

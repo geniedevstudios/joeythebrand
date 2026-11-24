@@ -16,7 +16,7 @@ import { getPublicSiteUrl } from "@/lib/emailAssets";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Home - JOEY THE BRAND",
+  title: "Home | JOEY The brand",
   alternates: {
     canonical: "/",
   },

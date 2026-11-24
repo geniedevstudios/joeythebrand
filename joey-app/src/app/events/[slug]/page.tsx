@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const image = event.flyerUrl?.trim() || undefined;
 
   return {
-    title: `${event.title} | Event`,
+    title: event.title,
     description: event.description || "Join us at this JOEY THE BRAND event.",
     alternates: { canonical: `/events/${encodeURIComponent(slug)}` },
     openGraph: {

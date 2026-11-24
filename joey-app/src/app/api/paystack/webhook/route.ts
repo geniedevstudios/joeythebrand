@@ -1,10 +1,11 @@
 import crypto from "crypto";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import BespokeBookingEmail from "@/emails/BespokeBookingEmail";
-import { verifyConsultationPaystackAndNotify } from "@/lib/consultationWorkflow";
+import { verifyConsultationPaystackAndNotify, type EmailMessage } from "@/lib/consultationWorkflow";
 import { verifyAndReconcileOrderPayment } from "@/lib/orderWorkflow";
+import { createResendOrderSender, flushDueOrderEmails } from "@/lib/orderEmailOutbox";
 
 export const runtime = "nodejs";
 
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
   if (bookingIdFromMeta || reference.startsWith("BSP-")) {
     await verifyConsultationPaystackAndNotify({
       supabaseAdmin,
-      emailSender: { send: (msg: any) => new Resend(process.env.RESEND_API_KEY).emails.send(msg) },
+      emailSender: { send: (msg: EmailMessage) => new Resend(process.env.RESEND_API_KEY).emails.send(msg) },
       renderEmail: (props) => BespokeBookingEmail(props),
       brandFromName: "JOEY The brand",
       reference,
@@ -99,17 +100,14 @@ export async function POST(request: Request) {
 
   await verifyAndReconcileOrderPayment({
     supabaseAdmin,
-    emailSender: {
-      send: (msg: any, options?: { idempotencyKey?: string }) =>
-        new Resend(process.env.RESEND_API_KEY).emails.send(
-          msg,
-          options?.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined,
-        ),
-    },
+    emailSender: createResendOrderSender(),
     reference,
     orderId: orderIdFromMeta || undefined,
     paystackSecretKey: secret,
   });
+
+  // Retry any other order emails still waiting (e.g. an earlier failed send).
+  after(() => flushDueOrderEmails(supabaseAdmin, "paystack-webhook"));
 
   return NextResponse.json({ ok: true });
 }

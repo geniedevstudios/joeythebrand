@@ -6,12 +6,11 @@ import Link from "next/link";
 export type AlertStatus = "out" | "low" | "bespoke";
 
 export interface AlertItem {
-  id: string; // unique key, e.g. "product_id-variant_id-combo_id"
+  id: string; // unique key, e.g. "product_id-variant_id"
   productId: string;
   productName: string;
   productImage: string;
   variantName?: string;
-  comboName?: string;
   quantity: number;
   status: AlertStatus;
 }
@@ -47,10 +46,8 @@ export default function InventoryAlertsModal({ isOpen, onClose, alerts }: Invent
                 </div>
                 <div>
                   <h4 className="font-semibold text-zinc-900 text-base">{item.productName}</h4>
-                  {(item.variantName || item.comboName) && (
-                    <p className="text-sm text-zinc-500 font-medium">
-                      {[item.variantName, item.comboName].filter(Boolean).join(" - ")}
-                    </p>
+                  {item.variantName && (
+                    <p className="text-sm text-zinc-500 font-medium">{item.variantName}</p>
                   )}
                 </div>
               </div>

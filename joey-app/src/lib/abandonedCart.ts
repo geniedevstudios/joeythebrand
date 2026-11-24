@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import AbandonedCartEmail from "../emails/AbandonedCartEmail";
 import { getEmailBaseUrl } from "./emailAssets";
 import { DEFAULT_ORDERS_SENDER } from "./orderWorkflow";
@@ -44,10 +45,7 @@ function getIdleMinutes(): number {
 
 
 export async function processAbandonedCartReminders(params: {
-  supabaseAdmin: {
-    from: (table: string) => any;
-    auth: { admin: { getUserById: (id: string) => Promise<any> } };
-  };
+  supabaseAdmin: SupabaseClient;
   emailSender: OrderEmailSender;
   limit?: number;
   idleMinutes?: number;

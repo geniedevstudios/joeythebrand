@@ -14,7 +14,7 @@ export interface SizeStock {
   quantity: number;
 }
 
-export type ProductVariantType = "color" | "fit_combo";
+export type ProductVariantType = "color";
 
 export type ProductFulfillmentMode =
   | "stock_only"
@@ -30,22 +30,6 @@ export type ItemProductionStatus =
   | "quality_check"
   | "ready_for_dispatch";
 
-export interface ProductCombo {
-  id: string;
-  name: string;
-  price: number;
-  thumbnailUrl: string;
-  images: string[];
-  quantity?: number;
-  isOutOfStock?: boolean;
-  fulfillmentMode?: ProductFulfillmentMode;
-  leadDays?: number;
-  bespokeAvailable?: boolean;
-  bespokeLeadDays?: number;
-  nameFormat?: "plus" | "brackets";
-  productNameOverride?: string;
-}
-
 export interface ProductVariant {
   id: string;
   type: ProductVariantType;
@@ -54,7 +38,6 @@ export interface ProductVariant {
   images?: string[];
   name?: string;
   price?: number;
-  combos?: ProductCombo[];
   nameFormat?: "plus" | "brackets";
   quantity?: number;
   sizeStock?: SizeStock[];
@@ -172,7 +155,6 @@ export interface OrderItem {
   name: string;
   color?: string;
   colorHex?: string;
-  combo?: string;
   size: string;
   fit?: string;
   wearTag?: string;
@@ -180,7 +162,6 @@ export interface OrderItem {
   quantity: number;
   image: string;
   variantId?: string;
-  comboId?: string;
   skuKey?: string;
   fulfillmentType?: ItemFulfillmentType;
   isMadeToOrder?: boolean;

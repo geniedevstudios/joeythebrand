@@ -33,6 +33,8 @@ export const STATIC_HEADER_PAGE_HERO_KEYS = [
   "product",
   "report_issue",
   "wishlist",
+  /** Contact page was folded into the bottom of Our Story — no standalone hero any more. */
+  "contact",
 ] as const;
 
 export function isStaticHeaderPageHeroKey(

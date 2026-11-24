@@ -19,7 +19,6 @@ export type OrderItem = {
   size?: string;
   fit?: string;
   color?: string;
-  combo?: string;
   image?: string;
   fulfillmentType?: "ready_to_wear" | "made_to_order";
   isMadeToOrder?: boolean;
@@ -196,7 +195,6 @@ export default function OrderConfirmationEmail({
             item.size
               ? `SIZE ${item.size}${item.fit ? ` (${item.fit})` : ""}`
               : null,
-            item.combo ? `COMBO ${item.combo}` : null,
             `QTY ${item.quantity}`,
             mto ? `MTO · ${lead}D` : null,
           ]

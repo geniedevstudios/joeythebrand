@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { markCheckoutStarted } from "@/lib/unpaidCheckout";
+import { flushDueOrderEmails } from "@/lib/orderEmailOutbox";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,9 @@ export async function POST(req: Request) {
     if (error || !who?.user?.id) {
       return NextResponse.json({ ok: false }, { status: 401 });
     }
+
+    // Send any order emails that are waiting for a retry.
+    after(() => flushDueOrderEmails(getSupabaseAdmin(), "checkout-watch"));
 
     await markCheckoutStarted({
       supabaseAdmin: getSupabaseAdmin(),

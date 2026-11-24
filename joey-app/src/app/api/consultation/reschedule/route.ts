@@ -5,6 +5,7 @@ import BespokeBookingEmail from "@/emails/BespokeBookingEmail";
 import {
   inspectRescheduleProposalToken,
   respondToRescheduleProposal,
+  type EmailMessage,
 } from "@/lib/consultationWorkflow";
 
 export const runtime = "nodejs";
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const result = await respondToRescheduleProposal({
       supabaseAdmin: getSupabaseAdmin(),
-      emailSender: { send: (msg: any) => resend.emails.send(msg) },
+      emailSender: { send: (msg: EmailMessage) => resend.emails.send(msg) },
       renderEmail: (props) => BespokeBookingEmail(props),
       brandFromName: "JOEY The brand",
       token,

@@ -6,6 +6,7 @@ import UrTailorBookingEmail from "@/emails/UrTailorBookingEmail";
 import {
   handleAdminConsultationAction,
   verifyAdminRequest,
+  type EmailMessage,
 } from "@/lib/consultationWorkflow";
 
 export const runtime = "nodejs";
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
 
     const result = await handleAdminConsultationAction({
       supabaseAdmin,
-      emailSender: { send: (msg: any) => resend.emails.send(msg) },
+      emailSender: { send: (msg: EmailMessage) => resend.emails.send(msg) },
       renderEmail: (props) => UrTailorBookingEmail(props),
       brandFromName: "URTAILORSTAILOR",
       baseUrl,

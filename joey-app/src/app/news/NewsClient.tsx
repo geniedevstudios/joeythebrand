@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { NewsSpotlightItem, SiteContent } from "@/lib/types";
 import { dataStore } from "@/lib/dataStore";
 import { useStoreLoading } from "@/hooks/useStoreLoading";
@@ -16,9 +16,6 @@ export default function NewsClient({
   initialSiteContent: SiteContent;
   items: NewsSpotlightItem[];
 }) {
-  const serverItemsRef = useRef(items);
-  serverItemsRef.current = items;
-
   const serverSnap = useMemo(() => [...items], [items]);
 
   const newsItems = useSyncExternalStore(
@@ -32,7 +29,7 @@ export default function NewsClient({
   /** After Realtime/init applies site_content, use store; until then keep SSR list (no flash). */
   const displayItems = dataStore.hasAppliedSiteContentFromRemote()
     ? newsItems
-    : serverItemsRef.current;
+    : items;
 
   const showSkeleton = isStoreLoading && displayItems.length === 0;
 

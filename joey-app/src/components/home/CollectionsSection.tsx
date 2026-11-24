@@ -35,10 +35,9 @@ function TypewriterText({ text, isActive, speed = 25, delay = 0 }: { text: strin
     }
 
     let currentIndex = 0;
-    let timeoutId: ReturnType<typeof setTimeout>;
     let intervalId: ReturnType<typeof setInterval>;
 
-    timeoutId = setTimeout(() => {
+    const timeoutId = setTimeout(() => {
       if (text.length === 0) return;
       setDisplayedText(text.slice(0, 1));
       currentIndex = 1;

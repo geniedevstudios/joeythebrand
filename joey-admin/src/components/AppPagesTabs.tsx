@@ -13,7 +13,7 @@ const PRIMARY = [
   { id: "story", label: "Story", href: "/content/app-pages/about" },
   { id: "bespoke", label: "Bespoke", href: "/content/app-pages/heroes/bespoke" },
   { id: "shop", label: "Shop", href: "/content/app-pages/heroes/shop" },
-  { id: "contact", label: "Contact", href: "/content/app-pages/heroes/contact" },
+  { id: "custom", label: "Custom", href: "/content/app-pages/custom" },
   { id: "cart", label: "Cart", href: "/content/app-pages/heroes/cart" },
   { id: "collection", label: "Collection", href: "/content/app-pages/heroes/collection" },
 ] as const;
@@ -30,10 +30,10 @@ function primaryId(pathname: string): (typeof PRIMARY)[number]["id"] {
   if (pathname.startsWith("/content/app-pages/events")) return "events";
   if (pathname.startsWith("/content/app-pages/news-blog")) return "news";
   if (pathname.startsWith("/content/app-pages/about")) return "story";
+  if (pathname.startsWith("/content/app-pages/custom")) return "custom";
   const heroKey = heroKeyFromPath(pathname);
   if (heroKey === "bespoke") return "bespoke";
   if (heroKey === "shop") return "shop";
-  if (heroKey === "contact") return "contact";
   if (heroKey === "cart") return "cart";
   if (heroKey === "collection") return "collection";
   return "home";

@@ -13,8 +13,9 @@ import GalleryNav, { stepGalleryImage } from "@/components/shop/GalleryNav";
 import ProductNameRow from "@/components/shop/ProductNameLabels";
 import SizeGuideModal, { type SizeGuideKind } from "@/components/SizeGuideModal";
 import ProductSuggestions from "@/components/shop/ProductSuggestions";
+import { seededRandom } from "@/lib/seededShuffle";
 import { formatSizeLabel } from "@/lib/formatSizeLabel";
-import { getVariantStockStatus, getIsSoloUnavailable, getVariantStorefrontSizes } from "@/lib/variantUtils";
+import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes } from "@/lib/variantUtils";
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
 import SizePicker from "@/components/shop/SizePicker";
 import styles from "./ProductClient.module.css";
@@ -71,17 +72,6 @@ const SUGGESTION_PHRASES = [
   "While you're here — don't miss these",
 ];
 
-function seededRandom(seed: string) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) {
-    h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
-  }
-  return () => {
-    h = (h * 1664525 + 1013904223) | 0;
-    return (h >>> 0) / 4294967296;
-  };
-}
-
 export default function ProductClient({ slug }: { slug: string }) {
   const router = useRouter();
   const [selectedSize, setSelectedSize] = useState<string>("");
@@ -90,15 +80,11 @@ export default function ProductClient({ slug }: { slug: string }) {
   const [addStatus, setAddStatus] = useState<"idle" | "adding" | "added">("idle");
   const [activeImage, setActiveImage] = useState<string>("");
   const [activeColorVariantId, setActiveColorVariantId] = useState<string>("main-color");
-  const [activeMode, setActiveMode] = useState<"solo" | "paired">("solo");
-  const [activeComboId, setActiveComboId] = useState<string>("");
   const [quickViewItem, setQuickViewItem] = useState<any>(null);
   const [quickViewSize, setQuickViewSize] = useState("");
   const [quickViewFit, setQuickViewFit] = useState("");
   const [quickViewImage, setQuickViewImage] = useState("");
   const [quickViewColorVariantId, setQuickViewColorVariantId] = useState<string>("main-color");
-  const [quickViewMode, setQuickViewMode] = useState<"solo" | "paired">("solo");
-  const [quickViewComboId, setQuickViewComboId] = useState<string>("");
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
   const products = useSyncExternalStore(dataStore.subscribe, _getProducts, _getEmptyArray);
@@ -125,8 +111,6 @@ export default function ProductClient({ slug }: { slug: string }) {
       setQuickViewFit("Men");
     }
     setQuickViewColorVariantId("main-color");
-    setQuickViewMode("solo");
-    setQuickViewComboId("");
   }, [quickViewItem]);
 
   const getCollectionName = useMemo(() => {
@@ -170,29 +154,18 @@ export default function ProductClient({ slug }: { slug: string }) {
     return colorVariants.find((v: any) => v.id === activeColorVariantId) ?? colorVariants[0];
   }, [colorVariants, activeColorVariantId]);
 
-  const activeCombo = useMemo(() => {
-    if (activeMode !== "paired" || !activeComboId) return null;
-    if (activeComboId === "fit-combo") {
-      return product?.variants?.find((v: any) => v.id === "fit-combo") || null;
-    }
-    return activeColorVariant?.combos?.find((c: any) => c.id === activeComboId) || null;
-  }, [activeMode, activeComboId, activeColorVariant, product]);
 
   const galleryImages = useMemo(() => {
     if (!product) return EMPTY_ARRAY;
     
     let imagesToUse = product.images || [];
 
-    if (activeCombo && activeCombo.images && activeCombo.images.length > 0) {
-      imagesToUse = activeCombo.images;
-    } else if (activeColorVariant && activeColorVariant.id !== "main-color" && activeColorVariant.images && activeColorVariant.images.length > 0) {
+    if (activeColorVariant && activeColorVariant.id !== "main-color" && activeColorVariant.images && activeColorVariant.images.length > 0) {
       imagesToUse = activeColorVariant.images;
-    } else if (activeColorVariant && activeColorVariant.id !== "main-color" && activeColorVariant.combos && activeColorVariant.combos[0]?.images?.length > 0) {
-      imagesToUse = activeColorVariant.combos[0].images;
     }
 
     return imagesToUse.filter((img: string) => img && img.trim() !== "" && img !== product.hoverImage);
-  }, [product, activeColorVariant, activeCombo]);
+  }, [product, activeColorVariant]);
 
   useEffect(() => {
     if (galleryImages.length > 0) {
@@ -223,22 +196,16 @@ export default function ProductClient({ slug }: { slug: string }) {
     return quickViewColorVariants.find((v: any) => v.id === quickViewColorVariantId) ?? quickViewColorVariants[0];
   }, [quickViewColorVariants, quickViewColorVariantId]);
 
-  const quickViewActiveCombo = useMemo(() => {
-    if (quickViewMode !== "paired" || !quickViewComboId || !quickViewActiveColorVariant?.combos) return null;
-    return quickViewActiveColorVariant.combos.find((c: any) => c.id === quickViewComboId);
-  }, [quickViewMode, quickViewComboId, quickViewActiveColorVariant]);
 
   const quickViewGalleryImages = useMemo(() => {
     if (!quickViewItem) return [];
     let imagesToUse = quickViewItem.images || [];
 
-    if (quickViewActiveCombo && quickViewActiveCombo.images && quickViewActiveCombo.images.length > 0) {
-      imagesToUse = quickViewActiveCombo.images;
-    } else if (quickViewActiveColorVariant && quickViewActiveColorVariant.id !== "main-color" && quickViewActiveColorVariant.images && quickViewActiveColorVariant.images.length > 0) {
+    if (quickViewActiveColorVariant && quickViewActiveColorVariant.id !== "main-color" && quickViewActiveColorVariant.images && quickViewActiveColorVariant.images.length > 0) {
       imagesToUse = quickViewActiveColorVariant.images;
     }
     return imagesToUse.filter((img: string) => img !== quickViewItem.hoverImage);
-  }, [quickViewItem, quickViewActiveColorVariant, quickViewActiveCombo]);
+  }, [quickViewItem, quickViewActiveColorVariant]);
 
   const formatPrice = (price: number | string) => {
     if (typeof price === "string") return price;
@@ -265,14 +232,11 @@ export default function ProductClient({ slug }: { slug: string }) {
     );
   }
 
-  const currentCombo = activeCombo;
   const currentColor = activeColorVariant;
 
   const baseStockStatus = getVariantStockStatus(
     product,
     currentColor,
-    currentCombo,
-    activeMode,
     undefined,
     selectedSize || null,
   );
@@ -289,8 +253,6 @@ export default function ProductClient({ slug }: { slug: string }) {
   const quickViewStockStatus = getVariantStockStatus(
     quickViewItem,
     quickViewActiveColorVariant,
-    quickViewActiveCombo,
-    quickViewMode,
     undefined,
     quickViewSize,
   );
@@ -327,16 +289,15 @@ export default function ProductClient({ slug }: { slug: string }) {
       import("@/store/cartStore").then(({ cartStore }) => {
         cartStore.addItem({
           productId: product.id,
-          name: activeCombo?.productNameOverride ? activeCombo.productNameOverride : (activeColorVariant?.id !== "main-color" && activeColorVariant?.productNameOverride ? activeColorVariant.productNameOverride : product.name),
+          name: (activeColorVariant?.id !== "main-color" && activeColorVariant?.productNameOverride ? activeColorVariant.productNameOverride : product.name),
           color: activeColorVariant?.id !== "main-color" ? activeColorVariant?.name : activeColorVariant?.name || undefined,
           colorHex: activeColorVariant?.colorHex,
-          combo: activeCombo ? activeCombo.name : undefined,
           size: selectedSize || "Standard",
           fit: (product.wearTag === "womens" || product.wearTag === "unisex") ? selectedFit : undefined,
           wearTag: product.wearTag,
           price: baseStockStatus.unitPrice,
-          image: activeCombo?.thumbnailUrl || galleryImages[0] || product.image,
-          image2: activeCombo?.images?.[0] || galleryImages[1] || product.images?.[0],
+          image: galleryImages[0] || product.image,
+          image2: galleryImages[1] || product.images?.[0],
           quantity: finalQty,
           maxStock: isMtoOrder ? baseStockStatus.mtoMaxQtyPerOrder : baseStockStatus.availablePhysicalStock,
           availablePhysicalStock: baseStockStatus.availablePhysicalStock,
@@ -348,7 +309,6 @@ export default function ProductClient({ slug }: { slug: string }) {
           isBespoke: isMtoOrder || undefined,
           bespokeLeadDays: isMtoOrder ? currentBespokeLeadDays : undefined,
           variantId: baseStockStatus.variantId !== "base" ? baseStockStatus.variantId : undefined,
-          comboId: baseStockStatus.comboId !== "base" ? baseStockStatus.comboId : undefined,
         });
         
         setAddStatus("added");
@@ -422,15 +382,15 @@ export default function ProductClient({ slug }: { slug: string }) {
                 isOutOfStock={isSelectedOutOfStock}
               >
                 <h1 className={`t-display ${styles.productName}`}>
-                  {activeCombo?.productNameOverride ? activeCombo.productNameOverride : (activeColorVariant && activeColorVariant.id !== "main-color" && activeColorVariant.productNameOverride ? activeColorVariant.productNameOverride : product.name)}
+                  {(activeColorVariant && activeColorVariant.id !== "main-color" && activeColorVariant.productNameOverride ? activeColorVariant.productNameOverride : product.name)}
                 </h1>
               </ProductNameRow>
               
               <div className={styles.priceRow}>
                 <span className={styles.price}>
-                  {formatPrice(activeCombo ? (activeCombo.price || product.price) : product.price)}
+                  {formatPrice(product.price)}
                 </span>
-                {!activeCombo && product.originalPrice && <span className={styles.originalPrice}>{formatPrice(product.originalPrice)}</span>}
+                {product.originalPrice && <span className={styles.originalPrice}>{formatPrice(product.originalPrice)}</span>}
               </div>
 
               <div className={styles.divider} />
@@ -439,7 +399,7 @@ export default function ProductClient({ slug }: { slug: string }) {
                 <p>{product.description}</p>
               </div>
 
-            {colorVariants.length > 0 && (
+            {colorVariants.length > 1 && (
               <div className={styles.colorSelectorSection}>
                 <div className={styles.colorSelectorSwatches}>
                   {colorVariants.map((v: any) => (
@@ -447,22 +407,14 @@ export default function ProductClient({ slug }: { slug: string }) {
                       key={v.id}
                       className={`${styles.colorSelectorBtn} ${activeColorVariant?.id === v.id ? styles.colorSelectorBtnActive : ""}`}
                       style={{ 
-                        backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center", 
-                        opacity: getIsSoloUnavailable(v, product) ? 0.4 : 1,
-                        textDecoration: getIsSoloUnavailable(v, product) ? "line-through" : "none"
+                        backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center", 
+                        opacity: isColorUnavailable(v, product) ? 0.4 : 1,
+                        textDecoration: isColorUnavailable(v, product) ? "line-through" : "none"
                       }}
                       onClick={() => {
                         setActiveColorVariantId(v.id);
                         setSelectedSize("");
                         setQty(1);
-                        const isSoloUnavailable = getIsSoloUnavailable(v, product);
-                        const hasCombos = v.combos && v.combos.length > 0;
-                        if (isSoloUnavailable && hasCombos) {
-                          setActiveMode("paired");
-                          setActiveComboId(v.combos[0].id);
-                        } else if (activeMode === "paired" && hasCombos) {
-                          setActiveComboId(v.combos[0].id);
-                        }
                       }}
                       aria-label={`Select color ${v.colorHex}`}
                       title={v.name || "Color"}
@@ -472,119 +424,7 @@ export default function ProductClient({ slug }: { slug: string }) {
               </div>
             )}
 
-            {activeColorVariant && activeColorVariant.combos && activeColorVariant.combos.length > 0 && (
-                  <div className={styles.comboSelectorSection} style={{ marginTop: "1rem" }}>
-                    <span className={styles.colorSelectorLabel} style={{ display: "block", marginBottom: "0.5rem" }}>Fit Combo:</span>
-                    <div className={styles.comboToggles} style={{ display: "flex", gap: "1rem", marginBottom: "0.75rem" }}>
-                      <button
-                        type="button"
-                        onClick={() => { setActiveMode("solo"); setActiveComboId(""); }}
-                        style={{ 
-                          padding: "0.25rem 0", 
-                          borderBottom: activeMode === "solo" ? "2px solid #000" : "2px solid transparent",
-                          color: activeMode === "solo" ? "#000" : "#888",
-                          fontWeight: activeMode === "solo" ? 600 : 400,
-                          background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                        }}
-                      >
-                        Original
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveMode("paired")}
-                        style={{ 
-                          padding: "0.25rem 0", 
-                          borderBottom: activeMode === "paired" ? "2px solid #000" : "2px solid transparent",
-                          color: activeMode === "paired" ? "#000" : "#888",
-                          fontWeight: activeMode === "paired" ? 600 : 400,
-                          background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                        }}
-                      >
-                        Options
-                      </button>
-                    </div>
-                    
-                    {activeMode === "paired" && (
-                      <div className={styles.comboThumbnails} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                        {activeColorVariant.combos.map((combo: any) => (
-                          <button
-                            key={combo.id}
-                            onClick={() => setActiveComboId(combo.id)}
-                            style={{
-                              width: "48px", height: "48px", borderRadius: "4px", overflow: "hidden",
-                              border: activeComboId === combo.id ? "2px solid #000" : "1px solid #e5e5e5",
-                              padding: 0, background: "none", cursor: "pointer", position: "relative",
-                              opacity: (combo.isOutOfStock || (typeof combo.quantity === "number" && combo.quantity <= 0)) ? 0.4 : 1
-                            }}
-                            title={combo.name}
-                          >
-                            {combo.thumbnailUrl ? (
-                              <img src={combo.thumbnailUrl} alt={combo.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                            ) : (
-                              <div style={{ width: "100%", height: "100%", background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px" }}>{combo.name.slice(0, 2)}</div>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
 
-            {product.variants?.some((v: any) => v.id === "fit-combo") && colorVariants.length === 0 && (
-              <div className={styles.comboSelectorSection} style={{ marginTop: "1rem" }}>
-                <span className={styles.colorSelectorLabel} style={{ display: "block", marginBottom: "0.5rem" }}>Fit Combo:</span>
-                <div className={styles.comboToggles} style={{ display: "flex", gap: "1rem", marginBottom: "0.75rem" }}>
-                  <button
-                    type="button"
-                    onClick={() => { setActiveMode("solo"); setActiveComboId(""); }}
-                    style={{ 
-                      padding: "0.25rem 0", 
-                      borderBottom: activeMode === "solo" ? "2px solid #000" : "2px solid transparent",
-                      color: activeMode === "solo" ? "#000" : "#888",
-                      fontWeight: activeMode === "solo" ? 600 : 400,
-                      background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                    }}
-                  >
-                        Original
-                      </button>
-                  <button
-                    type="button"
-                    onClick={() => { setActiveMode("paired"); setActiveComboId("fit-combo"); }}
-                    style={{ 
-                      padding: "0.25rem 0", 
-                      borderBottom: activeMode === "paired" ? "2px solid #000" : "2px solid transparent",
-                      color: activeMode === "paired" ? "#000" : "#888",
-                      fontWeight: activeMode === "paired" ? 600 : 400,
-                      background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                    }}
-                  >
-                        Options
-                      </button>
-                </div>
-                
-                {activeMode === "paired" && (
-                  <div className={styles.comboThumbnails} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                    <button
-                      onClick={() => setActiveComboId("fit-combo")}
-                      style={{
-                        width: "48px", height: "48px", borderRadius: "4px", overflow: "hidden",
-                        border: activeComboId === "fit-combo" ? "2px solid #000" : "1px solid #e5e5e5",
-                        padding: 0, background: "none", cursor: "pointer", position: "relative"
-                      }}
-                      title={product.variants.find((v: any) => v.id === "fit-combo")?.name || "Fit Combo"}
-                    >
-                      {product.variants.find((v: any) => v.id === "fit-combo")?.thumbnailUrl ? (
-                        <img src={product.variants.find((v: any) => v.id === "fit-combo").thumbnailUrl} alt="Thumbnail" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                      ) : (
-                        <div style={{ width: "100%", height: "100%", background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px" }}>
-                          {(product.variants.find((v: any) => v.id === "fit-combo")?.name || "Fit Combo").slice(0, 2)}
-                        </div>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
 
               {product.wearTag === "womens" && (
                 <div className={styles.sizeSection}>
@@ -645,7 +485,7 @@ export default function ProductClient({ slug }: { slug: string }) {
                   onChange={(next) => { setSelectedSize(next); setQty(1); }}
                   formatLabel={(size) => formatSizeLabel(size, selectedFit, product.wearTag)}
                   isSoldOut={(size) =>
-                    getVariantStockStatus(product, currentColor, currentCombo, activeMode, undefined, size).isUnorderable
+                    getVariantStockStatus(product, currentColor, undefined, size).isUnorderable
                   }
                 />
               </div>
@@ -762,7 +602,7 @@ export default function ProductClient({ slug }: { slug: string }) {
                 <div className={styles.supportLinks}>
                   <p>Questions about this piece?</p>
                   <Link
-                    href="/contact?subject=general"
+                    href="/story?subject=general#contact"
                     className={styles.waLink}
                   >
                     Get in touch
@@ -834,111 +674,41 @@ export default function ProductClient({ slug }: { slug: string }) {
                 isOutOfStock={quickViewStockStatus.isUnorderable}
               >
                 <h3 className={styles.modalTitle}>
-                  {quickViewActiveCombo?.productNameOverride ? quickViewActiveCombo.productNameOverride : (quickViewActiveColorVariant && quickViewActiveColorVariant.id !== "main-color" && quickViewActiveColorVariant.productNameOverride ? quickViewActiveColorVariant.productNameOverride : quickViewItem.name)}
+                  {(quickViewActiveColorVariant && quickViewActiveColorVariant.id !== "main-color" && quickViewActiveColorVariant.productNameOverride ? quickViewActiveColorVariant.productNameOverride : quickViewItem.name)}
                 </h3>
               </ProductNameRow>
               <div className={styles.modalPriceRow}>
                 <span className={styles.modalPrice}>
-                  {formatPrice(quickViewActiveCombo ? (quickViewActiveCombo.price || quickViewItem.price) : quickViewItem.price)}
+                  {formatPrice(quickViewItem.price)}
                 </span>
-                {!quickViewActiveCombo && quickViewItem.originalPrice && <span className={styles.modalOriginalPrice}>{formatPrice(quickViewItem.originalPrice)}</span>}
+                {quickViewItem.originalPrice && <span className={styles.modalOriginalPrice}>{formatPrice(quickViewItem.originalPrice)}</span>}
               </div>
               
               <p className={styles.modalDesc}>{quickViewItem.description}</p>
 
               {quickViewColorVariants.length > 0 && (
                 <>
-                  <div className={shopStyles.colorSelectorSection}>
-                    <div className={shopStyles.colorSelectorSwatches}>
-                      {quickViewColorVariants.map((v: any) => (
-                        <button
-                          key={v.id}
-                          className={`${shopStyles.colorSelectorBtn} ${quickViewActiveColorVariant?.id === v.id ? shopStyles.colorSelectorBtnActive : ""}`}
-                          style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
-                          onClick={() => {
-                            setQuickViewColorVariantId(v.id);
-                            setQuickViewSize("");
-                            setQty(1);
-                            const isSoloUnavailable = getIsSoloUnavailable(v, quickViewItem);
-                              const hasCombos = v.combos && v.combos.length > 0;
-                              if (isSoloUnavailable && hasCombos) {
-                                setQuickViewMode("paired");
-                                setQuickViewComboId(v.combos[0].id);
-                              } else if (quickViewMode === "paired" && hasCombos) {
-                                setQuickViewComboId(v.combos[0].id);
-                              } else if (!hasCombos) {
-                                setQuickViewMode("solo");
-                                setQuickViewComboId("");
-                              }
-                            if (v.images && v.images.length > 0) {
-                              setQuickViewImage(v.images[0]);
-                            } else {
-                              setQuickViewImage(quickViewItem.image);
-                            }
-                          }}
-                          aria-label={`Select color ${v.id}`}
-                          title={v.name || "Color"}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {quickViewActiveColorVariant && quickViewActiveColorVariant.combos && quickViewActiveColorVariant.combos.length > 0 && (
-                    <div className={shopStyles.comboSelectorSection} style={{ marginTop: "1rem" }}>
-                      <span className={shopStyles.colorSelectorLabel} style={{ display: "block", marginBottom: "0.5rem" }}>Fit Combo:</span>
-                      <div className={shopStyles.comboToggles} style={{ display: "flex", gap: "1rem", marginBottom: "0.75rem" }}>
-                        <button
-                          type="button"
-                          onClick={() => { setQuickViewMode("solo"); setQuickViewComboId(""); }}
-                          style={{ 
-                            padding: "0.25rem 0", 
-                            borderBottom: quickViewMode === "solo" ? "2px solid #000" : "2px solid transparent",
-                            color: quickViewMode === "solo" ? "#000" : "#888",
-                            fontWeight: quickViewMode === "solo" ? 600 : 400,
-                            background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                          }}
-                        >
-                        Original
-                      </button>
-                        <button
-                          type="button"
-                          onClick={() => setQuickViewMode("paired")}
-                          style={{ 
-                            padding: "0.25rem 0", 
-                            borderBottom: quickViewMode === "paired" ? "2px solid #000" : "2px solid transparent",
-                            color: quickViewMode === "paired" ? "#000" : "#888",
-                            fontWeight: quickViewMode === "paired" ? 600 : 400,
-                            background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                          }}
-                        >
-                        Options
-                      </button>
+                  {quickViewColorVariants.length > 1 && (
+                    <div className={shopStyles.colorSelectorSection}>
+                      <div className={shopStyles.colorSelectorSwatches}>
+                        {quickViewColorVariants.map((v: any) => (
+                          <button
+                            key={v.id}
+                            className={`${shopStyles.colorSelectorBtn} ${quickViewActiveColorVariant?.id === v.id ? shopStyles.colorSelectorBtnActive : ""}`}
+                            style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
+                            onClick={() => {
+                              setQuickViewColorVariantId(v.id);
+                              setQuickViewSize("");
+                              setQty(1);
+                            }}
+                            aria-label={`Select color ${v.id}`}
+                            title={v.name || "Color"}
+                          />
+                        ))}
                       </div>
-                      
-                      {quickViewMode === "paired" && (
-                        <div className={shopStyles.comboThumbnails} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                          {quickViewActiveColorVariant.combos.map((combo: any) => (
-                            <button
-                              key={combo.id}
-                              onClick={() => setQuickViewComboId(combo.id)}
-                              style={{
-                                width: "48px", height: "48px", borderRadius: "4px", overflow: "hidden",
-                                border: quickViewComboId === combo.id ? "2px solid #000" : "1px solid #e5e5e5",
-                                padding: 0, background: "none", cursor: "pointer", position: "relative"
-                              }}
-                              title={combo.name}
-                            >
-                              {combo.thumbnailUrl ? (
-                                <img src={combo.thumbnailUrl} alt={combo.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                              ) : (
-                                <div style={{ width: "100%", height: "100%", background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px" }}>{combo.name.slice(0, 2)}</div>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   )}
+
                 </>
               )}
               
@@ -1011,8 +781,6 @@ export default function ProductClient({ slug }: { slug: string }) {
                   const qvStock = getVariantStockStatus(
                     quickViewItem,
                     quickViewActiveColorVariant,
-                    quickViewActiveCombo,
-                    quickViewMode || "solo",
                     undefined,
                     quickViewSize || null,
                   );
@@ -1046,8 +814,6 @@ export default function ProductClient({ slug }: { slug: string }) {
                             const quickViewStockStatusCart = getVariantStockStatus(
                               quickViewItem,
                               quickViewActiveColorVariant,
-                              quickViewActiveCombo,
-                              quickViewMode || "solo",
                               undefined,
                               quickViewSize || null,
                             );
@@ -1057,13 +823,12 @@ export default function ProductClient({ slug }: { slug: string }) {
                               name: quickViewItem.name,
                               color: quickViewActiveColorVariant?.name ,
                               colorHex: quickViewActiveColorVariant?.colorHex,
-                              combo: quickViewActiveCombo ? quickViewActiveCombo.name : undefined,
                               size: quickViewSize || "Standard",
                               fit: (quickViewItem.wearTag === "womens" || quickViewItem.wearTag === "unisex") ? quickViewFit : undefined,
                               wearTag: quickViewItem.wearTag,
                               price: quickViewStockStatusCart.unitPrice,
-                              image: quickViewActiveCombo?.thumbnailUrl || quickViewGalleryImages[0] || quickViewItem.image,
-                              image2: quickViewActiveCombo?.images?.[0] || quickViewGalleryImages[1] || quickViewItem.images?.[0],
+                              image: quickViewGalleryImages[0] || quickViewItem.image,
+                              image2: quickViewGalleryImages[1] || quickViewItem.images?.[0],
                               quantity: qty,
                               maxStock: isMto
                                 ? quickViewStockStatusCart.mtoMaxQtyPerOrder
@@ -1077,7 +842,6 @@ export default function ProductClient({ slug }: { slug: string }) {
                               isBespoke: isMto || undefined,
                               bespokeLeadDays: isMto ? (quickViewStockStatusCart.bespokeLeadDays ?? 14) : undefined,
                               variantId: quickViewStockStatusCart.variantId !== "base" ? quickViewStockStatusCart.variantId : undefined,
-                              comboId: quickViewStockStatusCart.comboId !== "base" ? quickViewStockStatusCart.comboId : undefined,
                             });
                             
                             setAddStatus("added");

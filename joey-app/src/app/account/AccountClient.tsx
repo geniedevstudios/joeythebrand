@@ -181,7 +181,7 @@ function OrderLineRow({ line }: { line: OrderItem }) {
         )}
         <span className={styles.orderLineBody}>
           <span className={styles.orderLineName}>{line.name || "Product"}</span>
-          {(line.color || line.combo) && (
+          {(line.color || line.colorHex) && (
             <span
               className={styles.orderLineMeta}
               style={{ marginTop: "2px", textTransform: "capitalize" }}
@@ -213,7 +213,6 @@ function OrderLineRow({ line }: { line: OrderItem }) {
                   )}
                 </span>
               )}
-              {line.combo && <span>Combo: {line.combo}</span>}
             </span>
           )}
           <span className={styles.orderLineMeta}>
@@ -478,15 +477,12 @@ function OrderTracking({
             {allEvents.map((ev, i) => (
               <li
                 key={i}
-                style={
-                  {
-                    display: "flex",
-                    gap: 12,
-                    fontSize: "0.85rem",
-                    flexDirection: "column",
-                    sm: { flexDirection: "row" },
-                  } as any
-                }
+                style={{
+                  display: "flex",
+                  gap: 12,
+                  fontSize: "0.85rem",
+                  flexDirection: "column",
+                }}
               >
                 <div
                   style={{
@@ -665,7 +661,7 @@ function ManualOrderTracking({
         };
       default:
         return {
-          title: statusLabel(status as any),
+          title: statusLabel(status as Order["status"]),
           desc: "",
           icon: (
             <svg
@@ -689,7 +685,12 @@ function ManualOrderTracking({
   const lastStatus = completedStatuses[completedStatuses.length - 1];
   const isCancelled = lastStatus === "cancelled";
 
-  const timelineData: any[] = [];
+  const timelineData: Array<{
+    status: string;
+    timestamp: string | null;
+    isCompleted: boolean;
+    isCurrent: boolean;
+  }> = [];
   const handledStatuses = new Set<string>();
 
   events.forEach((e) => {

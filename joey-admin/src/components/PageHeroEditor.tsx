@@ -22,8 +22,6 @@ export function PageHeroEditor({
   const [mobileSrc, setMobileSrc] = useState("");
   const [fit, setFit] = useState<"cover" | "contain">("cover");
   const [anchor, setAnchor] = useState<"top" | "center" | "bottom">("top");
-  const [mtoVideoUrl, setMtoVideoUrl] = useState("");
-  const [mtoPosterUrl, setMtoPosterUrl] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -38,8 +36,6 @@ export function PageHeroEditor({
       setMobileSrc(h.mobileSrc ?? "");
       setFit((h.fit ?? "cover") as any);
       setAnchor((h.anchor ?? "top") as any);
-      setMtoVideoUrl(h.mtoVideoUrl ?? "");
-      setMtoPosterUrl(h.mtoPosterUrl ?? "");
     } finally {
       setIsLoading(false);
     }
@@ -61,10 +57,12 @@ export function PageHeroEditor({
         mobileSrc: mobileSrc.trim(),
         fit,
         anchor,
+        // The /custom page's Made to Order banner media is stored on the bespoke hero record;
+        // it is edited on the Custom tab, so carry it through untouched here.
         ...(heroKey === "bespoke"
           ? {
-              mtoVideoUrl: mtoVideoUrl.trim() || undefined,
-              mtoPosterUrl: mtoPosterUrl.trim() || undefined,
+              mtoVideoUrl: content.pageHeroes.bespoke?.mtoVideoUrl,
+              mtoPosterUrl: content.pageHeroes.bespoke?.mtoPosterUrl,
             }
           : {}),
       };
@@ -160,38 +158,6 @@ export function PageHeroEditor({
           />
         </div>
       </div>
-
-      {heroKey === "bespoke" ? (
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-          <div className="border-b border-zinc-200 bg-white px-6 py-5">
-            <h3 className="text-base font-semibold leading-6 text-zinc-900">
-              Made to Order section — Background Video
-            </h3>
-            <p className="mt-1 text-xs text-zinc-600">
-              Displayed behind the &ldquo;Made to Order Pieces&rdquo; header beneath the consultation form on /bespoke.
-            </p>
-          </div>
-          <div className="space-y-4 p-6">
-            <AssetUrlField
-              id="bespoke-mto-video"
-              label="Video (MP4 / WebM)"
-              value={mtoVideoUrl}
-              onChange={setMtoVideoUrl}
-              uploadFolder="heroes/bespoke-mto-video"
-              accept="video/*"
-            />
-            <AssetUrlField
-              id="bespoke-mto-poster"
-              label="Poster image (optional)"
-              value={mtoPosterUrl}
-              onChange={setMtoPosterUrl}
-              uploadFolder="heroes/bespoke-mto-poster"
-              accept="image/*"
-              placeholder="Still image shown while video loads (or as fallback)"
-            />
-          </div>
-        </div>
-      ) : null}
 
       <div className="flex justify-end">
         <button

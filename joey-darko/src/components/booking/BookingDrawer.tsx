@@ -9,6 +9,24 @@ import BookingStatusCard from "./BookingStatusCard";
 import { getBookingTokens, saveBookingToken } from "@/lib/bookingHistory";
 import styles from "./bookingDrawer.module.css";
 
+/** The subset of Paystack's inline script (window.PaystackPop) this drawer uses. */
+type PaystackPopup = {
+  setup(options: {
+    key: string;
+    email: string;
+    amount: number;
+    currency: string;
+    ref: string;
+    metadata?: Record<string, unknown>;
+    callback: (response: { reference: string }) => void;
+    onClose: () => void;
+  }): { openIframe(): void };
+};
+
+function getPaystackPop(): PaystackPopup | undefined {
+  return (window as Window & { PaystackPop?: PaystackPopup }).PaystackPop;
+}
+
 const services = SERVICES.map(s => s.title);
 
 const PLANS = [
@@ -224,8 +242,7 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
   const handleCompletePayment = async () => {
     if (!selectedPlan) return;
     
-    // @ts-ignore
-    if (!window.PaystackPop) {
+    if (!getPaystackPop()) {
       setSubmitError("Payment gateway is still loading. Please wait a moment.");
       return;
     }
@@ -261,8 +278,9 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
       }
 
       // 2) Trigger Paystack
-      // @ts-ignore
-      const handler = window.PaystackPop.setup({
+      const paystack = getPaystackPop();
+      if (!paystack) throw new Error("Payment gateway is still loading. Please wait a moment.");
+      const handler = paystack.setup({
         key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "",
         email: form.email,
         amount: selectedPlan.price * 100,
@@ -277,7 +295,7 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
             },
           ],
         },
-        callback: function(paystackRes: any) {
+        callback: function(paystackRes) {
           // 3) Verify on backend
           setStatus("sending");
           fetch("/api/paystack/verify", {

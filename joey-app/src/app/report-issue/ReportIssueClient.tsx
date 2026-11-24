@@ -12,7 +12,7 @@ export default function ReportIssueClient() {
     <div className={styles.page}>
       <div className={styles.shell}>
         <header className={styles.header}>
-          <Link href={fromAccount ? "/account" : "/contact"} className={styles.backLink}>
+          <Link href={fromAccount ? "/account" : "/story#contact"} className={styles.backLink}>
             <ArrowLeft size={16} aria-hidden="true" />
             {fromAccount ? "Back to account" : "Back to contact"}
           </Link>

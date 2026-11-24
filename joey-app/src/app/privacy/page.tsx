@@ -104,7 +104,7 @@ export default function PrivacyPage() {
             <h2 className={styles.heading}>Contact</h2>
             <p>
               For privacy-related questions, please{" "}
-              <Link href="/contact?subject=general" className={styles.inlineLink}>
+              <Link href="/story?subject=general#contact" className={styles.inlineLink}>
                 contact us
               </Link>{" "}
               or email{" "}

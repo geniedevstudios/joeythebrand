@@ -223,37 +223,10 @@
   color: var(--alaska-gray);
 }
 
-/* CTA Banner */
-.ctaBanner {
-  background: var(--blue-athracite);
-  padding: var(--space-3xl) 0;
-}
-
-.ctaInner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xl);
-  flex-wrap: wrap;
-}
-
-.ctaHeading {
-  color: #fff;
-  font-weight: 300;
-}
-
-.ctaBtns {
-  display: flex;
-  gap: var(--space-md);
-  flex-shrink: 0;
-}
-
 @media (max-width: 640px) {
   .manifestoGrid { grid-template-columns: 1fr; }
   .founderGrid { grid-template-columns: 1fr; }
   .founderImage { object-position: top; }
-  .ctaInner { flex-direction: column; text-align: center; }
-  .ctaBtns { flex-direction: column; width: 100%; }
   .valuesGrid { grid-template-columns: 1fr 1fr; }
 }
 

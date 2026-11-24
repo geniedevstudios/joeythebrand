@@ -2,10 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import styles from "./ContactClient.module.css";
-import PageHeroShellImageLoader from "@/components/page-hero/PageHeroShellImageLoader";
-import { PAGE_HERO_SHELL_CLASS, usePageHeroShellRenderPropsWithSSRSeed } from "@/hooks/usePageHero";
-import type { SiteContent } from "@/lib/types";
+import styles from "./ContactSection.module.css";
 import CustomSelect from "@/components/CustomSelect";
 import { authStore } from "@/store/authStore";
 import { formatPhoneDisplay } from "@/lib/formatPhoneDisplay";
@@ -37,18 +34,25 @@ const SUBJECT_OPTIONS = [
   { value: "General Inquiry", label: "General Inquiry" },
 ];
 
-export default function ContactClient({ initialSiteContent }: { initialSiteContent: SiteContent }) {
+export default function ContactSection() {
   const searchParams = useSearchParams();
   const user = useSyncExternalStore(authStore.subscribe, authStore.getUser, () => null);
   const [form, setForm] = useState<ContactFormState>(CONTACT_FORM_EMPTY);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const {
-    empty: contactHeroEmpty,
-    shellSpinner: contactHeroSpinner,
-    style: contactHeroStyle,
-    showImageLoader: contactHeroImageLoader,
-    imageReady: contactHeroImageReady,
-  } = usePageHeroShellRenderPropsWithSSRSeed("contact", initialSiteContent);
+  /**
+   * Deep links to /story#contact (and the old /contact redirect): the browser jumps to the anchor
+   * before the media above has loaded, so re-align once layout settles.
+   */
+  useEffect(() => {
+    if (window.location.hash !== "#contact") return;
+    const align = () => document.getElementById("contact")?.scrollIntoView({ block: "start" });
+    const timers = [300, 1200].map((ms) => window.setTimeout(align, ms));
+    if (document.readyState !== "complete") window.addEventListener("load", align, { once: true });
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener("load", align);
+    };
+  }, []);
 
   /** URL: ?subject=General%20Inquiry or ?subject=general */
   useEffect(() => {
@@ -123,22 +127,15 @@ export default function ContactClient({ initialSiteContent }: { initialSiteConte
   };
 
   return (
-    <div className={styles.page}>
-      <div
-        className={`${PAGE_HERO_SHELL_CLASS} ${styles.header}`}
-        data-page-hero-empty={contactHeroEmpty ? "true" : "false"}
-        data-page-hero-loading={contactHeroSpinner ? "true" : "false"}
-        data-page-hero-ready={contactHeroImageReady ? "true" : "false"}
-        style={contactHeroStyle}
-      >
-        {contactHeroImageLoader ? <PageHeroShellImageLoader /> : null}
+    <section id="contact" className={styles.page} aria-labelledby="contact-heading">
+      <div className={styles.intro}>
         <div className="container">
-          <span className="section-label" style={{ color: "var(--cinereous)" }}>Contact</span>
-          <h1 className={`t-display ${styles.title}`}>
-            Let&apos;s Build Something Powerful
-          </h1>
-          <p className={styles.subtitle}>
-            For custom orders, press inquiries, collaborations, or consulting, reach out…
+          <span className="section-label">Contact</span>
+          <h2 id="contact-heading" className={`t-heading ${styles.introTitle}`}>
+            Let&apos;s Build Something <em>Powerful</em>
+          </h2>
+          <p className={styles.introSubtitle}>
+            For press inquiries, collaborations, or consulting, reach out…
           </p>
         </div>
       </div>
@@ -318,6 +315,6 @@ export default function ContactClient({ initialSiteContent }: { initialSiteConte
       </div>
 
       <StoreLocator />
-    </div>
+    </section>
   );
 }

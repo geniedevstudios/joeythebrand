@@ -66,7 +66,7 @@ export default function ShippingPage() {
               <em>Non-returnable Items:</em> Bespoke, custom-sized, or sample sale pieces are final sale and cannot be returned or exchanged.
             </p>
             <p>
-              To initiate a return or exchange, please <Link href="/contact" className={styles.inlineLink}>contact us</Link> with your order details. The customer is responsible for return shipping costs unless the item arrived defective or incorrect.
+              To initiate a return or exchange, please <Link href="/story#contact" className={styles.inlineLink}>contact us</Link> with your order details. The customer is responsible for return shipping costs unless the item arrived defective or incorrect.
             </p>
           </section>
         </div>

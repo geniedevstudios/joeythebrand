@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import BookingDrawer from "./BookingDrawer";
 
 type Ctx = {
-  openBooking: (service?: any) => void;
+  /** Pass a service title to preselect it; other values (e.g. a click event) are ignored. */
+  openBooking: (service?: unknown) => void;
   closeBooking: () => void;
   isOpen: boolean;
 };

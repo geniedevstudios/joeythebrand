@@ -20,7 +20,6 @@ import { formatSizeLabel } from "@/lib/formatSizeLabel";
 import { getStorefrontSizes } from "@/lib/wearSizes";
 import {
   getVariantStockStatus,
-  getIsSoloUnavailable,
   isCuratedBespokeMtoProduct,
 } from "@/lib/variantUtils";
 import { authStore } from "@/store/authStore";
@@ -81,17 +80,21 @@ function MtoShowcaseRow({
   const colorVariants = (p.variants || []).filter((v: ProductVariant) => v.type === "color");
   const activeShowcaseColor =
     colorVariants.find((v) => v.id === colorId) || colorVariants[0] || null;
-  const gallery = useMemo(
-    () => mtoGalleryForColor(p, activeShowcaseColor?.id || "main-color"),
-    [p.id, p.image, p.hoverImage, p.images, activeShowcaseColor?.id],
-  );
+  const activeColorId = activeShowcaseColor?.id || "main-color";
+  const gallery = mtoGalleryForColor(p, activeColorId);
   const galleryRef = useRef(gallery);
-  galleryRef.current = gallery;
-
   useEffect(() => {
+    galleryRef.current = gallery;
+  }, [gallery]);
+
+  // Restart the slideshow when the product or colour changes (adjusted during render, not in an effect).
+  const galleryKey = `${p.id}:${activeColorId}`;
+  const [prevGalleryKey, setPrevGalleryKey] = useState(galleryKey);
+  if (galleryKey !== prevGalleryKey) {
+    setPrevGalleryKey(galleryKey);
     setImgIdx(0);
     setPrevSrc(null);
-  }, [p.id, activeShowcaseColor?.id]);
+  }
 
   const safeImgIdx = gallery.length > 0 ? Math.min(imgIdx, gallery.length - 1) : 0;
   const displayImage = gallery[safeImgIdx] || p.image;
@@ -235,7 +238,7 @@ function MtoShowcaseRow({
                 </svg>
               </button>
 
-              {colorVariants.length > 0 &&
+              {colorVariants.length > 1 &&
                 colorVariants.map((v) => {
                   const isSelectedColor = (activeShowcaseColor?.id || "main-color") === v.id;
                   const swatchImg =
@@ -289,13 +292,20 @@ function MtoShowcaseRow({
   );
 }
 
+/**
+ * `booking` → /bespoke (consultation slot booking).
+ * `mto` → /custom (curated Made to Order pieces).
+ */
 export default function BespokeClient({
   initialSiteContent,
   initialMtoProducts = EMPTY_PRODUCTS,
+  view = "booking",
 }: {
   initialSiteContent: SiteContent;
   initialMtoProducts?: Product[];
+  view?: "booking" | "mto";
 }) {
+  const isBooking = view === "booking";
   const user = useSyncExternalStore(authStore.subscribe, authStore.getUser, () => null);
   const storeProducts = useSyncExternalStore(
     dataStore.subscribe,
@@ -335,8 +345,6 @@ export default function BespokeClient({
   // Quick View Modal state for MTO showcase
   const [quickViewPiece, setQuickViewPiece] = useState<Product | null>(null);
   const [quickViewColorVariantId, setQuickViewColorVariantId] = useState<string>("main-color");
-  const [quickViewMode, setQuickViewMode] = useState<"solo" | "paired">("solo");
-  const [quickViewComboId, setQuickViewComboId] = useState<string>("");
   const [quickViewFit, setQuickViewFit] = useState<string>("Standard");
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [qty, setQty] = useState<number>(1);
@@ -349,8 +357,6 @@ export default function BespokeClient({
       document.body.style.overflow = "hidden";
       setQty(1);
       setSelectedSize("");
-      setQuickViewMode("solo");
-      setQuickViewComboId("");
       if (quickViewPiece.wearTag === "womens") {
         setQuickViewFit("Standard");
       } else if (quickViewPiece.wearTag === "unisex") {
@@ -402,7 +408,7 @@ export default function BespokeClient({
   }, [user]);
 
   const loadCalendar = useCallback(async () => {
-    if (!user?.id) {
+    if (!isBooking || !user?.id) {
       setDisabledDates([]);
       setCalendarLoadError("");
       return;
@@ -417,20 +423,20 @@ export default function BespokeClient({
         "Live calendar could not be loaded. You can still pick a date; if it’s unavailable, you’ll see an error when you submit.",
       );
     }
-  }, [user?.id]);
+  }, [user?.id, isBooking]);
 
   useEffect(() => {
     void loadCalendar();
   }, [loadCalendar]);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!isBooking || !user?.id) return;
     const id = window.setInterval(() => void loadCalendar(), 60000);
     return () => window.clearInterval(id);
-  }, [user?.id, loadCalendar]);
+  }, [user?.id, loadCalendar, isBooking]);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!isBooking || !user?.id) return;
     let t: ReturnType<typeof setTimeout> | undefined;
     const channel = supabase
       .channel(`bespoke-calendar-${user.id}`)
@@ -453,9 +459,10 @@ export default function BespokeClient({
       if (t) clearTimeout(t);
       void supabase.removeChannel(channel);
     };
-  }, [user?.id, loadCalendar]);
+  }, [user?.id, loadCalendar, isBooking]);
 
   useEffect(() => {
+    if (!isBooking) return;
     const scriptId = "paystack-js";
     if (!document.getElementById(scriptId)) {
       const script = document.createElement("script");
@@ -464,7 +471,7 @@ export default function BespokeClient({
       script.async = true;
       document.body.appendChild(script);
     }
-  }, []);
+  }, [isBooking]);
 
   useEffect(() => {
     if (!payConfirmOpen) return;
@@ -593,6 +600,8 @@ export default function BespokeClient({
 
   return (
     <div className={styles.page}>
+      {isBooking ? (
+      <>
       <div
         className={`${PAGE_HERO_SHELL_CLASS} ${styles.header}`}
         data-page-hero-empty={bespokeHeroEmpty ? "true" : "false"}
@@ -808,7 +817,10 @@ export default function BespokeClient({
         </div>
       </div>
 
-      {curatedMtoProducts.length > 0 ? (
+      </>
+      ) : null}
+
+      {!isBooking ? (
         <section className={styles.mtoSection} aria-labelledby="bespoke-mto-heading">
           <div className={styles.mtoBanner}>
             <div className={styles.mtoBannerMedia} aria-hidden="true">
@@ -837,14 +849,23 @@ export default function BespokeClient({
 
             <div className={styles.mtoHeader}>
               <span className={styles.mtoKicker}>— Crafted On Order</span>
-              <h2 id="bespoke-mto-heading" className={`t-display ${styles.mtoTitle}`}>
+              <h1 id="bespoke-mto-heading" className={`t-display ${styles.mtoTitle}`}>
                 Made to Order Pieces
-              </h2>
+              </h1>
               <p className={styles.mtoSubtitle}>
                 Exclusive designs created by JOEY THE BRAND and handcrafted specifically for your order. Select your size and options, complete full payment at checkout, and your piece will be produced within the stated lead time.
               </p>
             </div>
           </div>
+
+          {curatedMtoProducts.length === 0 ? (
+            <div className={`container ${styles.mtoEmpty}`}>
+              <p>New made to order pieces are on the way. In the meantime, book a bespoke consultation.</p>
+              <Link href="/bespoke" className="btn btn-primary">
+                Book a consultation
+              </Link>
+            </div>
+          ) : null}
 
           <div className={styles.mtoShowcaseStack}>
             {curatedMtoProducts.map((p) => (
@@ -941,7 +962,7 @@ export default function BespokeClient({
                       </svg>
                     </button>
 
-                    {colorVariants.length > 0 ? (
+                    {colorVariants.length > 1 ? (
                       <div className={styles.mtoLookSwatches} role="group" aria-label="Colors">
                         {colorVariants.map((v) => {
                           const isSelected = (activeColor?.id || "main-color") === v.id;
@@ -1013,22 +1034,7 @@ export default function BespokeClient({
                   qvColorVariants.find((v) => v.id === quickViewColorVariantId) ||
                   qvColorVariants[0] ||
                   null;
-                const qvFitParent = (quickViewPiece.variants || []).find(
-                  (v) => v.type === "fit_combo",
-                );
-                const qvCombos =
-                  qvColorVariants.length > 0
-                    ? qvActiveVariant?.combos || []
-                    : qvFitParent?.combos || [];
-                const qvActiveCombo =
-                  quickViewMode === "paired"
-                    ? qvCombos.find((c) => c.id === quickViewComboId) || qvCombos[0] || null
-                    : null;
-
                 const qvGalleryImages = (() => {
-                  if (quickViewMode === "paired" && qvActiveCombo?.images?.length) {
-                    return qvActiveCombo.images.filter(Boolean);
-                  }
                   if (
                     qvActiveVariant &&
                     qvActiveVariant.id !== "main-color" &&
@@ -1045,8 +1051,6 @@ export default function BespokeClient({
                 const quickViewStockStatus = getVariantStockStatus(
                   quickViewPiece,
                   qvActiveVariant,
-                  qvActiveCombo,
-                  quickViewMode,
                   "made_to_order",
                   selectedSize || null,
                 );
@@ -1061,9 +1065,8 @@ export default function BespokeClient({
                   }
                   setAddStatus("adding");
                   setTimeout(() => {
-                    const resolvedName = qvActiveCombo?.productNameOverride
-                      ? qvActiveCombo.productNameOverride
-                      : qvActiveVariant &&
+                    const resolvedName =
+                      qvActiveVariant &&
                           qvActiveVariant.id !== "main-color" &&
                           qvActiveVariant.productNameOverride
                         ? qvActiveVariant.productNameOverride
@@ -1073,7 +1076,6 @@ export default function BespokeClient({
                       name: resolvedName,
                       color: qvActiveVariant?.name,
                       colorHex: qvActiveVariant?.colorHex,
-                      combo: qvActiveCombo ? qvActiveCombo.name : undefined,
                       size: selectedSize || qvAvailableSizes[0] || "Standard",
                       fit:
                         quickViewPiece.wearTag === "womens" ||
@@ -1082,14 +1084,8 @@ export default function BespokeClient({
                           : undefined,
                       wearTag: quickViewPiece.wearTag,
                       price: quickViewStockStatus.unitPrice,
-                      image:
-                        qvActiveCombo?.thumbnailUrl ||
-                        qvGalleryImages[0] ||
-                        quickViewPiece.image,
-                      image2:
-                        qvActiveCombo?.images?.[0] ||
-                        qvGalleryImages[1] ||
-                        quickViewPiece.images?.[0],
+                      image: qvGalleryImages[0] || quickViewPiece.image,
+                      image2: qvGalleryImages[1] || quickViewPiece.images?.[0],
                       quantity: qty,
                       maxStock: quickViewStockStatus.maxStock,
                       availablePhysicalStock: quickViewStockStatus.availablePhysicalStock,
@@ -1102,10 +1098,6 @@ export default function BespokeClient({
                       variantId:
                         quickViewStockStatus.variantId !== "base"
                           ? quickViewStockStatus.variantId
-                          : undefined,
-                      comboId:
-                        quickViewStockStatus.comboId !== "base"
-                          ? quickViewStockStatus.comboId
                           : undefined,
                     });
                     setAddStatus("added");
@@ -1135,20 +1127,18 @@ export default function BespokeClient({
                     <div className={shopStyles.modalInfo}>
                       <ProductNameRow product={quickViewPiece} isBespoke>
                         <h2 id="bespoke-qv-title" className={`t-display ${shopStyles.modalTitle}`}>
-                          {qvActiveCombo?.productNameOverride
-                            ? qvActiveCombo.productNameOverride
-                            : qvActiveVariant &&
-                                qvActiveVariant.id !== "main-color" &&
-                                qvActiveVariant.productNameOverride
-                              ? qvActiveVariant.productNameOverride
-                              : quickViewPiece.name}
+                          {qvActiveVariant &&
+                          qvActiveVariant.id !== "main-color" &&
+                          qvActiveVariant.productNameOverride
+                            ? qvActiveVariant.productNameOverride
+                            : quickViewPiece.name}
                         </h2>
                       </ProductNameRow>
                       <div className={shopStyles.modalPriceRow}>
                         <span className={shopStyles.modalPrice}>
                           GHC {quickViewStockStatus.unitPrice.toLocaleString()}
                         </span>
-                        {!qvActiveCombo && quickViewPiece.originalPrice ? (
+                        {quickViewPiece.originalPrice ? (
                           <span className={shopStyles.modalOriginalPrice}>
                             GHC {quickViewPiece.originalPrice.toLocaleString()}
                           </span>
@@ -1156,10 +1146,10 @@ export default function BespokeClient({
                       </div>
 
                       <p className={shopStyles.modalDesc}>{quickViewPiece.description}</p>
-                      {qvColorVariants.length > 0 ? (
+                      {qvColorVariants.length > 1 ? (
                         <div className={shopStyles.colorSelectorSection}>
                           <div className={shopStyles.colorSelectorSwatches}>
-                            {qvColorVariants.map((v: any) => {
+                            {qvColorVariants.map((v) => {
                               const swatchUrl =
                                 v.thumbnailUrl ||
                                 v.images?.[0] ||
@@ -1182,15 +1172,6 @@ export default function BespokeClient({
                                   onClick={() => {
                                     setQuickViewColorVariantId(v.id);
                                     setActiveImage("");
-                                    const isSoloUnavail = getIsSoloUnavailable(v, quickViewPiece);
-                                    const hasCombos = v.combos && v.combos.length > 0;
-                                    if (isSoloUnavail && hasCombos) {
-                                      setQuickViewMode("paired");
-                                      setQuickViewComboId(v.combos[0].id);
-                                    } else if (!hasCombos) {
-                                      setQuickViewMode("solo");
-                                      setQuickViewComboId("");
-                                    }
                                   }}
                                   title={v.name || "Color"}
                                 />

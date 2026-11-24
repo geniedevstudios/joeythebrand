@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import UnpaidCheckoutEmail from "../emails/UnpaidCheckoutEmail";
 import { getEmailBaseUrl } from "./emailAssets";
@@ -22,7 +23,7 @@ type OrderRow = {
   customer_email: string;
   customer_phone: string;
   items: unknown;
-  total?: number;
+  total?: number | string | null;
   payment_status?: string | null;
   unpaid_nudge_sent_at?: string | null;
   unpaid_nudge_resend_ids?: NudgeIds | null;
@@ -151,8 +152,9 @@ export async function cancelScheduledNudgeIds(ids: NudgeIds | null | undefined):
 }
 
 export async function scheduleUnpaidOrderReminder(params: {
-  supabaseAdmin: { from: (table: string) => any };
-  order: Record<string, any>;
+  supabaseAdmin: SupabaseClient;
+  /** A freshly created order row; fields are checked before use. */
+  order: Partial<OrderRow> & { id: string };
 }): Promise<void> {
   const order = params.order;
   if (
@@ -190,7 +192,7 @@ export async function scheduleUnpaidOrderReminder(params: {
 }
 
 export async function cancelUnpaidOrderReminder(params: {
-  supabaseAdmin: { from: (table: string) => any };
+  supabaseAdmin: SupabaseClient;
   orderId: string;
 }): Promise<void> {
   const { data } = await params.supabaseAdmin
@@ -217,7 +219,7 @@ export async function cancelUnpaidOrderReminder(params: {
 }
 
 export async function markCheckoutStarted(params: {
-  supabaseAdmin: { from: (table: string) => any; auth: { admin: { getUserById: (id: string) => Promise<any> } } };
+  supabaseAdmin: SupabaseClient;
   userId: string;
   items: CartLine[];
 }): Promise<void> {
@@ -290,7 +292,7 @@ export async function markCheckoutStarted(params: {
 }
 
 export async function processUnpaidOrderReminders(params: {
-  supabaseAdmin: { from: (table: string) => any };
+  supabaseAdmin: SupabaseClient;
   limit?: number;
 }): Promise<{ scanned: number; sent: number; skipped: number; failed: number }> {
   const idleMinutes = getIdleMinutes();

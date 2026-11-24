@@ -5,6 +5,7 @@ import {
   type Order,
   type SiteContent,
   type ProductSize,
+  type ProductVariant,
   type PublicCollection,
   type WearTag,
   type ConsultationBooking,
@@ -267,7 +268,7 @@ const mapProduct = (row: Record<string, unknown>): Product => {
     bespokeLeadDays: leadDays,
     weightKg: row.weight_kg != null ? Number(row.weight_kg) : undefined,
     hsCode: (row.hs_code as string) || undefined,
-    variants: (row.variants as any) || [],
+    variants: (row.variants as ProductVariant[] | null) || [],
   };
 };
 
@@ -552,7 +553,6 @@ export const dataStore = {
     items: Array<{
       productId: string;
       variantId?: string;
-      comboId?: string;
       size: string;
       fit?: string;
       quantity: number;

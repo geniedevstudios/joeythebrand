@@ -7,7 +7,6 @@ export type CartItem = {
   name: string;
   color?: string;
   colorHex?: string;
-  combo?: string;
   size: string;
   fit?: string;
   wearTag?: string;
@@ -26,7 +25,6 @@ export type CartItem = {
   bespokeLeadDays?: number;
   weightKg?: number;
   variantId?: string;
-  comboId?: string;
 };
 
 export type AppliedPromotion = {
@@ -170,7 +168,7 @@ export const cartStore = {
   },
 
   addItem: (item: Omit<CartItem, "id">) => {
-    const id = `${item.productId}-${item.color || 'none'}-${item.combo || 'none'}-${item.size}${item.fit ? `-${item.fit}` : ""}`;
+    const id = `${item.productId}-${item.color || 'none'}-${item.size}${item.fit ? `-${item.fit}` : ""}`;
     const existingIndex = cart.findIndex((i) => i.id === id);
     if (existingIndex > -1) {
       const updatedCart = [...cart];

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import ReportIssueClient from "./ReportIssueClient";
 
 export const metadata: Metadata = {
-  title: "Report an Issue | JOEY THE BRAND",
+  title: "Report an Issue",
   description: "Encountered a bug or having trouble with your order? Report the issue to our team for quick support.",
 };
 

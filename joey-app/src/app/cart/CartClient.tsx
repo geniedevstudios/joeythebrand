@@ -107,7 +107,7 @@ export default function CartClient() {
                       <Link href={`/shop/${item.productId}`} className={styles.itemName}>{item.name}</Link>
                       <p className={styles.itemVariant}>
                         {item.colorHex && <span className={styles.swatch} style={{ backgroundColor: item.colorHex }} aria-hidden="true" />}
-                        {[item.color, item.combo, size && `Size ${size}`, item.fit && `${item.fit} fit`].filter(Boolean).join(" · ")}
+                        {[item.color, size && `Size ${size}`, item.fit && `${item.fit} fit`].filter(Boolean).join(" · ")}
                       </p>
                       {item.quantity > 1 && <p className={styles.unitPrice}>{formatOrderAmount(item.price)} each</p>}
                       {madeToOrder && <span className={styles.leadTime}>Made to Order · {item.leadDays || item.bespokeLeadDays || 14} days</span>}

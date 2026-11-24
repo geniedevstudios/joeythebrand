@@ -142,81 +142,19 @@ export default function Dashboard() {
       productImage: p.image,
     };
 
-    if (p.variants && p.variants.length > 0) {
-      p.variants.forEach((v) => {
-        if (v.type === "fit_combo") {
-          // In "Fits Only" mode, the "Original" button in the storefront allows purchasing the general product!
-          // So we must generate an alert for the general product here.
-          const generalIsBespoke = isBespoke;
-          const generalIsOut = !!p.isOutOfStock;
-          const generalQ = p.quantity ?? 0;
-          if (generalIsBespoke) {
-            granularAlerts.push({ ...baseItem, id: `${p.id}-base`, variantName: "Original (Base)", quantity: generalQ, status: "bespoke" });
-          } else if (generalIsOut || generalQ <= 0) {
-            granularAlerts.push({ ...baseItem, id: `${p.id}-base`, variantName: "Original (Base)", quantity: generalQ, status: "out" });
-          } else if (generalQ < 5) {
-            granularAlerts.push({ ...baseItem, id: `${p.id}-base`, variantName: "Original (Base)", quantity: generalQ, status: "low" });
-          }
-
-          if (v.combos && v.combos.length > 0) {
-            v.combos.forEach((c) => {
-              const cIsBespoke = isBespoke || !!c.bespokeAvailable;
-              const cIsOut = !!c.isOutOfStock;
-              const cQ = c.quantity ?? 0;
-              
-              if (cIsBespoke) {
-                granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-${c.id}`, variantName: v.name, comboName: c.name, quantity: cQ, status: "bespoke" });
-              } else if (cIsOut || cQ <= 0) {
-                granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-${c.id}`, variantName: v.name, comboName: c.name, quantity: cQ, status: "out" });
-              } else if (cQ < 5) {
-                granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-${c.id}`, variantName: v.name, comboName: c.name, quantity: cQ, status: "low" });
-              }
-            });
-          } else {
-            // Old system fallback: flat fit_combo
-            const vIsBespoke = isBespoke || !!v.bespokeAvailable;
-            const vIsOut = !!v.isOutOfStock;
-            const vQ = v.quantity ?? 0;
-            if (vIsBespoke) {
-              granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}`, variantName: v.name, quantity: vQ, status: "bespoke" });
-            } else if (vIsOut || vQ <= 0) {
-              granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}`, variantName: v.name, quantity: vQ, status: "out" });
-            } else if (vQ < 5) {
-              granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}`, variantName: v.name, quantity: vQ, status: "low" });
-            }
-          }
-        } else {
-          // Color variant
-          // Evaluate the base color first
-          const vIsBespoke = isBespoke || !!v.bespokeAvailable;
-          const vIsOut = !!v.isOutOfStock;
-          const vQ = v.quantity ?? 0;
-          
-          // Add alert for the base variant (color)
-          if (vIsBespoke) {
-            granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-base`, variantName: v.name, quantity: vQ, status: "bespoke" });
-          } else if (vIsOut || vQ <= 0) {
-            granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-base`, variantName: v.name, quantity: vQ, status: "out" });
-          } else if (vQ < 5) {
-            granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-base`, variantName: v.name, quantity: vQ, status: "low" });
-          }
-
-          // Evaluate the combos (if any)
-          if (v.combos && v.combos.length > 0) {
-            v.combos.forEach((c) => {
-              const cIsBespoke = isBespoke || !!c.bespokeAvailable;
-              const cIsOut = !!c.isOutOfStock;
-              const cQ = c.quantity ?? 0;
-              
-              if (cIsBespoke) {
-                granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-${c.id}`, variantName: v.name, comboName: c.name, quantity: cQ, status: "bespoke" });
-              } else if (cIsOut || cQ <= 0) {
-                granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-${c.id}`, variantName: v.name, comboName: c.name, quantity: cQ, status: "out" });
-              } else if (cQ < 5) {
-                granularAlerts.push({ ...baseItem, id: `${p.id}-${v.id}-${c.id}`, variantName: v.name, comboName: c.name, quantity: cQ, status: "low" });
-              }
-            });
-          }
+    const colors = (p.variants || []).filter((v) => v.type === "color" || !v.type);
+    if (colors.length > 0) {
+      colors.forEach((v) => {
+        const vIsBespoke = isBespoke || !!v.bespokeAvailable;
+        const vIsOut = !!v.isOutOfStock;
+        const vQ = v.quantity ?? 0;
+        const id = `${p.id}-${v.id}`;
+        if (vIsBespoke) {
+          granularAlerts.push({ ...baseItem, id, variantName: v.name, quantity: vQ, status: "bespoke" });
+        } else if (vIsOut || vQ <= 0) {
+          granularAlerts.push({ ...baseItem, id, variantName: v.name, quantity: vQ, status: "out" });
+        } else if (vQ < 5) {
+          granularAlerts.push({ ...baseItem, id, variantName: v.name, quantity: vQ, status: "low" });
         }
       });
     } else {

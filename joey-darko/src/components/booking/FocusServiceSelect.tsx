@@ -43,11 +43,10 @@ export default function FocusServiceSelect({
     setMenuRect({ top: r.bottom + 6, left: r.left, width: r.width });
   };
 
+  // The menu only renders while open (isOpen && menuRect), so a stale rect is never shown;
+  // it is re-measured before paint on every open.
   useLayoutEffect(() => {
-    if (!isOpen) {
-      setMenuRect(null);
-      return;
-    }
+    if (!isOpen) return;
     updateMenuPosition();
     window.addEventListener("scroll", updateMenuPosition, true);
     window.addEventListener("resize", updateMenuPosition);
@@ -68,13 +67,19 @@ export default function FocusServiceSelect({
     return () => document.removeEventListener("mousedown", onDoc);
   }, [setIsOpen]);
 
-  useEffect(() => {
+  // On open, highlight the current value (adjusted during render, not in an effect).
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       const i = Math.max(0, options.findIndex((o) => o === value));
       setHighlightedIndex(value ? i : 0);
-      requestAnimationFrame(() => listRef.current?.focus());
     }
-  }, [isOpen, options, value]);
+  }
+
+  useEffect(() => {
+    if (isOpen) requestAnimationFrame(() => listRef.current?.focus());
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;

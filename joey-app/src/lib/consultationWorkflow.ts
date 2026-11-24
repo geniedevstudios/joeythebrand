@@ -1,5 +1,7 @@
 import crypto from "crypto";
 import * as React from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { BespokeBookingEmailProps } from "@/emails/BespokeBookingEmail";
 import {
   accraDateAndTimeToIso,
   formatConsultationAppointmentLocal,
@@ -283,7 +285,7 @@ export const defaultPaystackVerifier: PaystackVerifier = async (
 // ── Database Persistence for Audit Trail & Notification Attempts ──────────────
 
 export async function recordStateTransition(
-  supabaseAdmin: any,
+  supabaseAdmin: SupabaseClient,
   params: {
     bookingId: string;
     fromStatus: string | null;
@@ -336,7 +338,7 @@ export async function recordStateTransition(
 }
 
 export async function dispatchTrackedNotification(
-  supabaseAdmin: any,
+  supabaseAdmin: SupabaseClient,
   emailSender: EmailSender,
   params: {
     bookingId: string;
@@ -465,7 +467,7 @@ export async function dispatchTrackedNotification(
 // ── Slot Capacity & Conflict Validation (Africa/Accra) ────────────────────────
 
 export async function checkSlotAvailabilityAccra(
-  supabaseAdmin: any,
+  supabaseAdmin: SupabaseClient,
   targetScheduledAtIso: string,
   excludeBookingId?: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -544,8 +546,8 @@ export async function checkSlotAvailabilityAccra(
 
 export async function verifyAdminRequest(
   req: Request,
-  supabaseAdmin: any,
-  supabaseAnon?: any,
+  supabaseAdmin: SupabaseClient,
+  supabaseAnon?: SupabaseClient,
 ): Promise<{ ok: true; adminEmail: string } | { ok: false; status: number; error: string }> {
   const adminSecretHeader = req.headers.get("x-admin-secret")?.trim() || "";
   const configuredSecret =
@@ -602,9 +604,9 @@ export async function verifyAdminRequest(
 // ── 1) Paystack Verification + Pending Notifications ──────────────────────────
 
 export async function verifyConsultationPaystackAndNotify(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   emailSender: EmailSender;
-  renderEmail: (props: any) => React.ReactElement;
+  renderEmail: (props: BespokeBookingEmailProps) => React.ReactElement;
   brandFromName: string;
   reference: string;
   bookingId?: string;
@@ -884,9 +886,9 @@ export async function verifyConsultationPaystackAndNotify(params: {
 // ── 2) Admin Consultation Actions (Confirm / Reschedule / Cancel) ─────────────
 
 export async function handleAdminConsultationAction(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   emailSender: EmailSender;
-  renderEmail: (props: any) => React.ReactElement;
+  renderEmail: (props: BespokeBookingEmailProps) => React.ReactElement;
   brandFromName: string;
   baseUrl: string;
   reschedulePath: string;
@@ -1291,7 +1293,7 @@ export async function handleAdminConsultationAction(params: {
 // ── 3) Customer Reschedule Inspection & Response ──────────────────────────────
 
 export async function inspectRescheduleProposalToken(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   token: string;
   secret?: string;
   nowMs?: number;
@@ -1369,7 +1371,7 @@ export async function inspectRescheduleProposalToken(params: {
   const booking = rawBooking as ConsultationRow;
 
   const history = Array.isArray(booking.state_history) ? booking.state_history : [];
-  if (history.some((h) => (h?.metadata as any)?.usedTokenHash === tokenHash)) {
+  if (history.some((h) => (h?.metadata as { usedTokenHash?: string } | null)?.usedTokenHash === tokenHash)) {
     return {
       ok: false,
       status: 409,
@@ -1416,9 +1418,9 @@ export async function inspectRescheduleProposalToken(params: {
 }
 
 export async function respondToRescheduleProposal(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   emailSender: EmailSender;
-  renderEmail: (props: any) => React.ReactElement;
+  renderEmail: (props: BespokeBookingEmailProps) => React.ReactElement;
   brandFromName: string;
   token: string;
   action: "accept" | "request_another_time";

@@ -40,7 +40,7 @@ export default function CheckoutSummary({ items, subtotal, discount, promoCode, 
               <span className={styles.itemName}>{item.name}</span>
               <span className={styles.itemVariant}>
                 {item.colorHex && <span className={styles.itemSwatch} style={{ backgroundColor: item.colorHex }} aria-hidden="true" />}
-                {[item.color, item.combo, formatSizeLabel(item.size, item.fit, item.wearTag), item.fit && `${item.fit} fit`, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}
+                {[item.color, formatSizeLabel(item.size, item.fit, item.wearTag), item.fit && `${item.fit} fit`, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}
               </span>
               {madeToOrder(item) && <span className={styles.itemLead}>Made to Order</span>}
             </div>

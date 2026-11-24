@@ -71,7 +71,7 @@ const mapProduct = (row: Record<string, unknown>): Product => {
     weightKg: row.weight_kg != null ? Number(row.weight_kg) : undefined,
     hsCode: (row.hs_code as string) || undefined,
     customsProfile: (row.customs_profile as Product["customsProfile"]) || undefined,
-    variants: (row.variants as any) || [],
+    variants: (row.variants as Product["variants"]) || [],
   };
 };
 

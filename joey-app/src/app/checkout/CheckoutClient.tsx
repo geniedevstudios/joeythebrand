@@ -273,7 +273,6 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
           items: items.map((item) => ({
             productId: item.productId,
             variantId: item.variantId,
-            comboId: item.comboId,
             size: item.size,
             fit: item.fit,
             quantity: item.quantity,
@@ -348,13 +347,17 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
       });
 
       handler.openIframe();
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const orderError = error as {
+        code?: string;
+        partialStockConflicts?: NonNullable<typeof partialStockConflict>[];
+      } | null;
       if (
-        error?.code === "PARTIAL_STOCK_CHOICE_REQUIRED" &&
-        Array.isArray(error?.partialStockConflicts) &&
-        error.partialStockConflicts.length > 0
+        orderError?.code === "PARTIAL_STOCK_CHOICE_REQUIRED" &&
+        Array.isArray(orderError.partialStockConflicts) &&
+        orderError.partialStockConflicts.length > 0
       ) {
-        setPartialStockConflict(error.partialStockConflicts[0]);
+        setPartialStockConflict(orderError.partialStockConflicts[0]);
       } else {
         toast.error(
           error instanceof Error ? error.message : "Failed to initiate order. Please try again.",

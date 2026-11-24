@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import {
   createServerAuthoritativeOrder,
@@ -6,6 +6,7 @@ import {
 } from "@/lib/orderWorkflow";
 import { mapOrder } from "@/lib/dataStore";
 import { scheduleUnpaidOrderReminder } from "@/lib/unpaidCheckout";
+import { flushDueOrderEmails } from "@/lib/orderEmailOutbox";
 
 export const runtime = "nodejs";
 
@@ -24,6 +25,9 @@ function getSupabaseAnon() {
 }
 
 export async function POST(req: Request) {
+  // Checkout traffic doubles as the outbox heartbeat: send any order emails due for a retry.
+  after(() => flushDueOrderEmails(getSupabaseAdmin(), "orders-create"));
+
   try {
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.toLowerCase().startsWith("bearer ")

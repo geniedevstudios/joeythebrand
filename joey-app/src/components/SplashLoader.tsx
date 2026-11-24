@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import styles from "./SplashLoader.module.css";
 
 /**
@@ -11,6 +11,11 @@ import styles from "./SplashLoader.module.css";
  *
  * While visible, body scroll is locked.
  */
+function subscribeToWindowLoad(onChange: () => void) {
+  window.addEventListener("load", onChange);
+  return () => window.removeEventListener("load", onChange);
+}
+
 export default function SplashLoader() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoEnded, setVideoEnded] = useState(false);
@@ -18,15 +23,12 @@ export default function SplashLoader() {
   const [dismissed, setDismissed] = useState(false);
 
   /* ── Page-ready listener ────────────────────────── */
-  useEffect(() => {
-    if (document.readyState === "complete") {
-      setPageReady(true);
-    } else {
-      const onLoad = () => setPageReady(true);
-      window.addEventListener("load", onLoad);
-      return () => window.removeEventListener("load", onLoad);
-    }
-  }, []);
+  const documentLoaded = useSyncExternalStore(
+    subscribeToWindowLoad,
+    () => document.readyState === "complete",
+    () => false,
+  );
+  const isPageReady = documentLoaded || pageReady;
 
   /* ── Safety timeout — never block the user longer than 8 s ── */
   useEffect(() => {
@@ -49,12 +51,12 @@ export default function SplashLoader() {
 
   /* ── Dismiss once both conditions are met ────────── */
   useEffect(() => {
-    if (videoEnded && pageReady) {
+    if (videoEnded && isPageReady) {
       // small grace period so the fade feels smooth
       const id = setTimeout(() => setDismissed(true), 350);
       return () => clearTimeout(id);
     }
-  }, [videoEnded, pageReady]);
+  }, [videoEnded, isPageReady]);
 
   /* ── Video event handlers ───────────────────────── */
   const handleEnded = useCallback(() => setVideoEnded(true), []);
@@ -62,7 +64,7 @@ export default function SplashLoader() {
 
   if (dismissed) return null;
 
-  const shouldFade = videoEnded && pageReady;
+  const shouldFade = videoEnded && isPageReady;
 
   return (
     <div

@@ -42,8 +42,8 @@ const cursive = Great_Vibes({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "JOEY THE BRAND — Power. Precision. Presence.",
-    template: "%s - JOEY THE BRAND",
+    default: "JOEY The brand",
+    template: "%s | JOEY The brand",
   },
   description:
     "JOEY THE BRAND is a contemporary fashion house redefining modern silhouettes through structure, symbolism, and unapologetic identity. Based in Accra, Ghana.",

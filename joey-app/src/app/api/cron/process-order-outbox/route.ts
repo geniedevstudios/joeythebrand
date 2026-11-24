@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { Resend } from "resend";
 import { processOrderNotificationOutbox } from "@/lib/orderWorkflow";
+import { createResendOrderSender } from "@/lib/orderEmailOutbox";
 
 export const runtime = "nodejs";
 
@@ -38,16 +38,9 @@ async function handleProcessOutbox(req: Request) {
   }
 
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
     const result = await processOrderNotificationOutbox({
       supabaseAdmin: getSupabaseAdmin(),
-      emailSender: {
-        send: (msg: any, options?: { idempotencyKey?: string }) =>
-          resend.emails.send(
-            msg,
-            options?.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : undefined,
-          ),
-      },
+      emailSender: createResendOrderSender(),
       limit: 25,
     });
 

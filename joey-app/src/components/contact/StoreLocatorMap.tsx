@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -49,14 +49,17 @@ function MapEffect({ locations, activeStoreId }: MapProps) {
   return null;
 }
 
+const noopSubscribe = () => () => {};
+
 export default function StoreLocatorMap({ locations, activeStoreId, onMarkerClick }: MapProps) {
   const defaultCenter: [number, number] = [5.6037, -0.1870];
-  const [mounted, setMounted] = useState(false);
+  // Leaflet needs the DOM: render a placeholder on the server and during hydration.
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
   const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() ?? "";
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) return <div style={{ height: "100%", width: "100%", background: "#eaeaea" }} />;
 

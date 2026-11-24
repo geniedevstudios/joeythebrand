@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import BespokeBookingEmail from "@/emails/BespokeBookingEmail";
-import { verifyConsultationPaystackAndNotify } from "@/lib/consultationWorkflow";
+import { verifyConsultationPaystackAndNotify, type EmailMessage } from "@/lib/consultationWorkflow";
 
 export const runtime = "nodejs";
 
@@ -16,7 +16,7 @@ function getSupabaseAdmin() {
 function getResendSender() {
   const resend = new Resend(process.env.RESEND_API_KEY);
   return {
-    send: (msg: any) => resend.emails.send(msg),
+    send: (msg: EmailMessage) => resend.emails.send(msg),
   };
 }
 

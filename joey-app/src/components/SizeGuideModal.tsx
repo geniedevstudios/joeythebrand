@@ -41,13 +41,16 @@ export default function SizeGuideModal({
   onClose: () => void;
   kind: SizeGuideKind;
 }) {
-  const [womensFit, setWomensFit] = useState<"standard" | "thick">("standard");
-
-  useEffect(() => {
-    if (kind === "unisex") {
-      setWomensFit("thick");
-    }
-  }, [kind]);
+  const [womensFit, setWomensFit] = useState<"standard" | "thick">(
+    kind === "unisex" ? "thick" : "standard",
+  );
+  // Switching to a unisex guide defaults the chart to the thick fit (adjusted during render,
+  // not in an effect, so there is no extra render with the stale value).
+  const [prevKind, setPrevKind] = useState(kind);
+  if (kind !== prevKind) {
+    setPrevKind(kind);
+    if (kind === "unisex") setWomensFit("thick");
+  }
 
   useEffect(() => {
     if (!open) return;

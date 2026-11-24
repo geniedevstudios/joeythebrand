@@ -17,7 +17,8 @@ import productStyles from "../shop/[slug]/ProductClient.module.css";
 import { formatSizeLabel } from "@/lib/formatSizeLabel";
 import SizeGuideModal, { type SizeGuideKind } from "@/components/SizeGuideModal";
 import ProductSuggestions from "@/components/shop/ProductSuggestions";
-import { getVariantStockStatus, getIsSoloUnavailable, getVariantStorefrontSizes } from "@/lib/variantUtils";
+import { seededShuffle } from "@/lib/seededShuffle";
+import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes } from "@/lib/variantUtils";
 
 import type { Product } from "@/lib/types";
 
@@ -30,33 +31,30 @@ export default function WishlistClient() {
   const products = useSyncExternalStore(dataStore.subscribe, dataStore.getProducts, () => EMPTY_PRODUCTS);
   const [quickAddStatus, setQuickAddStatus] = useState<AddStatus>("idle");
 
-  const [quickViewPiece, setQuickViewPiece] = useState<Product | null>(null);
+  const [quickViewPiece, setQuickViewPieceState] = useState<Product | null>(null);
   const [quickViewColorVariantId, setQuickViewColorVariantId] = useState<string>("main-color");
-  const [quickViewMode, setQuickViewMode] = useState<"solo" | "paired">("solo");
-  const [quickViewComboId, setQuickViewComboId] = useState<string>("");
   const [quickViewFit, setQuickViewFit] = useState("Standard");
   const [quickViewSize, setQuickViewSize] = useState("");
   const [activeImage, setActiveImage] = useState("");
   const [qty, setQty] = useState(1);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
-  useEffect(() => {
-    if (quickViewPiece) {
-      document.body.style.overflow = "hidden";
+  /** Opens (or closes, with null) the quick view, resetting its selections in the same update. */
+  const setQuickViewPiece = (piece: Product | null) => {
+    setQuickViewPieceState(piece);
+    setActiveImage("");
+    if (piece) {
       setQuickViewSize("");
       setQty(1);
       setQuickViewColorVariantId("main-color");
-      if (quickViewPiece.wearTag === "womens") {
-        setQuickViewFit("Standard");
-      } else if (quickViewPiece.wearTag === "unisex") {
-        setQuickViewFit("Men");
-      } else {
-        setQuickViewFit("Standard");
-      }
+      setQuickViewFit(piece.wearTag === "unisex" ? "Men" : "Standard");
     } else {
-      document.body.style.overflow = "";
       setSizeGuideOpen(false);
     }
+  };
+
+  useEffect(() => {
+    document.body.style.overflow = quickViewPiece ? "hidden" : "";
   }, [quickViewPiece]);
 
   const sizeGuideKind: SizeGuideKind = useMemo(() => {
@@ -93,12 +91,10 @@ export default function WishlistClient() {
     setQuickAddStatus("adding");
 
     setTimeout(() => {
-      const priceNum = Number(String(quickViewActiveCombo ? (quickViewActiveCombo.price || quickViewPiece.price) : quickViewPiece.price).replace(/[^0-9.-]+/g, ""));
+      const priceNum = Number(String(quickViewPiece.price).replace(/[^0-9.-]+/g, ""));
       const stockStatus = getVariantStockStatus(
         quickViewPiece,
         quickViewActiveVariant,
-        quickViewActiveCombo,
-        quickViewMode,
         undefined,
         quickViewSize || null,
       );
@@ -108,12 +104,11 @@ export default function WishlistClient() {
         name: quickViewPiece.name,
         color: quickViewActiveVariant?.name ,
         colorHex: quickViewActiveVariant?.colorHex,
-        combo: quickViewActiveCombo ? quickViewActiveCombo.name : undefined,
         size: quickViewSize || "Standard",
         fit: (quickViewPiece.wearTag === "womens" || quickViewPiece.wearTag === "unisex") ? quickViewFit : undefined,
         wearTag: quickViewPiece.wearTag,
         price: stockStatus.unitPrice || priceNum,
-        image: quickViewActiveCombo?.thumbnailUrl || activeImage || quickViewGalleryImages[0] || quickViewPiece.image,
+        image: activeImage || quickViewGalleryImages[0] || quickViewPiece.image,
         quantity: qty,
         maxStock: isBespokeProduct ? stockStatus.mtoMaxQtyPerOrder : stockStatus.availablePhysicalStock,
         availablePhysicalStock: stockStatus.availablePhysicalStock,
@@ -125,7 +120,6 @@ export default function WishlistClient() {
         isBespoke: isBespokeProduct || undefined,
         bespokeLeadDays: isBespokeProduct ? (stockStatus.bespokeLeadDays ?? 14) : undefined,
         variantId: stockStatus.variantId !== "base" ? stockStatus.variantId : undefined,
-        comboId: stockStatus.comboId !== "base" ? stockStatus.comboId : undefined,
       });
 
       wishlistStore.removeItem(quickViewPiece.id);
@@ -144,40 +138,25 @@ export default function WishlistClient() {
     toast.info("Please select a size to add to cart");
   };
 
-  const quickViewColorVariants = useMemo(() => {
-    if (!quickViewPiece || !quickViewPiece.variants) return [];
-    return quickViewPiece.variants.filter((v: any) => v.type === "color");
-  }, [quickViewPiece]);
+  const quickViewColorVariants = (quickViewPiece?.variants || []).filter((v) => v.type === "color");
+  const quickViewActiveVariant =
+    quickViewColorVariants.find((v) => v.id === quickViewColorVariantId) ?? quickViewColorVariants[0];
 
-  const quickViewActiveVariant = useMemo(() => {
-    return quickViewColorVariants.find((v: any) => v.id === quickViewColorVariantId) ?? quickViewColorVariants[0];
-  }, [quickViewColorVariants, quickViewColorVariantId]);
-
-  const quickViewActiveCombo = useMemo(() => {
-    if (quickViewMode !== "paired" || !quickViewComboId) return null;
-    if (quickViewComboId === "fit-combo") {
-      return quickViewPiece?.variants?.find((v: any) => v.id === "fit-combo") || null;
-    }
-    return quickViewActiveVariant?.combos?.find((c: any) => c.id === quickViewComboId) || null;
-  }, [quickViewMode, quickViewComboId, quickViewPiece, quickViewActiveVariant]);
-
-  const quickViewGalleryImages = useMemo(() => {
+  const quickViewGalleryImages = (() => {
     if (!quickViewPiece) return [];
     let imagesToUse = quickViewPiece.images || [];
     if (quickViewActiveVariant && quickViewActiveVariant.id !== "main-color" && quickViewActiveVariant.images && quickViewActiveVariant.images.length > 0) {
       imagesToUse = quickViewActiveVariant.images;
     }
-    if (quickViewActiveCombo && quickViewActiveCombo.images && quickViewActiveCombo.images.length > 0) {
-      imagesToUse = quickViewActiveCombo.images;
-    }
     return imagesToUse.filter((img: string) => img && img.trim() !== "").filter((img: string) => img !== quickViewPiece.hoverImage);
-  }, [quickViewPiece, quickViewActiveVariant, quickViewActiveCombo]);
+  })();
 
-  useEffect(() => {
-    if (quickViewGalleryImages.length > 0) {
-      setActiveImage(quickViewGalleryImages[0]);
-    }
-  }, [quickViewGalleryImages]);
+  /** Five "Discover more" picks, shuffled per wishlist so they stay stable across renders. */
+  const suggestedProducts = useMemo(() => {
+    if (products.length === 0) return [];
+    const seed = items.map((item) => item.id).join("|") || "wishlist";
+    return seededShuffle(products, seed).slice(0, 5);
+  }, [products, items]);
 
   const formatPrice = (price: number | string) => {
     if (typeof price === "string") return price;
@@ -212,8 +191,8 @@ export default function WishlistClient() {
             <div className={styles.grid}>
               {items.map((item) => {
               const fullProduct = products.find(p => p.id === item.id) || (item as unknown as Product);
-              const colorVariants = ((fullProduct as any)?.variants || []).filter((v: any) => v.type === "color");
-              const hasColors = colorVariants.length > 0;
+              const colorVariants = (fullProduct?.variants || []).filter((v) => v.type === "color");
+              const hasColors = colorVariants.length > 1;
               const swatchesToShow = colorVariants.slice(0, 3);
               const totalColors = colorVariants.length;
 
@@ -232,11 +211,11 @@ export default function WishlistClient() {
 
                   {hasColors && (
                     <div className={shopStyles.colorIndicatorWrap} aria-label={`${totalColors} colors available`}>
-                      {swatchesToShow.map((v: any) => (
+                      {swatchesToShow.map((v) => (
                         <div
                           key={v.id}
                           className={shopStyles.colorSwatch}
-                          style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
+                          style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
                           aria-hidden="true"
                         />
                       ))}
@@ -308,15 +287,7 @@ export default function WishlistClient() {
       </div>
 
       <ProductSuggestions
-        suggestedProducts={useMemo(() => {
-          if (products.length === 0) return [];
-          const pool = [...products];
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
-          }
-          return pool.slice(0, 5);
-        }, [products])}
+        suggestedProducts={suggestedProducts}
         suggestionPhrase="Discover more"
         setQuickViewPiece={setQuickViewPiece}
         formatPrice={formatPrice}
@@ -335,7 +306,7 @@ export default function WishlistClient() {
             </button>
             <div className={shopStyles.modalGrid}>
               {(() => {
-                const quickViewStockStatus = getVariantStockStatus(quickViewPiece, quickViewActiveVariant, quickViewActiveCombo, quickViewMode, undefined, quickViewSize);
+                const quickViewStockStatus = getVariantStockStatus(quickViewPiece, quickViewActiveVariant, undefined, quickViewSize);
                 const quickViewMaxQty = quickViewStockStatus.isMadeToOrderProduct
                   ? quickViewStockStatus.mtoMaxQtyPerOrder
                   : quickViewStockStatus.availablePhysicalStock;
@@ -358,159 +329,40 @@ export default function WishlistClient() {
                   isOutOfStock={quickViewStockStatus.isSelectedOutOfStock}
                 >
                   <h2 id="modal-title" className={`t-display ${shopStyles.modalTitle}`}>
-                    {quickViewActiveCombo?.productNameOverride ? quickViewActiveCombo.productNameOverride : (quickViewActiveVariant && quickViewActiveVariant.id !== "main-color" && quickViewActiveVariant.productNameOverride ? quickViewActiveVariant.productNameOverride : quickViewPiece.name)}
+                    {(quickViewActiveVariant && quickViewActiveVariant.id !== "main-color" && quickViewActiveVariant.productNameOverride ? quickViewActiveVariant.productNameOverride : quickViewPiece.name)}
                   </h2>
                 </ProductNameRow>
                 <div className={shopStyles.modalPriceRow}>
-                  <span className={shopStyles.modalPrice}>{formatPrice(quickViewActiveCombo ? (quickViewActiveCombo.price || quickViewPiece.price) : quickViewPiece.price)}</span>
-                  {!quickViewActiveCombo && (quickViewPiece as any).originalPrice && <span className={shopStyles.modalOriginalPrice}>{formatPrice((quickViewPiece as any).originalPrice)}</span>}
+                  <span className={shopStyles.modalPrice}>{formatPrice(quickViewPiece.price)}</span>
+                  {quickViewPiece.originalPrice && <span className={shopStyles.modalOriginalPrice}>{formatPrice(quickViewPiece.originalPrice)}</span>}
                 </div>
 
                 <p className={shopStyles.modalDesc}>{quickViewPiece.description}</p>
-                {quickViewPiece?.variants?.some((v: any) => v.id === "fit-combo") && quickViewColorVariants.length === 0 && (
-                  <div className={shopStyles.comboSelectorSection} style={{ marginTop: "1rem" }}>
-                    <span className={shopStyles.colorSelectorLabel} style={{ display: "block", marginBottom: "0.5rem" }}>Fit Combo:</span>
-                    <div className={shopStyles.comboToggles} style={{ display: "flex", gap: "1rem", marginBottom: "0.75rem" }}>
-                      <button
-                        type="button"
-                        onClick={() => { setQuickViewMode("solo"); setQuickViewComboId(""); }}
-                        style={{ 
-                          padding: "0.25rem 0", 
-                          borderBottom: quickViewMode === "solo" ? "2px solid #000" : "2px solid transparent",
-                          color: quickViewMode === "solo" ? "#000" : "#888",
-                          fontWeight: quickViewMode === "solo" ? 600 : 400,
-                          background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                        }}
-                      >
-                        Original
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setQuickViewMode("paired"); setQuickViewComboId("fit-combo"); }}
-                        style={{ 
-                          padding: "0.25rem 0", 
-                          borderBottom: quickViewMode === "paired" ? "2px solid #000" : "2px solid transparent",
-                          color: quickViewMode === "paired" ? "#000" : "#888",
-                          fontWeight: quickViewMode === "paired" ? 600 : 400,
-                          background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                        }}
-                      >
-                        Options
-                      </button>
-                    </div>
-
-                    {quickViewMode === "paired" && (
-                      <div className={shopStyles.comboThumbnails} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                        <button
-                          onClick={() => setQuickViewComboId("fit-combo")}
-                          style={{
-                            width: "48px", height: "48px", borderRadius: "4px", overflow: "hidden",
-                            border: quickViewComboId === "fit-combo" ? "2px solid #000" : "1px solid #e5e5e5",
-                            padding: 0, background: "none", cursor: "pointer", position: "relative"
-                          }}
-                          title={quickViewPiece.variants?.find((v: any) => v.id === "fit-combo")?.name || "Fit Combo"}
-                        >
-                          {quickViewPiece.variants?.find((v: any) => v.id === "fit-combo")?.thumbnailUrl ? (
-                            <img src={quickViewPiece.variants?.find((v: any) => v.id === "fit-combo")?.thumbnailUrl} alt="Thumbnail" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                          ) : (
-                            <div style={{ width: "100%", height: "100%", background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px" }}>
-                              {(quickViewPiece.variants?.find((v: any) => v.id === "fit-combo")?.name || "Fit Combo").slice(0, 2)}
-                            </div>
-                          )}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 {quickViewColorVariants.length > 0 && (
                   <>
-                    <div className={shopStyles.colorSelectorSection}>
-                      <div className={shopStyles.colorSelectorSwatches}>
-                        {quickViewColorVariants.map((v: any) => (
-                          <button
-                            key={v.id}
-                            className={`${shopStyles.colorSelectorBtn} ${shopStyles.colorSelectorBtnActive}`}
-                            style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? quickViewPiece.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? quickViewPiece.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
-                            onClick={() => {
-                              setQuickViewColorVariantId(v.id);
-                              setQuickViewSize("");
-                              setQty(1);
-                              const isSoloUnavailable = getIsSoloUnavailable(v, quickViewPiece);
-                              const hasCombos = v.combos && v.combos.length > 0;
-                              if (isSoloUnavailable && hasCombos) {
-                                setQuickViewMode("paired");
-                                setQuickViewComboId(v.combos[0].id);
-                              } else if (quickViewMode === "paired" && hasCombos) {
-                                setQuickViewComboId(v.combos[0].id);
-                              } else if (!hasCombos) {
-                                setQuickViewMode("solo");
-                                setQuickViewComboId("");
-                              }
-                            }}
-                            aria-label={`Select color ${v.colorHex}`}
-                            title={v.name || "Color"}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    {quickViewActiveVariant && quickViewActiveVariant.combos && quickViewActiveVariant.combos.length > 0 && (
-                      <div className={shopStyles.comboSelectorSection} style={{ marginTop: "1rem" }}>
-                        <span className={shopStyles.colorSelectorLabel} style={{ display: "block", marginBottom: "0.5rem" }}>Fit Combo:</span>
-                        <div className={shopStyles.comboToggles} style={{ display: "flex", gap: "1rem", marginBottom: "0.75rem" }}>
-                          <button
-                            type="button"
-                            onClick={() => { setQuickViewMode("solo"); setQuickViewComboId(""); }}
-                            style={{ 
-                              padding: "0.25rem 0", 
-                              borderBottom: quickViewMode === "solo" ? "2px solid #000" : "2px solid transparent",
-                              color: quickViewMode === "solo" ? "#000" : "#888",
-                              fontWeight: quickViewMode === "solo" ? 600 : 400,
-                              background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                            }}
-                          >
-                        Original
-                      </button>
-                          <button
-                            type="button"
-                            onClick={() => { setQuickViewMode("paired"); setQuickViewComboId(quickViewActiveVariant?.combos?.[0]?.id || ""); }}
-                            style={{ 
-                              padding: "0.25rem 0", 
-                              borderBottom: quickViewMode === "paired" ? "2px solid #000" : "2px solid transparent",
-                              color: quickViewMode === "paired" ? "#000" : "#888",
-                              fontWeight: quickViewMode === "paired" ? 600 : 400,
-                              background: "none", borderTop: "none", borderLeft: "none", borderRight: "none", cursor: "pointer"
-                            }}
-                          >
-                        Options
-                      </button>
+                    {quickViewColorVariants.length > 1 && (
+                      <div className={shopStyles.colorSelectorSection}>
+                        <div className={shopStyles.colorSelectorSwatches}>
+                          {quickViewColorVariants.map((v) => (
+                            <button
+                              key={v.id}
+                              className={`${shopStyles.colorSelectorBtn} ${shopStyles.colorSelectorBtnActive}`}
+                              style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? quickViewPiece.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? quickViewPiece.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
+                              onClick={() => {
+                                setQuickViewColorVariantId(v.id);
+                                setActiveImage("");
+                                setQuickViewSize("");
+                                setQty(1);
+                              }}
+                              aria-label={`Select color ${v.colorHex}`}
+                              title={v.name || "Color"}
+                            />
+                          ))}
                         </div>
-                        
-                        {quickViewMode === "paired" && (
-                          <div className={shopStyles.comboThumbnails} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                            {quickViewActiveVariant.combos?.map((combo: any) => (
-                              <button
-                                key={combo.id}
-                                onClick={() => setQuickViewComboId(combo.id)}
-                                style={{
-                                  width: "48px", height: "48px", borderRadius: "4px", overflow: "hidden",
-                                  border: quickViewComboId === combo.id ? "2px solid #000" : "1px solid #e5e5e5",
-                                  padding: 0, background: "none", cursor: "pointer", position: "relative"
-                                }}
-                                title={combo.name}
-                              >
-                                {combo.thumbnailUrl ? (
-                                  <img src={combo.thumbnailUrl} alt={combo.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                                ) : (
-                                  <div style={{ width: "100%", height: "100%", background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px" }}>{combo.name.slice(0, 2)}</div>
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     )}
+
                   </>
                 )}
 

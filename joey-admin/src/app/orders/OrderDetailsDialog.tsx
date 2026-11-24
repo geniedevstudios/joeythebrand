@@ -158,7 +158,7 @@ export default function OrderDetailsDialog({
                           <p className="break-words text-sm font-semibold">{item.name}</p>
                           <p className="mt-1 text-xs leading-5 text-zinc-700">
                             {item.colorHex && <span className="mr-1.5 inline-block size-2.5 rounded-full border border-zinc-300 align-middle" style={{ backgroundColor: item.colorHex }} aria-hidden="true" />}
-                            {[item.color, item.combo, formatSizeLabel(item.size, item.fit, item.wearTag), item.fit && `${item.fit} fit`, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}
+                            {[item.color, formatSizeLabel(item.size, item.fit, item.wearTag), item.fit && `${item.fit} fit`, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}
                           </p>
                           <span className="mt-1 inline-flex rounded-full bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
                             {madeToOrder ? "Made to Order" : "Ready to Wear"}

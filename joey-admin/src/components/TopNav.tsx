@@ -20,16 +20,15 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
  };
 
  function ProfilePhoto({ url, initials }: { url?: string; initials: string }) {
-   const [failed, setFailed] = useState(false);
-   useEffect(() => {
-     setFailed(false);
-   }, [url]);
+   // Remember which URL failed, so a new photo URL gets a fresh attempt without an effect.
+   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+   const failed = Boolean(url) && failedUrl === url;
    if (!url || failed) {
      return <span>{initials || "AD"}</span>;
    }
    return (
      // eslint-disable-next-line @next/next/no-img-element
-     <img src={url} alt="" className="h-full w-full object-cover" onError={() => setFailed(true)} />
+     <img src={url} alt="" className="h-full w-full object-cover" onError={() => setFailedUrl(url)} />
    );
  }
 

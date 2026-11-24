@@ -1,10 +1,12 @@
 import crypto from "crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import * as React from "react";
 import OrderConfirmationEmail from "../emails/OrderConfirmationEmail";
 import {
   buildSkuKey,
   getVariantStockStatus,
   resolveProductFulfillmentMode,
+  type ProductLike,
 } from "./variantUtils";
 import { findSizeStockEntry, isSizeAllowedForProduct, normalizeSizeName } from "./wearSizes";
 import { qualifiesDhlStreet } from "./dhlAddressQuality";
@@ -13,11 +15,29 @@ import { garmentWeightKg } from "./shippingWeight";
 import type {
   ItemFulfillmentType,
   OrderItem,
-  ProductCombo,
   ProductVariant,
 } from "./types";
 
 export const DEFAULT_ORDERS_SENDER = "orders@joeythebrand.com";
+/** A raw `orders` row from Supabase (snake_case columns; shape varies across migrations). */
+export type OrderRow = {
+  id: string;
+  payment_ref?: string | null;
+  total?: number | string | null;
+  [column: string]: unknown;
+};
+
+/** The `products` columns the order workflow reads. */
+interface ProductRow extends ProductLike {
+  id: string;
+  name: string;
+  image?: string | null;
+  is_published?: boolean | null;
+  wear_tag?: string | null;
+  weight_kg?: number | null;
+  [column: string]: unknown;
+}
+
 export const DEFAULT_ADMIN_ORDERS_URL = "https://admin.joeythebrand.com/orders";
 export const PRIMARY_ADMIN_EMAIL = "joeythebrandonline@gmail.com";
 
@@ -29,11 +49,21 @@ export interface OrderEmailMessage {
   headers?: Record<string, string>;
 }
 
+export interface OrderEmailSendOptions {
+  idempotencyKey?: string;
+  /** Aborts the provider request (per-attempt timeout). */
+  signal?: AbortSignal;
+}
+
+export interface OrderEmailSendResult {
+  data?: { id?: string } | null;
+  error?: { message?: string; statusCode?: number | null; name?: string } | null;
+  /** Provider response headers (used for Retry-After on 429s). */
+  headers?: Record<string, string> | null;
+}
+
 export interface OrderEmailSender {
-  send(
-    msg: OrderEmailMessage,
-    options?: { idempotencyKey?: string },
-  ): Promise<{ data?: { id?: string } | null; error?: { message?: string } | null }>;
+  send(msg: OrderEmailMessage, options?: OrderEmailSendOptions): Promise<OrderEmailSendResult>;
 }
 
 export interface PaystackOrderVerifyResult {
@@ -89,7 +119,6 @@ export type ShippingRateCalculator = (params: {
 export interface CreateOrderLineRequest {
   productId: string;
   variantId?: string;
-  comboId?: string;
   size: string;
   fit?: string;
   quantity: number;
@@ -154,7 +183,7 @@ export function getAdminOrdersUrl(): string {
 // ── 1) Server-Authoritative Order Creation + Atomic SKU Reservations ─────────
 
 export async function createServerAuthoritativeOrder(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   input: CreateOrderInput;
   calculateShippingRate?: ShippingRateCalculator;
 }): Promise<
@@ -162,7 +191,7 @@ export async function createServerAuthoritativeOrder(params: {
       ok: true;
       status: 200;
       idempotent: boolean;
-      order: Record<string, any>;
+      order: OrderRow;
       paystackReference: string;
       amountPesewas: number;
     }
@@ -258,7 +287,7 @@ export async function createServerAuthoritativeOrder(params: {
     };
   }
 
-  const productMap = new Map<string, any>();
+  const productMap = new Map<string, ProductRow>();
   for (const row of productRows) {
     productMap.set(row.id, row);
   }
@@ -289,7 +318,6 @@ export async function createServerAuthoritativeOrder(params: {
     {
       productId: string;
       variantId: string;
-      comboId: string;
       size: string;
       skuKey: string;
       quantity: number;
@@ -323,39 +351,13 @@ export async function createServerAuthoritativeOrder(params: {
       };
     }
 
-    // Resolve variant & combo from authoritative product row
+    // Resolve the colourway from the authoritative product row
     const variants: ProductVariant[] = Array.isArray(pRow.variants) ? pRow.variants : [];
     const hasColors = variants.some((v) => v.type === "color");
 
     let matchedColor: ProductVariant | null = null;
-    let matchedCombo: ProductCombo | null = null;
-    let activeMode: "solo" | "paired" = "solo";
 
-    if (reqItem.comboId && reqItem.comboId.trim() && reqItem.comboId !== "base") {
-      activeMode = "paired";
-      if (hasColors) {
-        matchedColor =
-          variants.find(
-            (v) => v.type === "color" && v.id === (reqItem.variantId || "main-color"),
-          ) ||
-          variants.find((v) => v.type === "color") ||
-          null;
-        matchedCombo =
-          matchedColor?.combos?.find((c) => c.id === reqItem.comboId) || null;
-      } else {
-        const fitWrap = variants.find((v) => v.type === "fit_combo");
-        matchedCombo = fitWrap?.combos?.find((c) => c.id === reqItem.comboId) || null;
-      }
-      if (!matchedCombo) {
-        return {
-          ok: false,
-          status: 400,
-          code: "OPTION_UNAVAILABLE",
-          error: `Selected combo option is not valid for ${pRow.name}.`,
-        };
-      }
-    } else if (hasColors) {
-      activeMode = "solo";
+    if (hasColors) {
       const targetVarId = reqItem.variantId?.trim() ||
         variants.find((variant) => variant.type === "color" && variant.id === "main-color")?.id ||
         variants.find((variant) => variant.type === "color")?.id;
@@ -382,7 +384,7 @@ export async function createServerAuthoritativeOrder(params: {
       String(reqItem.fit || "") === "Thick"
     ) {
       const allowed = isSizeAllowedForProduct(
-        { wear_tag: pRow.wear_tag, sizes },
+        { wear_tag: pRow.wear_tag ?? undefined, sizes },
         reqSize,
         reqItem.fit,
       );
@@ -396,7 +398,7 @@ export async function createServerAuthoritativeOrder(params: {
       }
     }
 
-    if (activeMode === "solo" && matchedColor?.sizeStock?.length &&
+    if (matchedColor?.sizeStock?.length &&
         !findSizeStockEntry(matchedColor.sizeStock, reqSize)) {
       return {
         ok: false,
@@ -410,8 +412,6 @@ export async function createServerAuthoritativeOrder(params: {
     const skuStatus = getVariantStockStatus(
       pRow,
       matchedColor,
-      matchedCombo,
-      activeMode,
       reqItem.fulfillmentChoice,
       reqSize,
     );
@@ -424,7 +424,6 @@ export async function createServerAuthoritativeOrder(params: {
     );
 
     const displayName =
-      matchedCombo?.productNameOverride?.trim() ||
       (matchedColor?.id !== "main-color" && matchedColor?.productNameOverride?.trim()) ||
       pRow.name;
 
@@ -499,7 +498,6 @@ export async function createServerAuthoritativeOrder(params: {
         reservationsToCreateMap.set(skuStatus.skuKey, {
           productId: pRow.id,
           variantId: skuStatus.variantId,
-          comboId: skuStatus.comboId,
           size: skuStatus.sizeKey || reqSize,
           skuKey: skuStatus.skuKey,
           quantity: qty,
@@ -512,23 +510,20 @@ export async function createServerAuthoritativeOrder(params: {
     totalWeightKg += garmentWeightKg(pRow.weight_kg) * qty;
 
     const itemImage =
-      matchedCombo?.thumbnailUrl ||
-      matchedCombo?.images?.[0] ||
       matchedColor?.thumbnailUrl ||
       matchedColor?.images?.[0] ||
-      pRow.image;
+      pRow.image ||
+      "";
 
     const isMto = itemFulfillmentType === "made_to_order";
 
     resolvedOrderItems.push({
       productId: pRow.id,
       variantId: skuStatus.variantId !== "base" ? skuStatus.variantId : undefined,
-      comboId: skuStatus.comboId !== "base" ? skuStatus.comboId : undefined,
       skuKey: skuStatus.skuKey,
       name: displayName,
       color: matchedColor && matchedColor.id !== "main-color" ? matchedColor.name : matchedColor?.name || undefined,
       colorHex: matchedColor?.colorHex,
-      combo: matchedCombo?.name,
       size: reqSize,
       fit: reqItem.fit?.trim() || undefined,
       wearTag: pRow.wear_tag || "unisex",
@@ -709,14 +704,15 @@ export async function createServerAuthoritativeOrder(params: {
     };
   }
 
-  const createdOrder = (rpcData as any)?.order;
+  const rpcResult = rpcData as { order?: OrderRow; idempotent?: boolean } | null;
+  const createdOrder = rpcResult?.order as OrderRow;
   const finalRef = createdOrder?.payment_ref || paymentRef;
   const finalTotal = Number(createdOrder?.total ?? total);
 
   return {
     ok: true,
     status: 200,
-    idempotent: Boolean((rpcData as any)?.idempotent),
+    idempotent: Boolean(rpcResult?.idempotent),
     order: createdOrder,
     paystackReference: finalRef,
     amountPesewas: Math.round(finalTotal * 100),
@@ -726,7 +722,7 @@ export async function createServerAuthoritativeOrder(params: {
 // ── 2) Shared Payment Verification & Reconciliation (Callback + Webhook) ─────
 
 export async function verifyAndReconcileOrderPayment(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   emailSender: OrderEmailSender;
   reference: string;
   orderId?: string;
@@ -739,7 +735,7 @@ export async function verifyAndReconcileOrderPayment(params: {
   alreadyPaid?: boolean;
   orderStatus?: string;
   stockConflictFlagged?: boolean;
-  order?: Record<string, any>;
+  order?: OrderRow;
   outboxProcessed?: number;
 }> {
   const ref = String(params.reference || "").trim();
@@ -750,7 +746,7 @@ export async function verifyAndReconcileOrderPayment(params: {
   }
 
   // 1. Locate order by id or payment_ref
-  let orderRow: Record<string, any> | null = null;
+  let orderRow: OrderRow | null = null;
   if (explicitOrderId) {
     const { data } = await params.supabaseAdmin
       .from("orders")
@@ -891,8 +887,108 @@ export async function verifyAndReconcileOrderPayment(params: {
 
 // ── 3) Durable Order Notification Outbox Worker (Atomic Claims + Backoff) ────
 
+/** Delays between in-request attempts. Resend idempotency keys make repeats safe. */
+const SEND_RETRY_DELAYS_MS = [1500, 4000];
+/** Give up on a single provider request after this long, so a hung call can't eat the function. */
+const SEND_TIMEOUT_MS = 15_000;
+/** Pause between consecutive sends to stay under Resend's per-second rate limit. */
+const SEND_PACING_MS = 650;
+/** Longest Retry-After we will wait out inside a request; anything longer is left to the next pass. */
+const MAX_INLINE_RETRY_AFTER_MS = 10_000;
+
+/** Errors that will fail the same way on every retry (bad key, sender, payload or quota). */
+const NON_RETRYABLE_ERRORS = new Set([
+  "missing_api_key",
+  "invalid_api_key",
+  "restricted_api_key",
+  "invalid_from_address",
+  "validation_error",
+  "invalid_parameter",
+  "missing_required_field",
+  "invalid_attachment",
+  "monthly_quota_exceeded",
+  "daily_quota_exceeded",
+]);
+
+export class OrderEmailSendError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: number | null,
+    readonly code: string | null,
+    /** Seconds the provider asked us to wait (Retry-After), if any. */
+    readonly retryAfterSeconds: number,
+  ) {
+    super(message);
+    this.name = "OrderEmailSendError";
+  }
+}
+
+function retryAfterSeconds(headers: Record<string, string> | null | undefined): number {
+  const raw = headers?.["retry-after"] ?? headers?.["Retry-After"];
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function sendWithRetry(
+  sender: OrderEmailSender,
+  msg: OrderEmailMessage,
+  options: { idempotencyKey?: string },
+  label: string,
+): Promise<OrderEmailSendResult> {
+  let lastError: OrderEmailSendError | null = null;
+  for (let attempt = 0; attempt <= SEND_RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) {
+      const waitMs = Math.max(
+        SEND_RETRY_DELAYS_MS[attempt - 1],
+        (lastError?.retryAfterSeconds ?? 0) * 1000,
+      );
+      await sleep(waitMs);
+    }
+    try {
+      const res = await sender.send(msg, { ...options, signal: AbortSignal.timeout(SEND_TIMEOUT_MS) });
+      if (!res?.error) return res;
+      lastError = new OrderEmailSendError(
+        res.error.statusCode
+          ? `HTTP ${res.error.statusCode} ${res.error.name || ""}: ${res.error.message || "Resend API error"}`.replace(/\s+:/, ":")
+          : res.error.message || "Resend API error",
+        res.error.statusCode ?? null,
+        res.error.name ?? null,
+        retryAfterSeconds(res.headers),
+      );
+    } catch (err) {
+      const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+      lastError = new OrderEmailSendError(
+        timedOut
+          ? `Timed out after ${SEND_TIMEOUT_MS / 1000}s`
+          : err instanceof Error
+            ? err.message
+            : String(err),
+        null,
+        timedOut ? "timeout" : null,
+        0,
+      );
+    }
+    console.error(`[order-email] ${label} attempt ${attempt + 1} failed: ${lastError.message}`);
+
+    if (lastError.code && NON_RETRYABLE_ERRORS.has(lastError.code)) break;
+    if (lastError.retryAfterSeconds * 1000 > MAX_INLINE_RETRY_AFTER_MS) break;
+  }
+  throw lastError ?? new OrderEmailSendError("Unknown email send failure", null, null, 0);
+}
+
+/**
+ * Backoff before the next worker pass may retry a failed row. Kept short because due rows are
+ * flushed on every checkout request (see flushDueOrderEmails), not only by the daily cron.
+ */
+function outboxBackoffSeconds(attempts: number): number {
+  const ladder = [60, 120, 300, 600, 1800];
+  return ladder[Math.min(Math.max(0, attempts - 1), ladder.length - 1)];
+}
+
 export async function processOrderNotificationOutbox(params: {
-  supabaseAdmin: any;
+  supabaseAdmin: SupabaseClient;
   emailSender: OrderEmailSender;
   orderId?: string;
   limit?: number;
@@ -924,7 +1020,8 @@ export async function processOrderNotificationOutbox(params: {
   let failedCount = 0;
   const errors: string[] = [];
 
-  for (const outboxRow of claimedRows) {
+  for (const [index, outboxRow] of claimedRows.entries()) {
+    if (index > 0) await sleep(SEND_PACING_MS);
     try {
       const { data: orderData, error: ordErr } = await params.supabaseAdmin
         .from("orders")
@@ -969,7 +1066,8 @@ export async function processOrderNotificationOutbox(params: {
         "-",
       );
 
-      const sendRes = await params.emailSender.send(
+      const sendRes = await sendWithRetry(
+        params.emailSender,
         {
           from: `JOEY The brand <${fromEmail}>`,
           to: outboxRow.recipient,
@@ -980,11 +1078,8 @@ export async function processOrderNotificationOutbox(params: {
           },
         },
         { idempotencyKey },
+        `${outboxRow.event_key} (order ${outboxRow.order_id})`,
       );
-
-      if (sendRes?.error) {
-        throw new Error(sendRes.error.message || "Resend API error");
-      }
 
       await params.supabaseAdmin
         .from("order_notification_outbox")
@@ -992,7 +1087,7 @@ export async function processOrderNotificationOutbox(params: {
           status: "sent",
           provider_message_id: sendRes?.data?.id || null,
           locked_until: null,
-          last_error: null,
+          // last_error is kept on success so earlier failures stay visible for diagnosis.
           updated_at: new Date().toISOString(),
         })
         .eq("id", outboxRow.id);
@@ -1006,8 +1101,15 @@ export async function processOrderNotificationOutbox(params: {
       const attempts = Number(outboxRow.attempt_count || 1);
       const maxAttempts = Number(outboxRow.max_attempts || 6);
       const exhausted = attempts >= maxAttempts;
-      // Exponential backoff: 30s, 2m, 8m, 32m, 2h
-      const backoffSeconds = Math.min(7200, Math.pow(4, Math.max(0, attempts - 1)) * 30);
+      const backoffSeconds = Math.max(
+        outboxBackoffSeconds(attempts),
+        err instanceof OrderEmailSendError ? Math.ceil(err.retryAfterSeconds) : 0,
+      );
+      console.error(
+        `[order-email] ${outboxRow.event_key} (order ${outboxRow.order_id}) gave up for now` +
+          (exhausted ? " — max attempts reached" : ` — next try in ${backoffSeconds}s`) +
+          `: ${errMsg}`,
+      );
       const nextAttemptIso = new Date(Date.now() + backoffSeconds * 1000).toISOString();
 
       await params.supabaseAdmin

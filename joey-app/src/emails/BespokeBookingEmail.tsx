@@ -49,6 +49,8 @@ export type BespokeBookingEmailProps = {
   isAdmin?: boolean;
   adminEvent?: BespokeBookingAdminEvent;
   adminConsultationsUrl?: string;
+  /** Passed by the shared consultation workflow; Joey's template does not render a slip link. */
+  slipUrl?: string;
 };
 
 const DEFAULT_ADMIN_CONSULTATIONS_URL =

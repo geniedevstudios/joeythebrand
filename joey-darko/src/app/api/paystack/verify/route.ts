@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { Resend } from "resend";
 import UrTailorBookingEmail from "@/emails/UrTailorBookingEmail";
-import { verifyConsultationPaystackAndNotify } from "@/lib/consultationWorkflow";
+import { verifyConsultationPaystackAndNotify, type EmailMessage } from "@/lib/consultationWorkflow";
 
 export const runtime = "nodejs";
 
@@ -19,7 +19,7 @@ function getBaseUrl(): string {
 function getResendSender() {
   const resend = new Resend(process.env.RESEND_API_KEY);
   return {
-    send: (msg: any) => resend.emails.send(msg),
+    send: (msg: EmailMessage) => resend.emails.send(msg),
   };
 }
 

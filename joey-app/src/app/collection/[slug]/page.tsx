@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const image = (row?.image ?? "").toString().trim() || undefined;
 
   return {
-    title: `${name} | Collection`,
+    title: name,
     description,
     alternates: { canonical },
     openGraph: {

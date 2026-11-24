@@ -1,15 +1,16 @@
 "use client";
 import Link from "next/link";
 import { getCardFulfillmentSummary } from "@/lib/variantUtils";
+import type { Product } from "@/lib/types";
 import { Clock } from "lucide-react";
 import ProductMedia from "@/components/shop/ProductMedia";
 import shopStyles from "@/app/shop/ShopClient.module.css";
 import productStyles from "@/app/shop/[slug]/ProductClient.module.css";
 
 interface ProductSuggestionsProps {
-  suggestedProducts: any[];
+  suggestedProducts: Product[];
   suggestionPhrase: string;
-  setQuickViewPiece: (piece: any) => void;
+  setQuickViewPiece: (piece: Product) => void;
   formatPrice: (price: number | string) => string;
   marginTop?: string;
   paddingBottom?: string;
@@ -33,9 +34,9 @@ export default function ProductSuggestions({
           <Link href="/shop" className={productStyles.seeAllLink}>See all pieces →</Link>
         </div>
         <div className={productStyles.suggestionsGrid}>
-          {suggestedProducts.map((item: any) => {
-            const colorVariants = (item.variants || []).filter((v: any) => v.type === "color");
-            const hasColors = colorVariants.length > 0;
+          {suggestedProducts.map((item) => {
+            const colorVariants = (item.variants || []).filter((v) => v.type === "color");
+            const hasColors = colorVariants.length > 1;
             const swatchesToShow = colorVariants.slice(0, 3);
             const totalColors = colorVariants.length;
 
@@ -54,11 +55,11 @@ export default function ProductSuggestions({
                   
                   {hasColors && (
                     <div className={shopStyles.colorIndicatorWrap} aria-label={`${totalColors} colors available`}>
-                      {swatchesToShow.map((v: any) => (
+                      {swatchesToShow.map((v) => (
                         <div
                           key={v.id}
                           className={shopStyles.colorSwatch}
-                          style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || (v.combos && v.combos[0]?.thumbnailUrl) || (v.combos && v.combos[0]?.images?.[0]) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
+                          style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
                           aria-hidden="true"
                         />
                       ))}

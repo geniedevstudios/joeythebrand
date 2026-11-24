@@ -1,9 +1,10 @@
 import type {
   Product,
-  ProductCombo,
   ProductFulfillmentMode,
+  ProductSize,
   ProductVariant,
   ItemFulfillmentType,
+  SizeStock,
 } from "./types";
 import {
   findSizeStockEntry,
@@ -12,10 +13,36 @@ import {
   normalizeSizeName,
 } from "./wearSizes";
 
+/**
+ * The product fields the inventory helpers read. Accepts both storefront `Product`
+ * objects (camelCase) and raw Supabase `products` rows (snake_case).
+ */
+export interface ProductLike {
+  id?: string;
+  price?: number | null;
+  quantity?: number | null;
+  variants?: ProductVariant[] | null;
+  sizes?: Array<Partial<ProductSize>> | null;
+  sizeStock?: SizeStock[] | null;
+  isOutOfStock?: boolean | null;
+  is_out_of_stock?: boolean | null;
+  fulfillmentMode?: ProductFulfillmentMode | string | null;
+  fulfillment_mode?: ProductFulfillmentMode | string | null;
+  bespokeAvailable?: boolean | null;
+  bespoke_available?: boolean | null;
+  madeToOrderLeadDays?: number | null;
+  made_to_order_lead_days?: number | null;
+  bespokeLeadDays?: number | null;
+  bespoke_lead_days?: number | null;
+  mtoMaxQtyPerOrder?: number | null;
+  mto_max_qty_per_order?: number | null;
+  showOnBespokePage?: boolean | null;
+  show_on_bespoke_page?: boolean | null;
+}
+
 export interface ResolvedVariantStockStatus {
   skuKey: string;
   variantId: string;
-  comboId: string;
   /** Canonical size key used in skuKey / reservations when size stock is tracked. */
   sizeKey: string;
   unitPrice: number;
@@ -42,7 +69,9 @@ export interface ResolvedVariantStockStatus {
   canFallbackToMadeToOrder: boolean;
 }
 
-export function resolveProductFulfillmentMode(product: any): ProductFulfillmentMode {
+export function resolveProductFulfillmentMode(
+  product: ProductLike | null | undefined,
+): ProductFulfillmentMode {
   if (
     product?.fulfillmentMode === "made_to_order_only" ||
     product?.fulfillment_mode === "made_to_order_only"
@@ -67,56 +96,36 @@ export function resolveProductFulfillmentMode(product: any): ProductFulfillmentM
   return "stock_only";
 }
 
-export function resolveLeafFulfillmentMode(
-  _leaf: unknown,
-  parentMode: ProductFulfillmentMode,
-): ProductFulfillmentMode {
-  return parentMode;
-}
-
-/**
- * Decision 2 — Combo Pricing:
- * Positive combo.price (> 0) overrides product.price. Otherwise inherit product.price.
- */
-export function resolveUnitPrice(
-  product: { price?: number } | null | undefined,
-  currentCombo?: { price?: number } | null,
-): number {
+export function resolveUnitPrice(product: { price?: number | null } | null | undefined): number {
   const basePrice = Number(product?.price ?? 0);
-  const comboPrice = Number(currentCombo?.price ?? 0);
-  if (Number.isFinite(comboPrice) && comboPrice > 0) {
-    return comboPrice;
-  }
   return Number.isFinite(basePrice) ? basePrice : 0;
 }
 
+/**
+ * SKU keys keep the `::base` middle segment (the retired combo slot) so they match
+ * the reservation rows and stock RPCs in Supabase, which default combo_id to 'base'.
+ */
 export function buildSkuKey(
   productId: string,
   variantId?: string | null,
-  comboId?: string | null,
   sizeKey?: string | null,
 ): string {
   const v = variantId && variantId.trim() ? variantId.trim() : "base";
-  const c = comboId && comboId.trim() ? comboId.trim() : "base";
   const s = sizeKey && sizeKey.trim() ? sizeKey.trim() : "";
-  return s ? `${productId}::${v}::${c}::${s}` : `${productId}::${v}::${c}`;
+  return s ? `${productId}::${v}::base::${s}` : `${productId}::${v}::base`;
 }
 
 /**
  * Single Inventory Authority:
  * Resolves exact physical stock, fulfilment mode, price, and MTO limits for:
- *  1) Simple Product (no variants) -> base::base
- *  2) Fits-Only Product -> Solo ("Original") uses base::base; Paired combo uses fit-combo::<combo.id>
- *  3) Colors-Only Product -> <color.id>::base[::size]
- *  4) Matrix Product -> Solo uses <color.id>::base[::size]; Paired combo uses <color.id>::<combo.id>
+ *  1) Simple Product (no colours) -> base::base
+ *  2) Colour Product -> <color.id>::base[::size]
  *
  * When a colourway has sizeStock and selectedSize is set, physical stock is that size’s units.
  */
 export function getVariantStockStatus(
-  product: any,
-  currentColor: any,
-  currentCombo: any,
-  activeMode: "solo" | "paired",
+  product: ProductLike | null | undefined,
+  currentColor: ProductVariant | null | undefined,
   forcedFulfillmentChoice?: ItemFulfillmentType,
   selectedSize?: string | null,
 ): ResolvedVariantStockStatus {
@@ -124,7 +133,6 @@ export function getVariantStockStatus(
     return {
       skuKey: "unknown::base::base",
       variantId: "base",
-      comboId: "base",
       sizeKey: "",
       unitPrice: 0,
       fulfillmentMode: "stock_only",
@@ -158,41 +166,21 @@ export function getVariantStockStatus(
   const color = currentColor ?? variants.find((v) => v.type === "color");
 
   let resolvedVariantId = "base";
-  let resolvedComboId = "base";
   let physicalStock = 0;
   let sizeKey = "";
   let effectiveMode: ProductFulfillmentMode = productMode;
   let leadDays = defaultLeadDays;
   const requestedSize = String(selectedSize || "").trim();
 
-  if (activeMode === "paired" && currentCombo) {
-    resolvedVariantId = currentColor?.id || "fit-combo";
-    resolvedComboId = currentCombo.id || "base";
-    const colorMode = currentColor
-      ? resolveLeafFulfillmentMode(currentColor, productMode)
-      : productMode;
-    effectiveMode = resolveLeafFulfillmentMode(currentCombo, colorMode);
-    leadDays = Number(
-      currentCombo.leadDays ??
-        currentCombo.bespokeLeadDays ??
-        currentColor?.leadDays ??
-        currentColor?.bespokeLeadDays ??
-        defaultLeadDays,
-    );
-    const comboOut = Boolean(currentCombo.isOutOfStock);
-    const comboQty =
-      typeof currentCombo.quantity === "number" ? Math.max(0, currentCombo.quantity) : 0;
-    physicalStock = comboOut ? 0 : comboQty;
-  } else if (color) {
+  if (color) {
     resolvedVariantId = color.id || "main-color";
-    resolvedComboId = "base";
-    effectiveMode = resolveLeafFulfillmentMode(color, productMode);
+    effectiveMode = productMode;
     leadDays = Number(
       color.leadDays ?? color.bespokeLeadDays ?? defaultLeadDays,
     );
     const hasExplicitColorQty = typeof color.quantity === "number";
     const rawQty = hasExplicitColorQty
-      ? Math.max(0, color.quantity)
+      ? Math.max(0, color.quantity ?? 0)
       : color.id === "main-color" && typeof product.quantity === "number"
         ? Math.max(0, product.quantity)
         : 0;
@@ -207,16 +195,15 @@ export function getVariantStockStatus(
         sizeKey = entry?.size || normalizeSizeName(requestedSize);
         physicalStock = colorOut ? 0 : entry?.quantity ?? 0;
       } else {
-        physicalStock = colorOut ? 0 : color.sizeStock.reduce(
+        physicalStock = colorOut ? 0 : (color.sizeStock ?? []).reduce(
           (total: number, row: { quantity: number }) => total + Math.max(0, Number(row.quantity) || 0),
           0,
         );
       }
     }
   } else {
-    // Simple product OR Fits-Only in "solo" ("Original") mode
+    // Simple product (no colours)
     resolvedVariantId = "base";
-    resolvedComboId = "base";
     effectiveMode = productMode;
     leadDays = defaultLeadDays;
     const prodOut = Boolean(product.isOutOfStock ?? product.is_out_of_stock);
@@ -227,8 +214,8 @@ export function getVariantStockStatus(
       (Array.isArray(product.sizeStock) && product.sizeStock) ||
       (Array.isArray(product.sizes)
         ? product.sizes
-            .filter((s: any) => s?.name && typeof s.quantity === "number")
-            .map((s: any) => ({ size: String(s.name), quantity: Number(s.quantity) || 0 }))
+            .filter((s) => s?.name && typeof s.quantity === "number")
+            .map((s) => ({ size: String(s.name), quantity: Number(s.quantity) || 0 }))
         : null);
     if (requestedSize && hasSizeStockTracking(productSizeStock)) {
       const entry = findSizeStockEntry(productSizeStock, requestedSize);
@@ -261,13 +248,12 @@ export function getVariantStockStatus(
       ? Math.max(physicalStock, mtoMaxQtyPerOrder)
       : physicalStock;
 
-  const unitPrice = resolveUnitPrice(product, activeMode === "paired" ? currentCombo : null);
-  const skuKey = buildSkuKey(product.id, resolvedVariantId, resolvedComboId, sizeKey);
+  const unitPrice = resolveUnitPrice(product);
+  const skuKey = buildSkuKey(product.id ?? "unknown", resolvedVariantId, sizeKey);
 
   return {
     skuKey,
     variantId: resolvedVariantId,
-    comboId: resolvedComboId,
     sizeKey,
     unitPrice,
     fulfillmentMode: effectiveMode,
@@ -295,16 +281,19 @@ export function getVariantStorefrontSizes(
   return sizes.filter((size) => findSizeStockEntry(color?.sizeStock, size) !== null);
 }
 
-export function getIsSoloUnavailable(currentColor: any, product: any): boolean {
+/** True when this colour can't be ordered at all (stock-only and sold out). */
+export function isColorUnavailable(
+  currentColor: ProductVariant | null | undefined,
+  product: ProductLike | null | undefined,
+): boolean {
   if (!product) return false;
-  const status = getVariantStockStatus(product, currentColor, null, "solo");
-  return status.isUnorderable;
+  return getVariantStockStatus(product, currentColor).isUnorderable;
 }
 
 /**
  * Evaluates whether a product card in grids should display "Made to Order", "Sold Out", or "Pick Me".
  */
-export function getCardFulfillmentSummary(product: any): {
+export function getCardFulfillmentSummary(product: ProductLike | null | undefined): {
   isMadeToOrder: boolean;
   isSoldOut: boolean;
   leadDays: number;
@@ -322,15 +311,9 @@ export function getCardFulfillmentSummary(product: any): {
   }
   const variants: ProductVariant[] = Array.isArray(product.variants) ? product.variants : [];
   const colors = variants.filter((variant) => variant.type === "color");
-  const hasSoloStock = colors.length
-    ? colors.some((color) => getVariantStockStatus(product, color, null, "solo").availablePhysicalStock > 0)
-    : getVariantStockStatus(product, null, null, "solo").availablePhysicalStock > 0;
-  const hasStock = hasSoloStock || variants.some((variant) =>
-    variant.combos?.some((combo) =>
-      getVariantStockStatus(product, variant.type === "color" ? variant : null, combo, "paired")
-        .availablePhysicalStock > 0,
-    ),
-  );
+  const hasStock = colors.length
+    ? colors.some((color) => getVariantStockStatus(product, color).availablePhysicalStock > 0)
+    : getVariantStockStatus(product, null).availablePhysicalStock > 0;
   const out = !hasStock || (mode === "stock_only" && Boolean(product.isOutOfStock));
   if (mode === "stock_then_made_to_order" && out) {
     return { isMadeToOrder: true, isSoldOut: false, leadDays };
@@ -344,7 +327,7 @@ export function getCardFulfillmentSummary(product: any): {
  * made_to_order_only products explicitly selected for that section.
  * Automatic stock-to-MTO fallback products must NEVER enter this section.
  */
-export function isCuratedBespokeMtoProduct(product: Product | any): boolean {
+export function isCuratedBespokeMtoProduct(product: ProductLike | null | undefined): boolean {
   if (!product) return false;
   const mode = resolveProductFulfillmentMode(product);
   const showOnBespoke = Boolean(product.showOnBespokePage ?? product.show_on_bespoke_page);

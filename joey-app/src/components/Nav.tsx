@@ -39,7 +39,7 @@ const leftNavLinks = [
 const rightNavLinks = [
   { label: "Bespoke", href: "/bespoke" },
   { label: "Events", href: "/events" },
-  { label: "Contact", href: "/contact" },
+  { label: "Custom", href: "/custom" },
 ];
 
 const ICONS = ["cart", "wishlist", "profile"] as const;
