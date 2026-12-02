@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { PageHeroMedia, SiteContent } from "@/lib/types";
@@ -110,7 +111,7 @@ export default function HomeHeroPage() {
       toast.success("Home page saved.");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save.");
+      toast.error(problemMessage(err, "Failed to save."));
       console.error(err);
     } finally {
       setIsSaving(false);

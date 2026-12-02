@@ -272,3 +272,10 @@ main .overflow-hidden.rounded-xl.bg-white.shadow-2xl {
 [data-sonner-toaster] [data-sonner-toast] [data-description] {
   color: var(--admin-ink-muted) !important;
 }
+
+/* iPhones and iPads zoom the page when a focused field's text is under 16px. Pinch zoom stays available. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}

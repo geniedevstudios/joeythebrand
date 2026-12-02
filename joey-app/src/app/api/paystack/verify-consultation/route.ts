@@ -51,7 +51,7 @@ export async function POST(req: Request) {
 
     if (!result.ok) {
       return NextResponse.json(
-        { error: result.error, details: result.details },
+        { error: result.error },
         { status: result.status },
       );
     }
@@ -62,8 +62,9 @@ export async function POST(req: Request) {
       alreadyPaid: result.alreadyPaid,
     });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { error: "Internal server error", details: err instanceof Error ? err.message : String(err) },
+      { error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

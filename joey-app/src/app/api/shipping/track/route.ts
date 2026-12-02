@@ -26,8 +26,7 @@ export async function GET(request: Request) {
   } catch (err) {
     console.error("Tracking error:", err);
     return NextResponse.json({ 
-      error: "Failed to fetch tracking data", 
-      details: err instanceof Error ? err.message : String(err)
+      error: "Failed to fetch tracking data"
     }, { status: 500 });
   }
 }

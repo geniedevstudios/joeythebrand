@@ -99,8 +99,9 @@ export async function POST(req: Request) {
       { headers: corsHeaders },
     );
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { error: "Internal Server Error", details: err instanceof Error ? err.message : String(err) },
+      { error: "Something went wrong. Please try again." },
       { status: 500, headers: corsHeaders },
     );
   }

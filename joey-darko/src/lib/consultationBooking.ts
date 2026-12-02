@@ -1,3 +1,4 @@
+import { serviceError } from "@/lib/problem";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -11,7 +12,7 @@ export async function getPublicConsultationAvailability(): Promise<{
   const { data, error } = await supabase.rpc("consultation_availability_public", {
     p_days_ahead: 365,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw serviceError(error);
 
   const raw = data as {
     maxSlotsPerDay?: number;

@@ -1,4 +1,5 @@
 "use client";
+import BackLink from "@/components/BackLink";
 import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -11,11 +12,14 @@ import { qualifiesDhlStreet } from "@/lib/dhlAddressQuality";
 import { normalizePhone } from "@/lib/normalizePhone";
 import { COUNTRY_SELECT_OPTIONS, INTERNATIONAL_CHECKOUT_COUNTRY_OPTIONS, countryNameFromIso2 } from "@/lib/countrySelectOptions";
 import type { CartItem } from "@/store/cartStore";
-import { ArrowLeft, CreditCard, Smartphone } from "lucide-react";
+import { CreditCard, Smartphone } from "lucide-react";
 import CheckoutSummary from "./CheckoutSummary";
 import { formatShippingAddress } from "@/lib/formatShippingAddress";
 import { formatOrderAmount } from "@/lib/formatOrderAmount";
+import { problemMessage, readReply } from "@/lib/problem";
 import CheckoutConfirmation, { type ConfirmedCheckout } from "./CheckoutConfirmation";
+
+type PaidCheckout = { reference: string; orderId: string; receipt: Omit<ConfirmedCheckout, "needsReview"> };
 
 const EMPTY_ARRAY: CartItem[] = [];
 
@@ -99,6 +103,7 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmedCheckout | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState<PaidCheckout | null>(null);
   const [partialStockConflict, setPartialStockConflict] = useState<{
     productId: string;
     skuKey: string;
@@ -207,6 +212,36 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
     );
   };
 
+  // Paystack has taken the payment; only our confirmation is outstanding.
+  const confirmPayment = async (paid: PaidCheckout) => {
+    const verifyRes = await fetch("/api/paystack/verify-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reference: paid.reference, orderId: paid.orderId }),
+    });
+    const verifyData = await readReply<{ stockConflictFlagged?: boolean; orderStatus?: string }>(
+      verifyRes,
+      "The payment could not be confirmed.",
+    );
+    setConfirmation({
+      ...paid.receipt,
+      needsReview: verifyData.stockConflictFlagged === true || verifyData.orderStatus === "paid_requires_resolution",
+    });
+    cartStore.clearCart();
+  };
+
+  const checkAgain = async () => {
+    if (!unconfirmed || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await confirmPayment(unconfirmed);
+    } catch (err) {
+      console.error("Payment confirmation failed.", err);
+      toast.error("We still can’t confirm it. Please wait a moment and check again.");
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -302,36 +337,22 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
         callback: function (paystackRes: { reference?: string }) {
           // 3. Verify on backend (shared atomic reconciliation + durable outbox)
           (async () => {
-            try {
-              const verifyRes = await fetch("/api/paystack/verify-order", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  reference: paystackRes.reference || paystackReference,
-                  orderId: placed.id,
-                }),
-              });
-
-              const verifyData = await verifyRes.json();
-              if (!verifyRes.ok) {
-                throw new Error(verifyData.error || "Verification failed");
-              }
-
-              setConfirmation({
+            const paid: PaidCheckout = {
+              reference: paystackRes.reference || paystackReference,
+              orderId: placed.id,
+              receipt: {
                 order: placed,
                 amountPaid: amountPesewas / 100,
                 deliveryMethod: selectedShippingOption === "dhl" ? dhlLabel : arrangedLabel,
                 deliveryAddress: formatShippingAddress(shippingAddress),
                 deliveryFeePending: selectedShippingOption === "sales",
-                needsReview: verifyData.stockConflictFlagged === true || verifyData.orderStatus === "paid_requires_resolution",
-              });
-              cartStore.clearCart();
+              },
+            };
+            try {
+              await confirmPayment(paid);
             } catch (err) {
-              toast.error(
-                err instanceof Error
-                  ? err.message
-                  : "Payment verification failed. Please contact support.",
-              );
+              console.error("Payment confirmation failed.", err);
+              setUnconfirmed(paid);
               setIsSubmitting(false);
             }
           })();
@@ -360,13 +381,28 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
         setPartialStockConflict(orderError.partialStockConflicts[0]);
       } else {
         toast.error(
-          error instanceof Error ? error.message : "Failed to initiate order. Please try again.",
+          problemMessage(error, "Your order could not be started. Please try again."),
         );
       }
       setIsSubmitting(false);
     }
   };
   if (confirmation) return <CheckoutConfirmation confirmation={confirmation} />;
+
+  if (unconfirmed) {
+    return (
+      <div className={styles.page}>
+        <section className={`${styles.shell} ${styles.emptyCart}`} role="alert">
+          <h1 className={styles.pageTitle}>Payment received</h1>
+          <p>We’re confirming your order. Please don’t pay again.</p>
+          <p>Keep this reference: <strong>{unconfirmed.reference}</strong></p>
+          <button type="button" className={styles.primaryButton} disabled={isSubmitting} onClick={() => void checkAgain()}>
+            {isSubmitting ? "Checking…" : "Check again"}
+          </button>
+        </section>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -384,7 +420,7 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
     <div className={styles.page}>
       <div className={styles.shell}>
         <header className={styles.pageHeader}>
-          <Link href="/cart" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true" /> Back to bag</Link>
+          <BackLink href="/cart">Back to bag</BackLink>
           <h1 className={styles.pageTitle}>Checkout</h1>
         </header>
 

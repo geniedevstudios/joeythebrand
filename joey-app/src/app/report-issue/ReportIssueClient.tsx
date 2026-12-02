@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
+import BackLink from "@/components/BackLink";
+import { ArrowRight, Mail } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import styles from "./ReportIssue.module.css";
@@ -12,10 +13,7 @@ export default function ReportIssueClient() {
     <div className={styles.page}>
       <div className={styles.shell}>
         <header className={styles.header}>
-          <Link href={fromAccount ? "/account" : "/story#contact"} className={styles.backLink}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            {fromAccount ? "Back to account" : "Back to contact"}
-          </Link>
+          <BackLink href={fromAccount ? "/account" : "/story#contact"}>{fromAccount ? "Back to account" : "Back to contact"}</BackLink>
           <h1 className={styles.title}>Report an Issue</h1>
           <p className={styles.lead}>
             Having trouble with the website or an order? Contact our support team below.

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { problemMessage } from "@/lib/problem";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { dataStore } from "@/lib/dataStore";
@@ -65,9 +66,7 @@ export default function ProductsPage() {
     } catch (e) {
       setCollections([]);
       setCollectionsLoadError(
-        e instanceof Error
-          ? e.message
-          : "Could not load collections. Run supabase_collections.sql in the Supabase SQL editor.",
+        problemMessage(e, "Could not load collections. Please refresh and try again."),
       );
     } finally {
       setIsLoading(false);
@@ -82,9 +81,7 @@ export default function ProductsPage() {
     } catch (e) {
       setCollections([]);
       setCollectionsLoadError(
-        e instanceof Error
-          ? e.message
-          : "Could not load collections. Run supabase_collections.sql in the SQL editor.",
+        problemMessage(e, "Could not load collections. Please refresh and try again."),
       );
     }
   }, []);
@@ -519,7 +516,7 @@ export default function ProductsPage() {
             toast.success("Product deleted.");
           } catch (e) {
             const msg =
-              e instanceof Error ? e.message : "Could not delete product.";
+              problemMessage(e, "Could not delete product.");
             toast.error(msg);
             throw e;
           }
@@ -559,7 +556,7 @@ export default function ProductsPage() {
             toast.success("Collection deleted.");
           } catch (e) {
             const msg =
-              e instanceof Error ? e.message : "Could not delete collection.";
+              problemMessage(e, "Could not delete collection.");
             toast.error(msg);
             throw e;
           }

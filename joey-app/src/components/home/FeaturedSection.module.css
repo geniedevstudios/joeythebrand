@@ -289,7 +289,7 @@
 
 .modalInfo {
   min-width: 0;
-  padding: var(--space-2xl);
+  padding: var(--space-xl);
   display: flex;
   flex-direction: column;
 }
@@ -304,7 +304,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 }
 
 .modalPrice {
@@ -389,32 +389,6 @@
   min-width: 40px;
 }
 
-.modalFitSelector {
-  display: flex;
-  gap: 10px;
-  flex: 1;
-}
-
-.fitBtn {
-  flex: 1;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--alaska-gray);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  text-align: center;
-}
-
-.fitBtnActive {
-  border-color: var(--blue-athracite);
-  background: var(--blue-athracite);
-  color: #fff;
-}
-
 .sizeGrid {
   display: flex;
   flex-wrap: wrap;
@@ -423,14 +397,16 @@
 
 .sizeBtn {
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: var(--picker-size);
   padding: 6px 14px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--alaska-gray);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  letter-spacing: var(--picker-tracking);
+  min-height: var(--picker-height);
 }
 
 .sizeActive {
@@ -500,7 +476,6 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 100px;
   overflow: hidden;
 }
 
@@ -538,19 +513,20 @@
   flex-direction: row;
   align-items: stretch;
   gap: 10px;
-  margin-bottom: var(--space-2xl);
-  padding-bottom: var(--space-xl);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--color-border);
 }
 
 .modalAddBtn {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 46px;
+  min-height: var(--button-height);
   justify-content: center;
   border-radius: 999px;
   padding: 8px 20px;
-  font-size: 0.8rem;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
 }
 
 .modalWishlistBtn {
@@ -562,11 +538,13 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   padding: 8px 16px;
-  font-size: 0.8rem;
+  font-size: var(--button-size);
   color: var(--alaska-gray);
   cursor: pointer;
   transition: all var(--transition-fast);
   white-space: nowrap;
+  min-height: var(--button-height);
+  letter-spacing: var(--button-tracking);
 }
 
 .modalWishlistBtn:hover {
@@ -705,7 +683,7 @@
     padding: var(--space-lg);
   }
   .modalImageWrap {
-    height: min(420px, 54svh);
+    height: min(300px, 34svh);
   }
 
   .modalClose {
@@ -816,7 +794,13 @@
 
 
 /* Size selector: label and size guide share one line, sizes sit in an even grid below. */
+.modalQtyRow:empty {
+  display: none;
+}
+
 .modalSizeRow {
+  --picker-height: 2.5rem;
+  margin-bottom: var(--space-md);
   align-items: center;
   gap: 10px var(--space-sm);
 }
@@ -825,10 +809,6 @@
   order: 1;
   margin-bottom: 0;
   padding-top: 0;
-}
-
-.modalSizeRow .modalFitSelector {
-  order: 2;
 }
 
 .modalSizeRow .sizeGuideBtn {
@@ -864,10 +844,6 @@
   cursor: not-allowed;
 }
 
-.fitBtn {
-  min-height: 42px;
-}
-
 .sizeGuideBtn {
   display: inline-flex;
   align-items: center;
@@ -890,12 +866,15 @@
 /* Quantity: compact stepper with no text label. */
 .qtyControl {
   background: var(--color-surface);
-  border-radius: 999px;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--picker-height);
+  border-radius: var(--radius-sm);
 }
 
 .qtyBtn {
   width: 44px;
-  height: 44px;
+  height: 100%;
   font-size: 1.2rem;
 }
 
@@ -913,4 +892,14 @@
   width: 40px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+/* Quick view: a compact quantity control, so the whole piece fits without scrolling. */
+.modalSizeRow .qtyBtn {
+  width: 36px;
+}
+
+.modalSizeRow .qtyVal {
+  width: 28px;
+  font-size: 0.875rem;
 }

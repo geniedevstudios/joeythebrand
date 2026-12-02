@@ -227,20 +227,22 @@
 }
 
 .pickMeBtn {
-  display: inline-block;
-  padding: 12px 28px;
+  display: inline-flex;
+  padding: 0.65rem 1.75rem;
   text-align: center;
   background: transparent;
   color: #fff;
   font-family: var(--font-label);
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius-full, 9999px);
-  font-weight: 600;
-  transition: all 0.3s ease;
+  font-weight: 500;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
 }
 
 .rightColumn:hover .pickMeBtn,

@@ -1,3 +1,4 @@
+import { serviceError } from "@/lib/problem";
 import { supabase } from "@/lib/supabase";
 import { getEmailBaseUrl } from "@/lib/emailAssets";
 
@@ -84,7 +85,7 @@ export const authStore = {
 
   signIn: async (email: string, password: string): Promise<void> => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
   },
 
   /**
@@ -122,7 +123,7 @@ export const authStore = {
         err.name = "DuplicateSignupEmail";
         throw err;
       }
-      throw new Error(error.message);
+      throw serviceError(error);
     }
 
     /** With email confirmation on, Supabase may return a user with no identities to limit enumeration. */
@@ -143,7 +144,7 @@ export const authStore = {
       token: trimmed,
       type: "signup",
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
   },
 
   resendSignupOTP: async (email: string): Promise<void> => {
@@ -152,7 +153,7 @@ export const authStore = {
       email,
       options: { emailRedirectTo: `${getEmailBaseUrl()}/account` },
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
   },
 
   signOut: async (): Promise<void> => {
@@ -164,7 +165,7 @@ export const authStore = {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: undefined, // we use OTP, not magic-link redirect
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
   },
 
   /** Step 2 – exchange the OTP for a session (type = "recovery"). */
@@ -175,12 +176,12 @@ export const authStore = {
       token: trimmed,
       type: "recovery",
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
   },
 
   /** Step 3 – set the new password (must be called while a recovery session is active). */
   updatePassword: async (newPassword: string): Promise<void> => {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
   },
 };

@@ -59,7 +59,10 @@ export async function GET(req: Request) {
     let page = 1;
     for (;;) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error) {
+        console.error("[admin] listUsers:", error);
+        return NextResponse.json({ error: "The team could not be loaded. Please try again." }, { status: 500 });
+      }
       const batch = data.users ?? [];
       allAuth.push(...batch);
       if (batch.length < 1000) break;
@@ -86,8 +89,9 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ members });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { error: "Internal server error", details: err instanceof Error ? err.message : String(err) },
+      { error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }
@@ -130,7 +134,10 @@ export async function DELETE(req: Request) {
     let page = 1;
     for (;;) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error) {
+        console.error("[admin] listUsers:", error);
+        return NextResponse.json({ error: "The team could not be loaded. Please try again." }, { status: 500 });
+      }
       const batch = data.users ?? [];
       const hit = batch.find((u) => String(u.email ?? "").trim().toLowerCase() === raw);
       if (hit) {
@@ -151,8 +158,9 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { error: "Internal server error", details: err instanceof Error ? err.message : String(err) },
+      { error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

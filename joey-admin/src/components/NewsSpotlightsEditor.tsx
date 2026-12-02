@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { NewsSpotlightItem } from "@/lib/types";
@@ -130,7 +131,7 @@ export default function NewsSpotlightsEditor() {
       toast.success(editingExisting ? "Teaser updated." : "Teaser added.");
       setEditorOpen(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed.");
+      toast.error(problemMessage(err, "Save failed."));
       console.error(err);
     } finally {
       setSaving(false);
@@ -144,7 +145,7 @@ export default function NewsSpotlightsEditor() {
       await persistList(next);
       toast.success("Teaser removed.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not delete.");
+      toast.error(problemMessage(err, "Could not delete."));
       console.error(err);
     } finally {
       setSaving(false);

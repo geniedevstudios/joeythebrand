@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authStore } from "@/store/authStore";
 import { toast } from "sonner";
@@ -88,7 +90,7 @@ export function SignupOTPDialog({ email, onBack }: Props) {
       await authStore.verifySignupOTP(email, code);
       toast.success("You’re signed in.");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Invalid code. Try again.");
+      toast.error(problemMessage(err, "Invalid code. Try again."));
     } finally {
       setIsVerifying(false);
     }
@@ -101,7 +103,7 @@ export function SignupOTPDialog({ email, onBack }: Props) {
       toast.success("We sent a new code to your email.");
       setResendCooldown(60);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Could not resend. Try again later.");
+      toast.error(problemMessage(err, "Could not resend. Try again later."));
     }
   };
 
@@ -154,8 +156,8 @@ export function SignupOTPDialog({ email, onBack }: Props) {
         </button>
       </p>
 
-      <button type="button" className={styles.otpBack} onClick={onBack}>
-        ← Back to sign up
+      <button type="button" className="back-link" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> Back to sign up
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { dataStore } from "@/lib/dataStore";
@@ -657,7 +658,7 @@ export default function EventsContentPage() {
       await loadEvents();
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.message || "Could not delete event.");
+      toast.error(problemMessage(err, "Could not delete event."));
     } finally {
       setEventsSaving(false);
       setPendingDeleteTarget(null);

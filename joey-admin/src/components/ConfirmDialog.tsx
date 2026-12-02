@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
@@ -44,7 +45,7 @@ export default function ConfirmDialog({
     try {
       await onConfirm();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : "Something went wrong.");
+      setActionError(problemMessage(e, "Something went wrong."));
     } finally {
       setBusy(false);
     }

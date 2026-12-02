@@ -1,5 +1,8 @@
 "use client";
 
+import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
+import { ArrowLeft } from "lucide-react";
+import { problemMessage } from "@/lib/problem";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -18,6 +21,24 @@ type ProposalInfo = {
 function shiftAccraDay(day: string, count: number) {
   const [year, month, date] = day.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, date + count)).toISOString().slice(0, 10);
+}
+
+function ProposalSkeleton() {
+  return (
+    <div>
+      <SkeletonStatus label="Loading your appointment" />
+      <div aria-hidden="true">
+        <span className="section-label" style={{ display: "block", marginBottom: 8 }}><SkeletonLine width="9rem" /></span>
+        <p className="t-heading" style={{ marginBottom: 12 }}><SkeletonLine width="82%" /></p>
+        <p style={{ lineHeight: 1.6, marginBottom: 24 }}><SkeletonText lines={2} /></p>
+        <SkeletonBlock style={{ height: 88, marginBottom: 24, borderRadius: 8 }} />
+        <div style={{ display: "grid", gap: 12 }}>
+          <SkeletonBlock style={{ height: "var(--button-height)", borderRadius: 999 }} />
+          <SkeletonBlock style={{ height: "var(--button-height)", borderRadius: 999 }} />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function RescheduleResponseInner() {
@@ -55,7 +76,7 @@ function RescheduleResponseInner() {
       }
       setProposal(data.booking);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load reschedule proposal.");
+      setError(problemMessage(err, "Could not load reschedule proposal."));
     } finally {
       setLoading(false);
     }
@@ -80,7 +101,7 @@ function RescheduleResponseInner() {
       }
       setDoneState({ action: "accept", bookingCode: data.bookingCode });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not confirm reschedule.");
+      setError(problemMessage(err, "Could not confirm reschedule."));
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +133,7 @@ function RescheduleResponseInner() {
       }
       setDoneState({ action: "request_another_time" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit your response.");
+      setError(problemMessage(err, "Could not submit your response."));
     } finally {
       setSubmitting(false);
     }
@@ -131,10 +152,10 @@ function RescheduleResponseInner() {
           }}
         >
           {loading ? (
-            <p style={{ textAlign: "center", color: "#555" }}>Loading reschedule proposal…</p>
+            <ProposalSkeleton />
           ) : doneState ? (
             <div style={{ textAlign: "center" }}>
-              <h1 className="t-display" style={{ fontSize: "2rem", marginBottom: 12 }}>
+              <h1 className="t-heading" style={{ marginBottom: 12 }}>
                 {doneState.action === "accept"
                   ? "Appointment Confirmed"
                   : "Request Sent for Review"}
@@ -173,7 +194,7 @@ function RescheduleResponseInner() {
             </div>
           ) : !proposal ? (
             <div style={{ textAlign: "center" }}>
-              <h1 className="t-display" style={{ fontSize: "1.8rem", marginBottom: 12 }}>
+              <h1 className="t-heading" style={{ marginBottom: 12 }}>
                 Reschedule Link Unavailable
               </h1>
               <p style={{ color: "#b91c1c", marginBottom: 24 }}>{error}</p>
@@ -186,7 +207,7 @@ function RescheduleResponseInner() {
               <span className="section-label" style={{ display: "block", marginBottom: 8 }}>
                 Bespoke Consultation
               </span>
-              <h1 className="t-display" style={{ fontSize: "2rem", marginBottom: 12 }}>
+              <h1 className="t-heading" style={{ marginBottom: 12 }}>
                 Proposed Appointment Time
               </h1>
               <p style={{ color: "#444", lineHeight: 1.6, marginBottom: 24 }}>
@@ -276,14 +297,14 @@ function RescheduleResponseInner() {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-outline"
+                      className="back-link"
                       disabled={submitting}
                       onClick={() => {
                         setError("");
                         setMode("accept");
                       }}
                     >
-                      Back to Proposed Time
+                      <ArrowLeft size={16} aria-hidden="true" /> Back to proposed time
                     </button>
                   </div>
                 </form>
@@ -298,7 +319,7 @@ function RescheduleResponseInner() {
 
 export default function BespokeReschedulePage() {
   return (
-    <Suspense fallback={<div style={{ padding: "120px 20px", textAlign: "center" }}>Loading…</div>}>
+    <Suspense fallback={null}>
       <RescheduleResponseInner />
     </Suspense>
   );

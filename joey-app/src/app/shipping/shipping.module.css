@@ -16,10 +16,10 @@
 .title {
   color: var(--blue-athracite);
   margin-top: var(--space-sm);
-  font-weight: 300;
-  font-size: clamp(2.4rem, 5vw, 3.75rem);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-weight: 400;
+  font-size: var(--type-page);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .content {

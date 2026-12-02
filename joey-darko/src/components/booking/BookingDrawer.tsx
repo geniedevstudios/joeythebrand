@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage, readReply } from "@/lib/problem";
 import { useEffect, useId, useRef, useState } from "react";
 import BookingDatePicker from "@/components/BookingDatePicker";
 import { getPublicConsultationAvailability } from "@/lib/consultationBooking";
@@ -84,6 +85,8 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
   const [selectedPlan, setSelectedPlan] = useState<typeof PLANS[number] | null>(null);
   const [status, setStatus] = useState<"idle" | "payment" | "sending" | "sent" | "error">("idle");
   const [submitError, setSubmitError] = useState("");
+  const [unconfirmed, setUnconfirmed] = useState<{ reference: string; bookingId?: string; slipToken?: string } | null>(null);
+  const [checking, setChecking] = useState(false);
   const [disabledDates, setDisabledDates] = useState<string[]>([]);
   const [calendarLoadError, setCalendarLoadError] = useState("");
   const [serviceMenuOpen, setServiceMenuOpen] = useState(false);
@@ -239,6 +242,37 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
     setStatus("payment");
   };
 
+  // Paystack has taken the payment; only our confirmation is outstanding.
+  const confirmPayment = async (paid: { reference: string; bookingId?: string; slipToken?: string }) => {
+    const res = await fetch("/api/paystack/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reference: paid.reference, bookingId: paid.bookingId }),
+    });
+    await readReply(res, "The payment could not be confirmed.");
+    if (paid.slipToken) {
+      saveBookingToken(paid.slipToken);
+      setLastToken(paid.slipToken);
+    }
+    setUnconfirmed(null);
+    setSubmitError("");
+    setStatus("sent");
+  };
+
+  const checkAgain = async () => {
+    if (!unconfirmed || checking) return;
+    setChecking(true);
+    setSubmitError("");
+    try {
+      await confirmPayment(unconfirmed);
+    } catch (err) {
+      console.error("Payment confirmation failed.", err);
+      setSubmitError("We still can’t confirm it. Please wait a moment and check again.");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const handleCompletePayment = async () => {
     if (!selectedPlan) return;
     
@@ -272,10 +306,10 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
         }),
       });
 
-      const data = (await res.json()) as { ok?: boolean; error?: string; slipToken?: string; id?: string };
-      if (!res.ok) {
-        throw new Error(data.error || "Something went wrong.");
-      }
+      const data = await readReply<{ ok?: boolean; slipToken?: string; id?: string }>(
+        res,
+        "Your booking could not be saved. Please try again.",
+      );
 
       // 2) Trigger Paystack
       const paystack = getPaystackPop();
@@ -298,26 +332,13 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
         callback: function(paystackRes) {
           // 3) Verify on backend
           setStatus("sending");
-          fetch("/api/paystack/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              reference: paystackRes.reference,
-              bookingId: data.id,
-            }),
-          })
-          .then(vRes => vRes.json())
-          .then(verifyData => {
-             if (verifyData.error) throw new Error(verifyData.error);
-             if (data.slipToken) {
-               saveBookingToken(data.slipToken);
-               setLastToken(data.slipToken);
-             }
-             setStatus("sent");
-          })
-          .catch(err => {
-            setStatus("error");
-            setSubmitError(err instanceof Error ? err.message : "Payment verification failed.");
+          const paid = { reference: paystackRes.reference || paymentRef, bookingId: data.id, slipToken: data.slipToken };
+          confirmPayment(paid).catch((err) => {
+            console.error("Payment confirmation failed.", err);
+            // The booking exists, so its tracker still works while we confirm the payment.
+            if (data.slipToken) saveBookingToken(data.slipToken);
+            setUnconfirmed(paid);
+            setStatus("idle");
           });
         },
         onClose: function() {
@@ -328,7 +349,7 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
       handler.openIframe();
     } catch (err) {
       setStatus("error");
-      setSubmitError(err instanceof Error ? err.message : "Something went wrong.");
+      setSubmitError(problemMessage(err));
     }
   };
 
@@ -427,6 +448,18 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
                   You don&apos;t have any localized bookings yet. Submit a new request or import an existing booking.
                 </p>
               )}
+            </div>
+          ) : unconfirmed ? (
+            <div className={styles.success} role="alert">
+              <h3 className={styles.successTitle}>Payment received</h3>
+              <p className={styles.successBody}>
+                We’re confirming your booking. Please don’t pay again. Keep this reference:{" "}
+                <strong>{unconfirmed.reference}</strong>
+              </p>
+              {submitError && <p className={styles.error}>{submitError}</p>}
+              <button type="button" className={styles.printBtn} disabled={checking} onClick={() => void checkAgain()}>
+                {checking ? "Checking…" : "Check again"}
+              </button>
             </div>
           ) : status === "sent" ? (
             <div className={styles.success}>
@@ -657,7 +690,7 @@ export default function BookingDrawer({ open, onClose, initialService }: Props) 
           </div>
         )}
 
-        {tab === "request" && status !== "sent" && status !== "payment" && status !== "sending" ? (
+        {tab === "request" && !unconfirmed && status !== "sent" && status !== "payment" && status !== "sending" ? (
           <div className={styles.footer}>
             <button
               type="submit"

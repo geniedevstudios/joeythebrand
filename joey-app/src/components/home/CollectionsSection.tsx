@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
 import Link from "next/link";
 import { useSyncExternalStore, useState, useEffect } from "react";
 import { dataStore } from "@/lib/dataStore";
@@ -63,16 +64,31 @@ function TypewriterText({ text, isActive, speed = 25, delay = 0 }: { text: strin
 
 function CollectionsSkeleton() {
   return (
-    <div className={styles.bentoContainer}>
-      <div className={styles.leftColumn}>
-        <div className="skeleton" style={{ flex: 1, borderRadius: 16 }} />
-        <div className={styles.bottomCards}>
-          <div className="skeleton" style={{ height: "100%", borderRadius: 16 }} />
-          <div className="skeleton" style={{ height: "100%", borderRadius: 16 }} />
+    <>
+      <SkeletonStatus label="Loading collections" />
+      <div className={styles.bentoContainer} aria-hidden="true">
+        <div className={styles.leftColumn}>
+          <div className={styles.textBlock}>
+            <SkeletonBlock style={{ alignSelf: "flex-end", width: 44, height: 44, borderRadius: 999 }} />
+            <div>
+              <h3><SkeletonLine width="70%" /></h3>
+              <p className={styles.textBlockDesc}><SkeletonText lines={2} /></p>
+            </div>
+            <SkeletonBlock style={{ width: "40%", height: 2 }} />
+          </div>
+          <div className={styles.bottomCards}>
+            {[0, 1].map((i) => (
+              <div key={i} className={styles.smallCard} style={{ background: "none" }}><SkeletonBlock fill /></div>
+            ))}
+          </div>
+        </div>
+        <div className={styles.rightColumn} style={{ background: "none" }}>
+          <SkeletonBlock fill />
+          <SkeletonBlock style={{ position: "relative", width: 150, height: "var(--button-height)", borderRadius: 999, background: "rgba(255, 255, 255, 0.55)" }} />
         </div>
       </div>
-      <div className="skeleton" style={{ height: "100%", borderRadius: 16 }} />
-    </div>
+      <div className={styles.indicators} aria-hidden="true"><span className={styles.indicator} style={{ opacity: 0 }} /></div>
+    </>
   );
 }
 

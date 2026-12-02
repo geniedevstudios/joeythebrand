@@ -1,3 +1,4 @@
+import { serviceError } from "@/lib/problem";
 import { CUSTOMER_ORDER_COLUMNS, mapOrder } from "./customerOrder";
 import {
   type Product,
@@ -609,7 +610,7 @@ export const dataStore = {
       .order("created_at", { ascending: false })
       .overrideTypes<Record<string, unknown>[], { merge: false }>();
 
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map((row) => mapOrder(row as Record<string, unknown>));
   },
 
@@ -625,7 +626,7 @@ export const dataStore = {
       p_user_id: userId,
       p_days_ahead: 365,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
 
     const raw = data as {
       maxSlotsPerDay?: number;
@@ -663,7 +664,7 @@ export const dataStore = {
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map((row) => mapConsultationBooking(row as Record<string, unknown>));
   },
 
@@ -720,7 +721,7 @@ export const dataStore = {
       if (/already have a request|duplicate/i.test(msg)) {
         throw new Error("You already have an appointment or request on that day.");
       }
-      throw new Error(error.message);
+      throw serviceError(error);
     }
     return mapConsultationBooking(data as Record<string, unknown>);
   },

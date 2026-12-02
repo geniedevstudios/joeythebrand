@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
     if (!result.ok) {
       return NextResponse.json(
-        { error: result.error, details: result.details },
+        { error: result.error },
         { status: result.status },
       );
     }
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Paystack verify error:", err);
     return NextResponse.json(
-      { error: "Internal server error during verification." },
+      { error: "The payment could not be confirmed just now." },
       { status: 500 },
     );
   }

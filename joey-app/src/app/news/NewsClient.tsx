@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
 import { useMemo, useSyncExternalStore } from "react";
 import type { NewsSpotlightItem, SiteContent } from "@/lib/types";
 import { dataStore } from "@/lib/dataStore";
@@ -50,17 +51,21 @@ export default function NewsClient({
       <section className={styles.list} aria-label="News and media">
         <div className="container">
           {showSkeleton ? (
-            Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className={styles.skeletonItem}>
-                <div className={`${styles.skeletonMedia} skeleton`} />
-                <div className={styles.body}>
-                  <div className={`${styles.skeletonText} skeleton`} style={{ height: 28, width: "80%" }} />
-                  <div className={`${styles.skeletonText} skeleton`} style={{ height: 16, width: "100%" }} />
-                  <div className={`${styles.skeletonText} skeleton`} style={{ height: 16, width: "90%" }} />
-                  <div className={`${styles.skeletonText} skeleton`} style={{ height: 40, width: 140, marginTop: 12 }} />
-                </div>
-              </div>
-            ))
+            <>
+              <SkeletonStatus label="Loading news" />
+              {[0, 1, 2].map((i) => (
+                <article key={i} className={styles.card} aria-hidden="true">
+                  <div className={styles.mediaLink}>
+                    <div className={styles.media} style={{ background: "none" }}><SkeletonBlock fill /></div>
+                  </div>
+                  <div className={styles.body}>
+                    <p className={styles.itemTitle}><SkeletonLine width="78%" /></p>
+                    <p className={styles.description}><SkeletonText lines={4} /></p>
+                    <SkeletonBlock style={{ width: 180, height: "var(--button-height)", borderRadius: 999 }} />
+                  </div>
+                </article>
+              ))}
+            </>
           ) : displayItems.length === 0 ? (
             <p className={styles.empty}>New stories are on the way. Check back soon.</p>
           ) : (

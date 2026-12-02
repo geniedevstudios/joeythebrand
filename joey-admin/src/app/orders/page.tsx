@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, PackageOpen } from "lucide-react";
 import { dataStore } from "@/lib/dataStore";
@@ -84,7 +85,7 @@ export default function OrdersPage() {
         await load();
       }
     } catch (error) {
-      setNotice({ orderId, text: error instanceof Error ? error.message : "Could not update the order.", error: true });
+      setNotice({ orderId, text: problemMessage(error, "Could not update the order."), error: true });
       await load();
     } finally {
       setWorkingId(null);

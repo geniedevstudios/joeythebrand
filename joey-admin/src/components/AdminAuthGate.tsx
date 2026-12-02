@@ -1,4 +1,5 @@
 "use client";
+import { serviceError } from "@/lib/problem";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Session } from "@supabase/supabase-js";
@@ -98,7 +99,7 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
             setIsLoading(true);
             const { error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) {
-              setError(error.message);
+              setError(serviceError(error, "We couldn’t sign you in just now. Please try again.").message);
             }
             setIsLoading(false);
           }}>

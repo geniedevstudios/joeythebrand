@@ -1,4 +1,5 @@
 "use client";
+import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
 import { useSyncExternalStore, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { dataStore } from "@/lib/dataStore";
@@ -35,23 +36,25 @@ function useReveal() {
 
 function CollectionEditorialSkeleton() {
   return (
-    <div className={styles.editorialSkeletonRoot}>
-      {[0, 1, 2].map((i) => (
-        <section key={i} className={styles.editorialSkeletonSection}>
+    <div aria-busy="true">
+      <SkeletonStatus label="Loading collections" />
+      {[0, 1].map((i) => (
+        <section key={i} className={styles.carouselSection} style={{ padding: "var(--space-4xl) 0" }} aria-hidden="true">
           <div className="container">
-            <div className={styles.carouselRow}>
+            <div className={`${styles.carouselRow} ${i % 2 ? styles.rowReverse : ""}`}>
               <div className={styles.carouselMainCol}>
-                <div className="skeleton" style={{ width: "100%", aspectRatio: "4/5", borderRadius: 8 }} />
+                <div className={styles.mainImageWrapper}><SkeletonBlock fill /></div>
               </div>
               <div className={styles.carouselInfoCol}>
-                <div className="skeleton" style={{ height: "3rem", width: "80%", marginBottom: 24 }} />
-                <div className="skeleton" style={{ height: 16, width: "100%", marginBottom: 12 }} />
-                <div className="skeleton" style={{ height: 16, width: "95%", marginBottom: 12 }} />
-                <div className="skeleton" style={{ height: 16, width: "90%", marginBottom: 32 }} />
-                <div className="skeleton" style={{ height: 50, width: 200, borderRadius: 999, marginBottom: 40 }} />
+                <p className={styles.collectionTitle} style={{ width: "100%" }}><SkeletonLine width="62%" /></p>
+                <div className={styles.collectionText} style={{ width: "100%" }}>
+                  <p className={styles.bodyText}><SkeletonText lines={4} /></p>
+                </div>
+                <SkeletonBlock className={styles.loadingBtn} style={{ width: 170, height: "var(--button-height)", borderRadius: 999 }} />
                 <div className={styles.thumbnailsContainer}>
-                  <div className="skeleton" style={{ flex: 1, aspectRatio: "3/4", borderRadius: 8 }} />
-                  <div className="skeleton" style={{ flex: 1, aspectRatio: "3/4", borderRadius: 8 }} />
+                  {[0, 1].map((n) => (
+                    <div key={n} className={styles.thumbItem} style={n ? { right: 0 } : { left: 0 }}><SkeletonBlock fill /></div>
+                  ))}
                 </div>
               </div>
             </div>

@@ -35,8 +35,11 @@
 
 .title {
   margin-top: var(--space-sm);
-  font-weight: 300;
+  font-weight: 400;
   color: #fff;
+  font-size: var(--type-page);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .lead {
@@ -152,8 +155,6 @@
 
 .cta {
   align-self: flex-start;
-  font-size: 0.75rem;
-  padding: 0.65rem 1.25rem;
 }
 
 
@@ -173,20 +174,4 @@
   .body {
     padding-top: 0;
   }
-}
-
-.skeletonItem {
-  composes: card;
-  pointer-events: none;
-}
-
-.skeletonMedia {
-  composes: media;
-  background: var(--blue-athracite);
-  opacity: 0.6;
-}
-
-.skeletonText {
-  background: rgba(39, 43, 54, 0.08);
-  border-radius: 4px;
 }

@@ -1,28 +1,27 @@
+import { SkeletonBlock, SkeletonLine, SkeletonStatus } from "@/components/Skeleton";
 import styles from "@/app/shop/ShopClient.module.css";
 
-type Props = {
-  count?: number;
-};
-
-/**
- * Mirrors the shop product card layout (image 3:4, label, title, meta) so height
- * stays stable when real products replace the skeleton.
- */
-export function ShopProductGridSkeleton({ count = 6 }: Props) {
+/** The shop's product grid while it loads. Eight cards fill whole rows at two and four across. */
+export function ShopProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className={styles.grid} aria-hidden>
-      {Array.from({ length: count }).map((_, i) => (
-        <article key={i} className={styles.card}>
-          <div className={styles.imageWrapOuter}>
-            <div className={`${styles.skeletonImageFill} skeleton`} />
-          </div>
-          <div className={styles.info}>
-            <div className="skeleton" style={{ height: 11, width: "42%", borderRadius: 4 }} />
-            <div className="skeleton" style={{ height: 22, width: "88%", borderRadius: 6, marginTop: 2 }} />
-            <div className="skeleton" style={{ height: 16, width: "38%", borderRadius: 4, marginTop: 8 }} />
-          </div>
-        </article>
-      ))}
-    </div>
+    <>
+      <SkeletonStatus label="Loading pieces" />
+      <div className={styles.grid} aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => (
+          <article key={i} className={styles.card}>
+            <div className={styles.imageWrapOuter}>
+              <SkeletonBlock fill />
+            </div>
+            <div className={styles.info}>
+              <span className={styles.category} />
+              <h2 className={styles.name}><SkeletonLine width={["58%", "72%", "46%", "64%"][i % 4]} /></h2>
+              <div className={styles.priceRow}>
+                <span className={styles.price} style={{ flex: 1 }}><SkeletonLine width="34%" /></span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }

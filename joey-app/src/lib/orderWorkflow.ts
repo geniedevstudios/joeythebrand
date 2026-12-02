@@ -1,3 +1,4 @@
+import { serviceError } from "@/lib/problem";
 import crypto from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as React from "react";
@@ -631,11 +632,13 @@ export async function createServerAuthoritativeOrder(params: {
       shippingAddress += ` | DHL[${city}|${postalCode}|${countryCode}${streetField}${regionField}]`;
       if (isInternational) shippingAddress += " (international)";
     } catch (err) {
+      const { DhlAddressRejected } = await import("./dhl");
+      console.error("DHL rate failed.", err);
       return {
         ok: false,
         status: 400,
         code: "SHIPPING_ERROR",
-        error: err instanceof Error ? err.message : "Failed to calculate the DHL shipping rate.",
+        error: err instanceof DhlAddressRejected ? err.message : "Delivery could not be priced just now. Please check the address and try again.",
       };
     }
   } else if (dhlSuffix.test(shippingAddress)) {
@@ -838,7 +841,7 @@ export async function verifyAndReconcileOrderPayment(params: {
     return {
       ok: false,
       status: 500,
-      error: recErr?.message || "Failed to reconcile order payment.",
+      error: serviceError(recErr, "The payment could not be confirmed just now.").message,
     };
   }
 

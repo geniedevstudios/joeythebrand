@@ -132,7 +132,7 @@ export default function CartDrawer() {
                   className={styles.pillBtn} 
                   onClick={() => cartStore.toggleCart(false)}
                 >
-                  START SHOPPING
+                  Start shopping
                 </button>
               </div>
             ) : (
@@ -249,7 +249,7 @@ export default function CartDrawer() {
               
               <div className={styles.actionButtonsCol}>
                 <Link href="/cart" className={styles.viewCartBtn} onClick={() => cartStore.toggleCart(false)}>
-                  VIEW CART
+                  View cart
                 </Link>
                 <button
                   className={styles.checkoutBtn}
@@ -265,7 +265,7 @@ export default function CartDrawer() {
                     }
                   }}
                 >
-                  CHECKOUT
+                  Checkout
                 </button>
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { uploadSiteAsset } from "@/lib/uploadSiteAsset";
 import { compressImageIfNeeded } from "@/lib/compressImageClient";
@@ -67,7 +68,7 @@ export default function AssetUrlField({
       const url = await uploadSiteAsset(prepared, uploadFolder);
       onChange(url);
     } catch (err) {
-      setUploadErr(err instanceof Error ? err.message : "Upload failed");
+      setUploadErr(problemMessage(err, "Upload failed"));
     } finally {
       setUploading(false);
       if (blobToRevoke) URL.revokeObjectURL(blobToRevoke);

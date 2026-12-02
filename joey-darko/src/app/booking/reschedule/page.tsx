@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -70,7 +71,7 @@ function PortfolioRescheduleInner() {
       }
       setProposal(data.booking);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load reschedule proposal.");
+      setError(problemMessage(err, "Could not load reschedule proposal."));
     } finally {
       setLoading(false);
     }
@@ -99,7 +100,7 @@ function PortfolioRescheduleInner() {
         slipToken: data.slipToken || proposal?.slipToken,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not confirm reschedule.");
+      setError(problemMessage(err, "Could not confirm reschedule."));
     } finally {
       setSubmitting(false);
     }
@@ -134,7 +135,7 @@ function PortfolioRescheduleInner() {
         slipToken: data.slipToken || proposal?.slipToken,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit your response.");
+      setError(problemMessage(err, "Could not submit your response."));
     } finally {
       setSubmitting(false);
     }

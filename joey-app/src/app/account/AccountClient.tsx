@@ -1,4 +1,6 @@
 "use client";
+import { SkeletonBlock, SkeletonLine, SkeletonStatus } from "@/components/Skeleton";
+import { problemMessage } from "@/lib/problem";
 import {
   useState,
   useSyncExternalStore,
@@ -9,7 +11,7 @@ import {
 import ProductMedia from "@/components/shop/ProductMedia";
 
 import Link from "next/link";
-import { CalendarDays, History, LogOut, MessageSquare, Package, X } from "lucide-react";
+import { CalendarDays, History, LogOut, MessageSquare, Package, X, ArrowLeft } from "lucide-react";
 import { formatOrderAmount } from "@/lib/formatOrderAmount";
 import { toast } from "sonner";
 import { authStore } from "@/store/authStore";
@@ -927,6 +929,63 @@ function ManualOrderTracking({
   );
 }
 
+function OrdersSkeleton() {
+  return (
+    <>
+      <SkeletonStatus label="Loading orders" />
+      <ul className={styles.ordersList} aria-hidden="true">
+        {[2, 1].map((lines) => (
+          <li key={lines} className={styles.orderCard}>
+            <div className={styles.orderCardTop}>
+              <div style={{ flex: "1 1 10rem" }}><SkeletonLine width="min(15rem, 80%)" /></div>
+              <SkeletonBlock style={{ width: 92, height: 26, borderRadius: 999 }} />
+            </div>
+            <ul className={styles.orderLines}>
+              {Array.from({ length: lines }, (_, i) => (
+                <li key={i} className={styles.orderLine}>
+                  <span className={styles.orderLineLink}>
+                    <SkeletonBlock className={styles.orderLineImg} />
+                    <span className={styles.orderLineBody} style={{ flex: 1 }}>
+                      <span className={styles.orderLineName}><SkeletonLine width="min(11rem, 80%)" /></span>
+                      <span className={styles.orderLineMeta}><SkeletonLine width="min(15rem, 100%)" /></span>
+                    </span>
+                  </span>
+                  <span className={styles.orderLinePrice} style={{ width: "4.5rem" }}><SkeletonLine /></span>
+                </li>
+              ))}
+            </ul>
+            <div className={styles.orderFooter}>
+              <SkeletonBlock style={{ width: 140, height: "var(--button-height)", marginInlineStart: "auto", borderRadius: 999 }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function AppointmentsSkeleton() {
+  return (
+    <>
+      <SkeletonStatus label="Loading appointments" />
+      <ul className={styles.consultationsList} aria-hidden="true">
+        {[0, 1].map((i) => (
+          <li key={i} className={styles.orderCard}>
+            <div className={styles.orderCardTop}>
+              <div style={{ flex: "1 1 10rem" }}><SkeletonLine width="min(17rem, 80%)" /></div>
+              <SkeletonBlock style={{ width: 92, height: 26, borderRadius: 999 }} />
+            </div>
+            <div className={styles.consultationBody}>
+              <p><SkeletonLine width="min(24rem, 92%)" /></p>
+              <p><SkeletonLine width="min(15rem, 64%)" /></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function OrderCard({ o }: { o: Order }) {
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
   const awaitsCarrierTracking = /\|\s*DHL\[[^\]]+\](?:\s*\(international\))?\s*$/i.test(o.shippingAddress);
@@ -1166,7 +1225,7 @@ function AccountDashboard({ userId }: { userId: string }) {
                 </div>
               </div>
               {ordersLoading ? (
-                <div className={styles.emptyState} role="status">Loading orders…</div>
+                <OrdersSkeleton />
               ) : ordersError ? (
                 <div className={styles.emptyState}>
                   <p role="alert">{ordersError}</p>
@@ -1206,7 +1265,7 @@ function AccountDashboard({ userId }: { userId: string }) {
               </div>
               <div>
                 {consultationsLoading ? (
-                  <div className={styles.emptyState} role="status">Loading appointments…</div>
+                  <AppointmentsSkeleton />
                 ) : consultationsError ? (
                   <div className={styles.emptyState}>
                     <p role="alert">{consultationsError}</p>
@@ -1423,7 +1482,7 @@ function AccountDashboard({ userId }: { userId: string }) {
           </form>
         </div>
         {ordersLoading ? (
-          <div className={styles.emptyState} role="status">Loading orders…</div>
+          <OrdersSkeleton />
         ) : ordersError ? (
           <div className={styles.emptyState} role="alert">{ordersError}</div>
         ) : pastOrders.length ? (
@@ -1527,7 +1586,7 @@ export default function AccountClient() {
       setMode("otp");
     } catch (err) {
       setResetError(
-        err instanceof Error ? err.message : "Could not send code.",
+        problemMessage(err, "Could not send code."),
       );
     } finally {
       setSendingOTP(false);
@@ -1548,7 +1607,7 @@ export default function AccountClient() {
       setMode("newpass");
     } catch (err) {
       setResetError(
-        err instanceof Error ? err.message : "Invalid code. Try again.",
+        problemMessage(err, "Invalid code. Try again."),
       );
     } finally {
       setVerifyingOTP(false);
@@ -1583,7 +1642,7 @@ export default function AccountClient() {
       setMode("success");
     } catch (err) {
       setResetError(
-        err instanceof Error ? err.message : "Could not update password.",
+        problemMessage(err, "Could not update password."),
       );
     } finally {
       setSavingPass(false);
@@ -1651,10 +1710,10 @@ export default function AccountClient() {
                 </form>
                 <button
                   type="button"
-                  className={styles.otpBack}
+                  className="back-link"
                   onClick={goToSignIn}
                 >
-                  ← Back to Sign in
+                  <ArrowLeft size={16} aria-hidden="true" /> Back to sign in
                 </button>
               </div>
             )}
@@ -1696,7 +1755,7 @@ export default function AccountClient() {
                 </p>
                 <button
                   type="button"
-                  className={styles.otpBack}
+                  className="back-link"
                   onClick={() => setMode("forgot")}
                 >
                   ← Back
@@ -1891,7 +1950,7 @@ export default function AccountClient() {
       }
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Something went wrong. Try again.";
+        problemMessage(err, "Something went wrong. Try again.");
       setError(msg);
       if (err instanceof Error && err.name === "DuplicateSignupEmail") {
         toast.error(msg);

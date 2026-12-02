@@ -271,21 +271,23 @@
 }
 
 .glassBtn {
-  display: inline-block;
-  padding: 12px 28px;
+  display: inline-flex;
+  padding: 0.65rem 1.75rem;
   text-align: center;
   background: transparent;
   color: #fff;
   font-family: var(--font-label);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
   border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--radius-full, 9999px);
-  font-weight: 600;
-  transition: all 0.3s ease;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   backdrop-filter: blur(8px);
   text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
 }
 
 .glassBtn:hover {
@@ -369,8 +371,8 @@
   }
 
   .glassBtn {
-    padding: 10px 16px;
-    font-size: 0.65rem;
-    letter-spacing: 0.05em;
+    padding: 0.65rem 0.9rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 }

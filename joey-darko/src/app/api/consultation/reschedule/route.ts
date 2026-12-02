@@ -57,8 +57,9 @@ export async function GET(req: Request) {
       },
     });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Server error" },
+      { ok: false, error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }
@@ -117,8 +118,9 @@ export async function POST(req: Request) {
       slipToken: result.booking?.portfolio_access_token,
     });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Server error" },
+      { ok: false, error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

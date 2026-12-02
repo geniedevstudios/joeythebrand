@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useMemo, useRef, useState } from "react";
 import { uploadSiteAsset } from "@/lib/uploadSiteAsset";
 import { compressImageIfNeeded } from "@/lib/compressImageClient";
@@ -82,7 +83,7 @@ export default function AssetGalleryField({
         }
       }
     } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : "Upload failed");
+      setErr(problemMessage(ex, "Upload failed"));
     } finally {
       setBusy(false);
     }

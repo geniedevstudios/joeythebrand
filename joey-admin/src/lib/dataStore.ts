@@ -1,3 +1,4 @@
+import { serviceError } from "@/lib/problem";
 import type {
   Product,
   PromotionCode,
@@ -374,7 +375,7 @@ export const dataStore = {
       .select("*")
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map(mapCollection);
   },
 
@@ -394,7 +395,7 @@ export const dataStore = {
       detail_gallery_urls: (c.detailGalleryUrls ?? []).map((u) => String(u || "").trim()).filter(Boolean),
       sort_order: c.sortOrder,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -439,7 +440,7 @@ export const dataStore = {
     }
 
     const { error } = await supabase.from("collections").update(payload).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -448,12 +449,12 @@ export const dataStore = {
       .from("products")
       .select("id", { count: "exact", head: true })
       .eq("category", slug);
-    if (countErr) throw new Error(countErr.message);
+    if (countErr) throw serviceError(countErr);
     if ((count ?? 0) > 0) {
       throw new Error("Cannot delete a collection that still has products. Reassign or remove those products first.");
     }
     const { error } = await supabase.from("collections").delete().eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -463,7 +464,7 @@ export const dataStore = {
       .from("products")
       .select("*")
       .order("created_at", { ascending: true });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map(mapProduct);
   },
 
@@ -516,7 +517,7 @@ export const dataStore = {
     if (updates.variants !== undefined) payload.variants = updates.variants;
 
     const { error } = await supabase.from("products").update(payload).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -559,13 +560,13 @@ export const dataStore = {
       customs_profile: product.customsProfile ?? null,
       variants: product.variants ?? [],
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
   deleteProduct: async (id: string): Promise<void> => {
     const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -575,7 +576,7 @@ export const dataStore = {
       .from("promotion_codes")
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map(mapPromo);
   },
 
@@ -590,7 +591,7 @@ export const dataStore = {
       if (error.code === "23505" || /promotion_codes_code_key/i.test(error.message)) {
         throw new Error("That discount code already exists. Use a different code.");
       }
-      throw new Error(error.message);
+      throw serviceError(error);
     }
     dataStore.notify();
   },
@@ -603,13 +604,13 @@ export const dataStore = {
     if (updates.expiresAt !== undefined) payload.expires_at = updates.expiresAt;
 
     const { error } = await supabase.from("promotion_codes").update(payload).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
   deletePromotion: async (id: string): Promise<void> => {
     const { error } = await supabase.from("promotion_codes").delete().eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -619,7 +620,7 @@ export const dataStore = {
       .from("orders")
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map(mapOrder);
   },
 
@@ -630,7 +631,7 @@ export const dataStore = {
       .eq("id", id)
       .single();
 
-    if (fetchError) throw new Error(fetchError.message);
+    if (fetchError) throw serviceError(fetchError);
     const shipment = {
       shippingAddress: currentOrder.shipping_address,
       dhlTrackingNumber: currentOrder.dhl_tracking_number,
@@ -659,7 +660,7 @@ export const dataStore = {
     let update = supabase.from("orders").update(payload).eq("id", id).eq("status", currentOrder.status);
     if (isDhl) update = update.is("dhl_tracking_number", null).is("dhl_shipment_claimed_at", null);
     const { data: saved, error } = await update.select("id").maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     if (!saved) throw new Error("The order changed. Refresh and try again.");
     dataStore.notify();
   },
@@ -676,7 +677,7 @@ export const dataStore = {
       .single();
 
     if (fetchError || !currentOrder) {
-      throw new Error(fetchError?.message || "Order not found");
+      throw serviceError(fetchError, "Order not found");
     }
 
     const items = Array.isArray(currentOrder.items) ? [...currentOrder.items] : [];
@@ -697,7 +698,7 @@ export const dataStore = {
       })
       .eq("id", orderId);
 
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -705,14 +706,14 @@ export const dataStore = {
     const { error } = await supabase.rpc("resolve_order_stock_conflict", {
       p_order_id: orderId, p_reason: reason, p_agreement: agreement, p_lead_days: leadDays,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
   // ── Site Content ───────────────────────────────────────────────────────────
   getSiteContent: async (): Promise<SiteContent> => {
     const { data, error } = await supabase.from("site_content").select("*").single();
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return mapSiteContent(data as Record<string, unknown>);
   },
 
@@ -735,7 +736,7 @@ export const dataStore = {
     if (updates.promotionPopups !== undefined) payload.promotion_popup = updates.promotionPopups;
 
     const { error } = await supabase.from("site_content").upsert(payload);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -745,7 +746,7 @@ export const dataStore = {
       .from("consultation_bookings")
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || []).map((row) => mapConsultationBooking(row as Record<string, unknown>));
   },
 
@@ -755,7 +756,7 @@ export const dataStore = {
       .select("max_slots_per_day")
       .eq("id", 1)
       .maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     const n = Number((data as { max_slots_per_day?: number } | null)?.max_slots_per_day);
     return { maxSlotsPerDay: Number.isFinite(n) && n >= 1 ? n : 5 };
   },
@@ -765,7 +766,7 @@ export const dataStore = {
     const { error } = await supabase
       .from("consultation_settings")
       .upsert({ id: 1, max_slots_per_day: n });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -774,7 +775,7 @@ export const dataStore = {
       .from("consultation_day_rules")
       .select("day,max_slots_per_day")
       .order("day", { ascending: false });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     return (data || [])
       .map((r) => ({
         day: String((r as { day?: string }).day ?? ""),
@@ -788,7 +789,7 @@ export const dataStore = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error("Invalid day.");
     const n = Math.min(50, Math.max(1, Math.floor(maxSlotsPerDay)));
     const { error } = await supabase.from("consultation_day_rules").upsert({ day: d, max_slots_per_day: n });
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 
@@ -799,7 +800,7 @@ export const dataStore = {
       .eq("id", id)
       .single();
     if (fetchErr || !booking) {
-      throw new Error(fetchErr?.message || "Consultation booking not found.");
+      throw serviceError(fetchErr, "Consultation booking not found.");
     }
 
     const isPortfolio = booking.source === "portfolio";
@@ -850,7 +851,7 @@ export const dataStore = {
       .eq("id", id)
       .single();
     if (fetchErr || !booking) {
-      throw new Error(fetchErr?.message || "Consultation booking not found.");
+      throw serviceError(fetchErr, "Consultation booking not found.");
     }
 
     const isPortfolio = booking.source === "portfolio";
@@ -896,7 +897,7 @@ export const dataStore = {
       .eq("id", id)
       .single();
     if (fetchErr || !booking) {
-      throw new Error(fetchErr?.message || "Consultation booking not found.");
+      throw serviceError(fetchErr, "Consultation booking not found.");
     }
 
     const isPortfolio = booking.source === "portfolio";
@@ -944,7 +945,7 @@ export const dataStore = {
         updated_at: new Date().toISOString(),
       })
       .eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) throw serviceError(error);
     dataStore.notify();
   },
 };

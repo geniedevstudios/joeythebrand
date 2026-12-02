@@ -37,6 +37,20 @@
   --font-body: system-ui, sans-serif;
   --font-label: system-ui, sans-serif;
 
+  /* Headings: one size for page titles, one for section titles */
+  --type-page: clamp(2.5rem, 5vw, 4rem);
+  --type-section: clamp(1.75rem, 3.5vw, 2.75rem);
+
+  /* Buttons */
+  --button-height: 3rem;
+  --button-size: 0.875rem;
+  --button-tracking: 0.06em;
+
+  /* Filters, and size, fit and quantity pickers */
+  --picker-height: 2.75rem;
+  --picker-size: 0.8125rem;
+  --picker-tracking: 0.02em;
+
   /* Spacing */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -49,6 +63,7 @@
 
   /* Sizing */
   --max-width: 1280px;
+  --page-gutter: var(--space-xl);
   --nav-height: 72px;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -107,6 +122,8 @@ html {
 }
 
 body {
+  /* Set here, not on :root, because next/font defines --font-label on body. */
+  --font-body: var(--font-label);
   font-family: var(--font-body);
   background-color: var(--color-bg);
   color: var(--color-text-primary);
@@ -272,15 +289,15 @@ input, textarea, select {
 
 .t-display {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: var(--type-page);
   font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
 .t-heading {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-size: var(--type-section);
   font-weight: 400;
   line-height: 1.15;
 }
@@ -318,7 +335,7 @@ input, textarea, select {
 .container {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 var(--space-xl);
+  padding: 0 var(--page-gutter);
 }
 
 .section {
@@ -364,15 +381,21 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  padding: 1rem 2rem;
+  padding: 0.65rem 1.75rem;
   font-family: var(--font-label);
-  font-size: 0.95rem;
-  letter-spacing: 0.1em;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
   border-radius: var(--radius-full);
-  transition: all var(--transition-base);
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   cursor: pointer;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   white-space: nowrap;
+  min-height: var(--button-height);
+  font-weight: 500;
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-primary {
@@ -384,8 +407,6 @@ input, textarea, select {
 .btn-primary:hover {
   background: var(--dark-wood);
   border-color: var(--dark-wood);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 .btn-outline {
@@ -397,7 +418,6 @@ input, textarea, select {
 .btn-outline:hover {
   background: var(--blue-athracite);
   color: var(--color-text-light);
-  transform: translateY(-2px);
 }
 
 .btn-ghost {
@@ -420,17 +440,52 @@ input, textarea, select {
 .btn-accent:hover {
   background: var(--dark-wood);
   border-color: var(--dark-wood);
-  transform: translateY(-2px);
 }
 
 .btn-lg {
-  padding: 1.15rem 2.5rem;
-  font-size: 1.05rem;
+  padding: 0.8rem 2.25rem;
 }
 
 .btn-sm {
   padding: 0.6rem 1.25rem;
   font-size: 0.8rem;
+  min-height: 2.25rem;
+}
+
+/* Size and quantity share one line; the size picker takes the space that's left. */
+.size-qty-row {
+  display: flex;
+  order: 3;
+  flex: 1 0 100%;
+  gap: 10px;
+}
+
+.size-qty-row > :first-child {
+  order: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Back: quiet text and an arrow, in the colour of whatever it sits on. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font-family: var(--font-label);
+  font-size: var(--button-size);
+  font-weight: 500;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.back-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 /* =============================================
@@ -600,11 +655,11 @@ input, textarea, select {
 .skeleton {
   background: linear-gradient(
     100deg,
-    var(--concerto) 0%,
-    #e8e4de 38%,
-    #f4f1ec 50%,
-    #e8e4de 62%,
-    var(--concerto) 100%
+    #e3dad0 0%,
+    #e9e2da 38%,
+    #f1ece6 50%,
+    #e9e2da 62%,
+    #e3dad0 100%
   );
   background-size: 200% 100%;
   animation: skeleton-shimmer 2.25s cubic-bezier(0.45, 0, 0.25, 1) infinite;
@@ -633,7 +688,7 @@ input, textarea, select {
   .skeleton,
   .skeleton-dark {
     animation: none;
-    background: var(--concerto);
+    background: #e3dad0;
   }
 
   .skeleton-dark {
@@ -641,11 +696,41 @@ input, textarea, select {
   }
 }
 
+/* Takes exactly one line of its parent's text, so nothing moves when the words arrive. */
+.sk-line {
+  display: block;
+  height: 0.72em;
+  max-width: 100%;
+  margin-block: calc((1lh - 0.72em) / 2);
+}
+
+.sk-block {
+  display: block;
+  flex: none;
+  max-width: 100%;
+}
+
+.sk-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+}
+
+.sk-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* =============================================
    RESPONSIVE
    ============================================= */
 @media (max-width: 640px) {
-  .container { padding: 0 var(--space-md); }
+  :root { --page-gutter: var(--space-md); }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
@@ -702,3 +787,9 @@ video::-webkit-media-controls-start-playback-button {
   -webkit-appearance: none;
 }
 
+/* iPhones and iPads zoom the page when a focused field's text is under 16px. Pinch zoom stays available. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}

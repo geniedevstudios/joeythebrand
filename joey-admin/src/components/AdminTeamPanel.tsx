@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { Eye, EyeOff, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -48,7 +49,7 @@ export default function AdminTeamPanel() {
       if (!res.ok) throw new Error(out.error || "Failed to load team");
       setTeamMembers(out.members ?? []);
     } catch (err) {
-      setTeamError(err instanceof Error ? err.message : "Failed to load team");
+      setTeamError(problemMessage(err, "Failed to load team"));
       setTeamMembers([]);
     } finally {
       setTeamLoading(false);
@@ -74,7 +75,7 @@ export default function AdminTeamPanel() {
       toast.success("Admin removed.");
       await loadTeam();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to remove.");
+      toast.error(problemMessage(err, "Failed to remove."));
       throw err;
     } finally {
       setDeletingEmail(null);
@@ -171,7 +172,7 @@ export default function AdminTeamPanel() {
                   setShowNewUserPassword(false);
                   setCreateUserOpen(false);
                 } catch (err) {
-                  toast.error(err instanceof Error ? err.message : "Failed to create user.");
+                  toast.error(problemMessage(err, "Failed to create user."));
                 } finally {
                   setCreatingUser(false);
                 }

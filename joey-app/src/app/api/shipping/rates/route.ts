@@ -60,8 +60,7 @@ export async function POST(req: Request) {
     }
     console.error("Shipping rate error:", error);
     return NextResponse.json({
-      error: "Failed to calculate shipping rate",
-      details: error instanceof Error ? error.message : "Shipping quote unavailable",
+      error: "Failed to calculate shipping rate"
     }, { status: 500 });
   }
 }

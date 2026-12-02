@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { openConsultationPrintWindow, type SlipPayload } from "@/lib/printConsultation";
 import { formatConsultationAppointmentLocal } from "@/lib/formatConsultationAppointment";
@@ -48,7 +49,7 @@ export default function BookingStatusCard({ token }: { token: string }) {
       setSlip(data);
     } catch (e) {
       setSlip(null);
-      setError(e instanceof Error ? e.message : "Could not load booking.");
+      setError(problemMessage(e, "Could not load booking."));
     } finally {
       setLoading(false);
     }

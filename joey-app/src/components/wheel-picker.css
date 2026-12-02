@@ -11,7 +11,10 @@
 .wheel {
   position: relative;
   display: flex;
+  box-sizing: border-box;
+  container-type: inline-size;
   height: 200px;
+  padding: 0 8px;
   border-radius: 18px;
   background: #f5f1eb;
   overflow: hidden;
@@ -33,8 +36,15 @@
 .wheel-col {
   position: relative;
   z-index: 2;
-  flex: 1;
+  flex: 0.8;
   min-width: 0;
+}
+/* With a date, the first wheel is the month and the third the year: give the longer words the room. */
+.wheel-col:first-child:nth-last-child(n + 4) {
+  flex: 1.9;
+}
+.wheel-col:nth-child(3):nth-last-child(n + 2) {
+  flex: 1.15;
 }
 .wheel-col-scroll {
   height: 200px;
@@ -55,7 +65,8 @@
   align-items: center;
   justify-content: center;
   font-family: Inter, Arial, sans-serif;
-  font-size: 17px;
+  font-size: clamp(12px, 5.2cqi, 17px);
+  white-space: nowrap;
   color: #b3aaa4;
 }
 .wheel-pad {

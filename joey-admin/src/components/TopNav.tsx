@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { problemMessage } from "@/lib/problem";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -461,7 +462,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                       const url = await uploadSiteAsset(prepared, `admin/avatars/${uid}`);
                       setProfileAvatarUrl(url);
                     } catch (err) {
-                      toast.error(err instanceof Error ? err.message : "Could not upload that photo.");
+                      toast.error(problemMessage(err, "Could not upload that photo."));
                     } finally {
                       setProfileUploading(false);
                     }
@@ -619,7 +620,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                     setUserLabel({ name: finalName, email, initials, avatarUrl: nextAvatar });
                   } catch (err) {
                     console.error(err);
-                    toast.error(err instanceof Error ? err.message : "Failed to update profile.");
+                    toast.error(problemMessage(err, "Failed to update profile."));
                   } finally {
                     setProfileSaving(false);
                   }

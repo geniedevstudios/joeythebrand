@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { openConsultationPrintWindow, type SlipPayload } from "@/lib/printConsultation";
@@ -47,7 +48,7 @@ export default function SlipClient() {
       setSlip(data);
     } catch (e) {
       setSlip(null);
-      setError(e instanceof Error ? e.message : "Could not load booking.");
+      setError(problemMessage(e, "Could not load booking."));
     } finally {
       setLoading(false);
     }

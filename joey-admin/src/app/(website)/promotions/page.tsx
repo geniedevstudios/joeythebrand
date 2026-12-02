@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useEffect, useState, useCallback } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { PromotionCode } from "@/lib/types";
@@ -66,7 +67,7 @@ export default function PromotionsPage() {
       await load();
       toast.success(`Promotion ${normalizedCode} created.`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to create promotion.";
+      const msg = problemMessage(err, "Failed to create promotion.");
       setError(msg);
       toast.error(msg);
       console.error(err);
@@ -81,7 +82,7 @@ export default function PromotionsPage() {
       await load();
       toast.success(promo.active ? "Promotion deactivated." : "Promotion activated.");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to update promotion.";
+      const msg = problemMessage(err, "Failed to update promotion.");
       toast.error(msg);
       console.error("Failed to toggle promo:", err);
     }
@@ -93,7 +94,7 @@ export default function PromotionsPage() {
       await load();
       toast.success("Promotion deleted.");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to delete promotion.";
+      const msg = problemMessage(err, "Failed to delete promotion.");
       toast.error(msg);
       console.error("Failed to delete promo:", err);
     } finally {

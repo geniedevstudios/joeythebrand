@@ -28,13 +28,15 @@ export async function GET() {
       .order("created_at", { ascending: true });
 
     if (error) {
-      return NextResponse.json({ products: [], error: error.message }, { status: 500 });
+      console.error("Products could not be loaded.", error);
+      return NextResponse.json({ products: [], error: "Products could not be loaded." }, { status: 500 });
     }
 
     return NextResponse.json({ products: data || [] }, { status: 200 });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { products: [], error: err instanceof Error ? err.message : String(err) },
+      { products: [], error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

@@ -21,8 +21,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
-      { error: "Internal server error", details: err instanceof Error ? err.message : String(err) },
+      { error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

@@ -1,4 +1,7 @@
 "use client";
+import { useStoreLoading } from "@/hooks/useStoreLoading";
+import { SkeletonBlock, SkeletonLine, SkeletonStatus } from "@/components/Skeleton";
+import { problemMessage, readReply } from "@/lib/problem";
 import { useState, useEffect, useSyncExternalStore, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,7 +15,7 @@ import type { Product, ProductVariant, SiteContent } from "@/lib/types";
 import CustomSelect from "@/components/CustomSelect";
 import { WheelDatePicker, accraToday, formatWheelValue } from "@/components/wheel-picker";
 import ProductMedia from "@/components/shop/ProductMedia";
-import SizePicker from "@/components/shop/SizePicker";
+import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import GalleryNav, { stepGalleryImage } from "@/components/shop/GalleryNav";
 import ProductNameRow from "@/components/shop/ProductNameLabels";
 import SizeGuideModal from "@/components/SizeGuideModal";
@@ -292,6 +295,46 @@ function MtoShowcaseRow({
   );
 }
 
+function MtoSkeleton() {
+  return (
+    <div aria-busy="true">
+      <SkeletonStatus label="Loading made to order pieces" />
+      <div className={styles.mtoShowcase} aria-hidden="true">
+        <div className={styles.mtoShowcaseInner}>
+          <div className={styles.mtoShowcaseLeft}>
+            <div />
+            <div>
+              <p className={styles.mtoShowcaseName}><SkeletonLine width="80%" /></p>
+              <p className={styles.mtoShowcasePrice}><SkeletonLine width="46%" /></p>
+            </div>
+            <div />
+          </div>
+          <div className={styles.mtoShowcaseCenter}>
+            <div className={styles.mtoMediaLink}><SkeletonBlock style={{ width: "100%", height: "100%", borderRadius: "var(--radius-lg)" }} /></div>
+          </div>
+          <div className={styles.mtoShowcaseRight}>
+            <div />
+            <div className={styles.mtoSpecsList}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className={styles.mtoSpecItem}>
+                  <span className={styles.mtoSpecLabel}><SkeletonLine width="60%" /></span>
+                  <span className={styles.mtoSpecValue}><SkeletonLine width="86%" /></span>
+                </div>
+              ))}
+            </div>
+            <div />
+          </div>
+        </div>
+      </div>
+      <div className={styles.mtoLookbook} aria-hidden="true">
+        {[0, 1].map((i) => (
+          <div key={i} className={styles.mtoLookPanel} style={{ aspectRatio: "3 / 4" }}><SkeletonBlock fill /></div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
  * `booking` → /bespoke (consultation slot booking).
  * `mto` → /custom (curated Made to Order pieces).
@@ -306,6 +349,7 @@ export default function BespokeClient({
   view?: "booking" | "mto";
 }) {
   const isBooking = view === "booking";
+  const isStoreLoading = useStoreLoading();
   const user = useSyncExternalStore(authStore.subscribe, authStore.getUser, () => null);
   const storeProducts = useSyncExternalStore(
     dataStore.subscribe,
@@ -387,6 +431,8 @@ export default function BespokeClient({
     };
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [unconfirmed, setUnconfirmed] = useState<{ reference?: string; bookingId: string } | null>(null);
+  const [checking, setChecking] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [disabledDates, setDisabledDates] = useState<string[]>([]);
   const [calendarLoadError, setCalendarLoadError] = useState("");
@@ -517,6 +563,33 @@ export default function BespokeClient({
     setPayConfirmOpen(true);
   };
 
+  // Paystack has taken the payment; only our confirmation is outstanding.
+  const confirmPayment = async (paid: { reference?: string; bookingId: string }) => {
+    const verifyRes = await fetch("/api/paystack/verify-consultation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(paid),
+    });
+    await readReply(verifyRes, "The payment could not be confirmed.");
+    setUnconfirmed(null);
+    setStatus("sent");
+    toast.success("Down payment received. Your slot request is in.");
+    void loadCalendar();
+  };
+
+  const checkAgain = async () => {
+    if (!unconfirmed || checking) return;
+    setChecking(true);
+    try {
+      await confirmPayment(unconfirmed);
+    } catch (err) {
+      console.error("Payment confirmation failed.", err);
+      toast.error("We still can’t confirm it. Please wait a moment and check again.");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const proceedToPay = async () => {
     if (!user) return;
     setPayConfirmOpen(false);
@@ -541,12 +614,13 @@ export default function BespokeClient({
       if (!paystack) {
         throw new Error("Paystack failed to load.");
       }
+      const paymentRef = `BSP-${booking.service.replace(/[^a-zA-Z0-9\s]/g, "").trim().replace(/\s+/g, "-")}-${booking.id.slice(-8)}`;
       const handler = paystack.setup({
         key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "",
         email: form.email,
         amount,
         currency: "GHS",
-        ref: `BSP-${booking.service.replace(/[^a-zA-Z0-9\s]/g, "").trim().replace(/\s+/g, "-")}-${booking.id.slice(-8)}`,
+        ref: paymentRef,
         metadata: {
           custom_fields: [
             {
@@ -558,24 +632,12 @@ export default function BespokeClient({
         },
         callback: function (paystackRes: { reference?: string }) {
           (async () => {
+            const paid = { reference: paystackRes.reference || paymentRef, bookingId: booking.id };
             try {
-              const verifyRes = await fetch("/api/paystack/verify-consultation", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  reference: paystackRes.reference,
-                  bookingId: booking.id,
-                }),
-              });
-              const verifyData = await verifyRes.json();
-              if (!verifyRes.ok) throw new Error(verifyData.error || "Verification failed");
-              setStatus("sent");
-              toast.success("Down payment received. Your slot request is in.");
-              void loadCalendar();
+              await confirmPayment(paid);
             } catch (err) {
-              setStatus("error");
-              setSubmitError(err instanceof Error ? err.message : "Payment verification failed.");
-              toast.error(err instanceof Error ? err.message : "Payment verification failed.");
+              console.error("Payment confirmation failed.", err);
+              setUnconfirmed(paid);
             }
           })();
         },
@@ -594,7 +656,7 @@ export default function BespokeClient({
       handler.openIframe();
     } catch (err) {
       setStatus("error");
-      setSubmitError(err instanceof Error ? err.message : "Something went wrong.");
+      setSubmitError(problemMessage(err));
     }
   };
 
@@ -663,6 +725,17 @@ export default function BespokeClient({
                 <Link href="/account" className="btn btn-primary">
                   Sign in or create an account
                 </Link>
+              </div>
+            ) : unconfirmed ? (
+              <div className={styles.success} role="alert">
+                <h2 className={styles.successTitle}>Payment received.</h2>
+                <p className={styles.successBody}>
+                  We’re confirming your request. Please don’t pay again. Keep this reference:{" "}
+                  <strong>{unconfirmed.reference}</strong>
+                </p>
+                <button type="button" className="btn btn-primary" disabled={checking} onClick={() => void checkAgain()}>
+                  {checking ? "Checking…" : "Check again"}
+                </button>
               </div>
             ) : status === "sent" ? (
               <div className={styles.success}>
@@ -847,18 +920,26 @@ export default function BespokeClient({
               <div className={styles.mtoBannerScrim} />
             </div>
 
-            <div className={styles.mtoHeader}>
-              <span className={styles.mtoKicker}>— Crafted On Order</span>
+            <div className={`container ${styles.mtoHeader}`}>
+              <span className="section-label">Crafted On Order</span>
               <h1 id="bespoke-mto-heading" className={`t-display ${styles.mtoTitle}`}>
                 Made to Order Pieces
               </h1>
-              <p className={styles.mtoSubtitle}>
-                Exclusive designs created by JOEY THE BRAND and handcrafted specifically for your order. Select your size and options, complete full payment at checkout, and your piece will be produced within the stated lead time.
-              </p>
             </div>
           </div>
 
-          {curatedMtoProducts.length === 0 ? (
+          <div className={styles.mtoStatement}>
+            <span className={styles.mtoStatementLabel}>Exclusive Designs</span>
+            <p className={styles.mtoStatementText}>
+              Handmade once paid in full,
+              <br />
+              ready in the stated <em>lead time.</em>
+            </p>
+          </div>
+
+          {curatedMtoProducts.length === 0 && isStoreLoading ? (
+            <MtoSkeleton />
+          ) : curatedMtoProducts.length === 0 ? (
             <div className={`container ${styles.mtoEmpty}`}>
               <p>New made to order pieces are on the way. In the meantime, book a bespoke consultation.</p>
               <Link href="/bespoke" className="btn btn-primary">
@@ -1182,54 +1263,19 @@ export default function BespokeClient({
                       ) : null}
 
 
-                      {(quickViewPiece.wearTag === "womens" ||
-                        quickViewPiece.wearTag === "unisex") && (
-                        <div className={shopStyles.modalSizeRow} style={{ marginBottom: "1rem" }}>
-                          <span className={shopStyles.qtyLabel}>
-                            {quickViewPiece.wearTag === "unisex" ? "Gender:" : "Fit:"}
-                          </span>
-                          <div className={shopStyles.modalFitSelector}>
-                            {(quickViewPiece.wearTag === "unisex"
-                              ? ["Men", "Women"]
-                              : ["Standard", "Thick"]
-                            ).map((fit) => (
-                              <button
-                                key={fit}
-                                type="button"
-                                className={`${shopStyles.fitBtn} ${
-                                  quickViewFit === fit ? shopStyles.fitBtnActive : ""
-                                }`}
-                                onClick={() => {
-                                  setQuickViewFit(fit);
-                                  setSelectedSize("");
-                                }}
-                              >
-                                {fit}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
 
                       <div className={shopStyles.modalSizeRow}>
                         <span className={shopStyles.qtyLabel}>Select size{selectedSize ? ` — ${selectedSize}` : ""}</span>
-                        <SizePicker
-                          sizes={qvAvailableSizes}
-                          selected={selectedSize}
-                          onChange={(next) => { setSelectedSize(next); }}
-                          formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
-                        />
-                        <button
-                          type="button"
-                          className={shopStyles.sizeGuideBtn}
-                          onClick={() => setSizeGuideOpen(true)}
-                        >
-                          <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                        </button>
-                      </div>
-
-                      <div className={shopStyles.modalQtyRow}>
-                        <div className={shopStyles.qtyLeft}>
+                        <div className="size-qty-row">
+                          <SizePicker
+                            fits={fitOptions(quickViewPiece.wearTag)}
+                            fit={quickViewFit}
+                            onFitChange={(fit) => { setQuickViewFit(fit); setSelectedSize(""); }}
+                            sizes={qvAvailableSizes}
+                            selected={selectedSize}
+                            onChange={(next) => { setSelectedSize(next); }}
+                            formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
+                          />
                           <div className={shopStyles.qtyControl}>
                             <button
                               type="button"
@@ -1257,7 +1303,15 @@ export default function BespokeClient({
                             </button>
                           </div>
                         </div>
+                        <button
+                          type="button"
+                          className={shopStyles.sizeGuideBtn}
+                          onClick={() => setSizeGuideOpen(true)}
+                        >
+                          <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
+                        </button>
                       </div>
+
 
                       <div className={shopStyles.modalActions}>
                         <button

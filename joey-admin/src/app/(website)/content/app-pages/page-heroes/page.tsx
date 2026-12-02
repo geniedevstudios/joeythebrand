@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { dataStore } from "@/lib/dataStore";
@@ -72,7 +73,7 @@ export default function PageHeroesIndexPage() {
       toast.success("Page heroes saved.");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save.");
+      toast.error(problemMessage(err, "Failed to save."));
       console.error(err);
     } finally {
       setIsSaving(false);

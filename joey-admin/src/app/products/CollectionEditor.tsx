@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -197,7 +198,7 @@ export default function CollectionEditor({
       await onSaved();
       onClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to save collection.";
+      const msg = problemMessage(err, "Failed to save collection.");
       setError(msg);
       toast.error(msg);
     } finally {

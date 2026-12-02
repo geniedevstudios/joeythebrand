@@ -34,7 +34,10 @@
 .pageTitle {
   color: #fff;
   margin-top: var(--space-sm);
-  font-weight: 300;
+  font-weight: 400;
+  font-size: var(--type-page);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .breadcrumbs {
@@ -95,50 +98,6 @@
   .collectionShotImg {
     transition: none;
   }
-}
-
-.crumbLink {
-  font-family: var(--font-label);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  color: var(--cinereous);
-  text-transform: uppercase;
-  transition: color var(--transition-fast);
-}
-
-.crumbLink:hover {
-  color: var(--blue-athracite);
-}
-
-.crumbBackBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: 9999px;
-  border: 1px solid rgba(39, 43, 54, 0.16);
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(39, 43, 54, 0.08);
-  cursor: pointer;
-}
-
-.crumbBackBtn:hover {
-  border-color: rgba(39, 43, 54, 0.24);
-  background: rgba(255, 255, 255, 0.75);
-}
-
-.crumbBackBtn:active {
-  transform: translateY(0.5px);
-}
-
-.crumbBackIcon {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-0.5px);
-  opacity: 0.9;
 }
 
 .pageSubtext {
@@ -429,13 +388,12 @@
 
 .collectionTitle {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 3.8rem);
-  font-weight: 300;
+  font-size: var(--type-section);
+  font-weight: 400;
   color: #000;
-  text-transform: uppercase;
   line-height: 1.1;
   margin-bottom: var(--space-md);
-  letter-spacing: 0.05em;
+  letter-spacing: -0.01em;
 }
 
 .collectionText {
@@ -464,18 +422,18 @@
   gap: var(--space-md);
   background: transparent;
   color: var(--blue-athracite);
-  padding: 14px 28px;
+  padding: 0.65rem 1.75rem;
   font-family: var(--font-label);
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 600;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
+  font-weight: 500;
   border-radius: var(--radius-full);
   border: 1px solid rgba(39, 43, 54, 0.4);
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   margin-bottom: var(--space-2xl);
   backdrop-filter: blur(8px);
+  min-height: var(--button-height);
 }
 
 .viewPiecesBtn:hover {
@@ -640,6 +598,10 @@
   transition-delay: 0.3s;
 }
 
+.loadingBtn {
+  margin-bottom: var(--space-2xl);
+}
+
 @media (max-width: 640px) {
   .carouselRow, .rowReverse {
     flex-direction: column;
@@ -659,37 +621,37 @@
     width: 100%;
   }
   
-  .viewPiecesBtn {
+  .viewPiecesBtn,
+  .loadingBtn {
     margin: 0 auto var(--space-2xl);
   }
-}
 
-/* Skeleton overrrides for carousel */
-.editorialSkeletonSection {
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  padding: var(--space-3xl) 0;
-  border-bottom: 1px solid var(--concerto);
+  /* Placeholder lines follow the centred text on phones. */
+  .carouselInfoCol :global(.sk-line) {
+    margin-inline: auto;
+  }
 }
 
 /* end blob removal */
 
 .pickMeBtn {
-  display: inline-block;
-  padding: 14px 32px;
+  display: inline-flex;
+  padding: 0.65rem 1.75rem;
   text-align: center;
   background: transparent;
   color: #fff;
   font-family: var(--font-label);
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius-full);
-  font-weight: 600;
-  transition: all 0.3s ease;
+  font-weight: 500;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   backdrop-filter: blur(8px);
   text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
 }
 
 .blobViewerWrapper:hover .pickMeBtn {
@@ -740,23 +702,25 @@
 }
 
 .productPickMeBtn {
-  display: block;
+  display: flex;
   width: 100%;
-  padding: 12px 0;
+  padding: 0.5rem 1rem;
   text-align: center;
   background: transparent;
   color: #fff;
   font-family: var(--font-label);
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: var(--radius-full);
   cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
+  font-weight: 500;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   backdrop-filter: blur(4px);
   text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
 }
 
 .productPickMeBtn:hover {
@@ -965,7 +929,7 @@
 
 .modalInfo {
   min-width: 0;
-  padding: var(--space-2xl);
+  padding: var(--space-xl);
   display: flex;
   flex-direction: column;
 }
@@ -980,7 +944,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 }
 
 .modalPrice {
@@ -1030,14 +994,16 @@
 
 .sizeBtn {
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: var(--picker-size);
   padding: 6px 14px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--alaska-gray);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  letter-spacing: var(--picker-tracking);
+  min-height: var(--picker-height);
 }
 
 .sizeActive {
@@ -1048,32 +1014,6 @@
 
 .sizeBtn:hover:not(.sizeActive) {
   border-color: var(--alaska-gray);
-}
-
-.modalFitSelector {
-  display: flex;
-  gap: 10px;
-  flex: 1;
-}
-
-.fitBtn {
-  flex: 1;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--alaska-gray);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  text-align: center;
-}
-
-.fitBtnActive {
-  border-color: var(--blue-athracite);
-  background: var(--blue-athracite);
-  color: #fff;
 }
 
 .modalQtyRow {
@@ -1087,7 +1027,6 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 100px;
   overflow: hidden;
 }
 
@@ -1120,19 +1059,20 @@
   flex-direction: row;
   align-items: stretch;
   gap: 10px;
-  margin-bottom: var(--space-2xl);
-  padding-bottom: var(--space-xl);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--color-border);
 }
 
 .modalAddBtn {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 46px;
+  min-height: var(--button-height);
   justify-content: center;
   border-radius: 999px;
   padding: 8px 20px;
-  font-size: 0.8rem;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
 }
 
 .modalWishlistBtn {
@@ -1144,11 +1084,13 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   padding: 8px 16px;
-  font-size: 0.8rem;
+  font-size: var(--button-size);
   color: var(--alaska-gray);
   cursor: pointer;
   transition: all var(--transition-fast);
   white-space: nowrap;
+  min-height: var(--button-height);
+  letter-spacing: var(--button-tracking);
 }
 
 .modalWishlistBtn:hover {
@@ -1164,7 +1106,7 @@
     padding: var(--space-lg);
   }
   .modalImageWrap {
-    height: min(420px, 54svh);
+    height: min(300px, 34svh);
   }
 
   .modalClose {
@@ -1183,7 +1125,13 @@
 
 
 /* Size selector: label and size guide share one line, sizes sit in an even grid below. */
+.modalQtyRow:empty {
+  display: none;
+}
+
 .modalSizeRow {
+  --picker-height: 2.5rem;
+  margin-bottom: var(--space-md);
   align-items: center;
   gap: 10px var(--space-sm);
 }
@@ -1192,10 +1140,6 @@
   order: 1;
   margin-bottom: 0;
   padding-top: 0;
-}
-
-.modalSizeRow .modalFitSelector {
-  order: 2;
 }
 
 .modalSizeRow .sizeGuideBtn {
@@ -1231,10 +1175,6 @@
   cursor: not-allowed;
 }
 
-.fitBtn {
-  min-height: 42px;
-}
-
 .sizeGuideBtn {
   display: inline-flex;
   align-items: center;
@@ -1257,12 +1197,15 @@
 /* Quantity: compact stepper with no text label. */
 .qtyControl {
   background: var(--color-surface);
-  border-radius: 999px;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--picker-height);
+  border-radius: var(--radius-sm);
 }
 
 .qtyBtn {
   width: 44px;
-  height: 44px;
+  height: 100%;
   font-size: 1.2rem;
 }
 
@@ -1280,4 +1223,14 @@
   width: 40px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+/* Quick view: a compact quantity control, so the whole piece fits without scrolling. */
+.modalSizeRow .qtyBtn {
+  width: 36px;
+}
+
+.modalSizeRow .qtyVal {
+  width: 28px;
+  font-size: 0.875rem;
 }

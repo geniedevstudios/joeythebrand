@@ -1,3 +1,4 @@
+import { serviceError } from "@/lib/problem";
 import crypto from "crypto";
 import * as React from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -705,7 +706,6 @@ export async function verifyConsultationPaystackAndNotify(params: {
       ok: false,
       status: 400,
       error: "Payment verification failed",
-      details: verifyResult.message || "Transaction was not successful.",
     };
   }
 
@@ -775,7 +775,6 @@ export async function verifyConsultationPaystackAndNotify(params: {
         ok: false,
         status: 500,
         error: "Failed to update booking payment status.",
-        details: updateErr?.message,
       };
     }
     booking = updated as ConsultationRow;
@@ -988,7 +987,7 @@ export async function handleAdminConsultationAction(params: {
       return {
         ok: false,
         status: 400,
-        error: updErr?.message || "Could not confirm consultation.",
+        error: serviceError(updErr, "Could not confirm consultation.").message,
       };
     }
 
@@ -1111,7 +1110,7 @@ export async function handleAdminConsultationAction(params: {
       return {
         ok: false,
         status: 400,
-        error: updErr?.message || "Could not save reschedule proposal.",
+        error: serviceError(updErr, "Could not save reschedule proposal.").message,
       };
     }
 
@@ -1131,7 +1130,7 @@ export async function handleAdminConsultationAction(params: {
       return {
         ok: false,
         status: 500,
-        error: `Failed to persist reschedule action token: ${tokenInsErr.message}`,
+        error: serviceError(tokenInsErr, "The new time could not be saved. Please try again.").message,
       };
     }
 
@@ -1233,7 +1232,7 @@ export async function handleAdminConsultationAction(params: {
       return {
         ok: false,
         status: 400,
-        error: updErr?.message || "Could not cancel booking.",
+        error: serviceError(updErr, "Could not cancel booking.").message,
       };
     }
 
@@ -1511,7 +1510,7 @@ export async function respondToRescheduleProposal(params: {
         ok: false,
         status: 409,
         code: "concurrent_modification",
-        error: updErr?.message || "This reschedule proposal could not be confirmed (it may have already been processed).",
+        error: serviceError(updErr, "This reschedule proposal could not be confirmed (it may have already been processed).").message,
       };
     }
 
@@ -1655,7 +1654,7 @@ export async function respondToRescheduleProposal(params: {
         ok: false,
         status: 409,
         code: "concurrent_modification",
-        error: updErr?.message || "Could not submit your request (it may have already been processed).",
+        error: serviceError(updErr, "Could not submit your request (it may have already been processed).").message,
       };
     }
 

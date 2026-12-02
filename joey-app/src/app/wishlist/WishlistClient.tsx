@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { wishlistStore, type WishlistItem } from "@/store/wishlistStore";
 import { cartStore } from "@/store/cartStore";
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
-import SizePicker from "@/components/shop/SizePicker";
+import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "./WishlistClient.module.css";
 import ProductMedia from "@/components/shop/ProductMedia";
 import GalleryNav, { stepGalleryImage } from "@/components/shop/GalleryNav";
@@ -366,51 +366,19 @@ export default function WishlistClient() {
                   </>
                 )}
 
-                {(quickViewPiece.wearTag === "womens" || quickViewPiece.wearTag === "unisex") && (
-                  <div className={shopStyles.modalSizeRow} style={{ marginBottom: "1rem" }}>
-                    <span className={shopStyles.qtyLabel}>{quickViewPiece.wearTag === "unisex" ? "Gender:" : "Fit:"}</span>
-                    <div className={shopStyles.modalFitSelector}>
-                      {(quickViewPiece.wearTag === "unisex" ? ["Men", "Women"] : ["Standard", "Thick"]).map((fit) => (
-                        <button
-                          key={fit}
-                          className={`${shopStyles.fitBtn} ${quickViewFit === fit ? shopStyles.fitBtnActive : ""}`}
-                          onClick={() => { setQuickViewFit(fit); setQuickViewSize(""); setQty(1); }}
-                        >
-                          {fit}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
                 <div className={shopStyles.modalSizeRow}>
                   <span className={shopStyles.qtyLabel}>Select size{quickViewSize ? ` — ${quickViewSize}` : ""}</span>
-                  <SizePicker
-                    sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
-                    selected={quickViewSize}
-                    onChange={(next) => { setQuickViewSize(next); setQty(1); }}
-                    formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
-                  />
-                  <button
-                    type="button"
-                    className={shopStyles.sizeGuideBtn}
-                    onClick={() => setSizeGuideOpen(true)}
-                  >
-                    <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                  </button>
-                </div>
-
-                {(() => {
-                  const isBespoke = quickViewStockStatus.isBespokeProduct;
-                  return !isBespoke && quickViewStockStatus.isSelectedOutOfStock ? (
-                    <p className={shopStyles.customNotice} style={{ color: "#c00", background: "#fee" }}>
-                      This item is currently out of stock.
-                    </p>
-                  ) : null;
-                })()}
-
-                <div className={shopStyles.modalQtyRow}>
-                  <div className={shopStyles.qtyLeft}>
+                  <div className="size-qty-row">
+                    <SizePicker
+                      fits={fitOptions(quickViewPiece.wearTag)}
+                      fit={quickViewFit}
+                      onFitChange={(fit) => { setQuickViewFit(fit); setQuickViewSize(""); setQty(1); }}
+                      sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
+                      selected={quickViewSize}
+                      onChange={(next) => { setQuickViewSize(next); setQty(1); }}
+                      formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
+                    />
                     <div className={shopStyles.qtyControl}>
                       <button className={shopStyles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
                       <span className={shopStyles.qtyVal}>{qty}</span>
@@ -430,6 +398,25 @@ export default function WishlistClient() {
                       </button>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    className={shopStyles.sizeGuideBtn}
+                    onClick={() => setSizeGuideOpen(true)}
+                  >
+                    <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
+                  </button>
+                </div>
+
+                {(() => {
+                  const isBespoke = quickViewStockStatus.isBespokeProduct;
+                  return !isBespoke && quickViewStockStatus.isSelectedOutOfStock ? (
+                    <p className={shopStyles.customNotice} style={{ color: "#c00", background: "#fee" }}>
+                      This item is currently out of stock.
+                    </p>
+                  ) : null;
+                })()}
+
+                <div className={shopStyles.modalQtyRow}>
 
                   {!quickViewStockStatus.isBespokeProduct &&
                   quickViewStockStatus.availablePhysicalStock > 0 &&

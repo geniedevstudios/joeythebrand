@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { ConsultationBooking, ConsultationSource } from "@/lib/types";
@@ -124,7 +125,7 @@ export default function ConsultationsPage() {
       setDayRuleOpen(false);
       toast.success("Calendar rule saved.");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not save calendar rule.";
+      const msg = problemMessage(err, "Could not save calendar rule.");
       setDayRuleError(msg);
       toast.error(msg);
     } finally {
@@ -147,7 +148,7 @@ export default function ConsultationsPage() {
       await load();
       toast.success("Consultation confirmed and scheduled.");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to confirm.";
+      const msg = problemMessage(err, "Failed to confirm.");
       setModalError(msg);
       toast.error(msg);
     } finally {
@@ -175,7 +176,7 @@ export default function ConsultationsPage() {
       await load();
       toast.success("Reschedule proposal saved and sent to customer.");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to propose reschedule.";
+      const msg = problemMessage(err, "Failed to propose reschedule.");
       setRescheduleError(msg);
       toast.error(msg);
     } finally {
@@ -197,7 +198,7 @@ export default function ConsultationsPage() {
           : "Consultation cancelled and customer notified.",
       );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not cancel booking.";
+      const msg = problemMessage(err, "Could not cancel booking.");
       setCancelError(msg);
       toast.error(msg);
     } finally {
@@ -212,7 +213,7 @@ export default function ConsultationsPage() {
       await load();
       toast.success("Marked as paid.");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not update payment.";
+      const msg = problemMessage(err, "Could not update payment.");
       toast.error(msg);
       console.error(err);
     } finally {

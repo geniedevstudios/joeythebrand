@@ -101,7 +101,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, campaignId, message: "Campaign sent." }, { status: 200 });
   } catch (e) {
     console.error("[newsletter/send]", e);
-    const msg = e instanceof Error ? e.message : "Send failed";
-    return NextResponse.json({ ok: false, error: msg }, { status: 502 });
+    return NextResponse.json({ ok: false, error: "The newsletter could not be sent. Please try again." }, { status: 502 });
   }
 }

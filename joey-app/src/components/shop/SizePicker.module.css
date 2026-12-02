@@ -11,15 +11,15 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 46px;
+  min-height: var(--picker-height);
   padding: 0 16px;
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--color-surface, #fff);
   color: var(--alaska-gray);
   font: inherit;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
+  font-size: var(--picker-size);
+  letter-spacing: var(--picker-tracking);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease;
@@ -45,23 +45,64 @@
   transform: rotate(180deg);
 }
 
-.list {
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   right: 0;
   z-index: 30;
+  overflow: hidden;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--blue-athracite);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.fits {
+  display: flex;
+  gap: 4px;
+  margin: 6px 6px 0;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: rgba(39, 43, 54, 0.06);
+}
+
+.fit {
+  flex: 1;
+  min-height: 2.25rem;
+  border-radius: 3px;
+  color: var(--alaska-gray);
+  font-family: var(--font-label);
+  font-size: var(--picker-size);
+  letter-spacing: var(--picker-tracking);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.fit[aria-pressed="true"] {
+  background: var(--blue-athracite);
+  color: #fff;
+}
+
+.fit:focus-visible {
+  outline: 2px solid var(--blue-athracite);
+  outline-offset: 1px;
+}
+
+.list {
   margin: 0;
   padding: 4px 0;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--blue-athracite);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 }
 
-.list.up {
+.panel.up {
   top: auto;
   bottom: calc(100% + 4px);
 }
@@ -71,10 +112,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 44px;
+  min-height: var(--picker-height);
   padding: 0 16px;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
+  font-size: var(--picker-size);
+  letter-spacing: var(--picker-tracking);
   color: var(--alaska-gray);
   cursor: pointer;
 }
@@ -100,4 +141,12 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
+}
+
+/* A mouse doesn't need finger-sized rows; shorter ones show every size at once. */
+@media (hover: hover) and (pointer: fine) {
+  .option,
+  .fit {
+    min-height: 2rem;
+  }
 }

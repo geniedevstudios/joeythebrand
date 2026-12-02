@@ -158,18 +158,19 @@
   align-items: center;
   justify-content: center;
   margin-top: var(--space-sm);
-  padding: 0.85rem 1.75rem;
-  border-radius: 999px;
+  padding: 0.65rem 1.75rem;
+  border-radius: var(--radius-full);
   background: rgba(245, 241, 236, 0.96);
   color: var(--blue-athracite);
   font-family: var(--font-label);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
   text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  transition: background var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base);
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  min-height: var(--button-height);
+  font-weight: 500;
 }
 
 .cta:hover {

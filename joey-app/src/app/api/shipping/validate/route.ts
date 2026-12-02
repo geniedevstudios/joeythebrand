@@ -18,8 +18,7 @@ export async function GET(request: Request) {
     if (err instanceof DhlAddressRejected) return NextResponse.json({ error: err.message }, { status: 422 });
     console.error("Address validation error:", err);
     return NextResponse.json({ 
-      error: "Failed to validate address", 
-      details: err instanceof Error ? err.message : String(err)
+      error: "Failed to validate address"
     }, { status: 500 });
   }
 }

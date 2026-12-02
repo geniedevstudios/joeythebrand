@@ -1,14 +1,15 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { ShopProductGridSkeleton } from "@/components/shop/ShopProductGridSkeleton";
 import { useState, useEffect, useRef, useSyncExternalStore, useMemo, useCallback } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Clock, Ruler } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
-import SizePicker from "@/components/shop/SizePicker";
+import ShopFilter, { matchesFilters, noFilters, type ShopFilters } from "@/components/shop/ShopFilter";
+import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "./ShopClient.module.css";
 import CollectionsSection from "@/components/home/CollectionsSection";
 import { wishlistStore } from "@/store/wishlistStore";
@@ -26,7 +27,6 @@ import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes, g
 const MAX_SEARCH_RESULTS = 6;
 
 
-type WearFilter = "all" | "mens" | "womens";
 
 const EMPTY_ARRAY: any[] = [];
 const EMPTY_COLLECTIONS: any[] = [];
@@ -36,35 +36,12 @@ const _getWishlistItems = () => wishlistStore.getItems();
 const _getCollections = () => dataStore.getCollections();
 const _getEmptyCollections = () => EMPTY_COLLECTIONS;
 
-function ShopProductsSkeleton({ count = 6 }: { count?: number }) {
-  return (
-    <div className={styles.grid}>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div
-            className="skeleton"
-            style={{ aspectRatio: "3/4", width: "100%", borderRadius: 8 }}
-          />
-          <div className="skeleton" style={{ height: 12, width: "50%", borderRadius: 4 }} />
-          <div className="skeleton" style={{ height: 18, width: "75%", borderRadius: 4 }} />
-          <div className="skeleton" style={{ height: 14, width: "40%", borderRadius: 4 }} />
-        </div>
-      ))}
-    </div>
-  );
-}
 
-
-const wearFilters: { id: WearFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "mens", label: "Men's wear" },
-  { id: "womens", label: "Women's wear" },
-];
 
 export default function ShopClient() {
   const router = useRouter();
   const [selectedCollectionSlug, setSelectedCollectionSlug] = useState<string | null>(null);
-  const [wearFilter, setWearFilter] = useState<WearFilter>("all");
+  const [filters, setFilters] = useState<ShopFilters>(noFilters);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
@@ -75,10 +52,6 @@ export default function ShopClient() {
   const [qty, setQty] = useState(1);
   const [selectedSize, setSelectedSize] = useState("");
   const [quickViewFit, setQuickViewFit] = useState("Standard");
-  const [priceFilterOpen, setPriceFilterOpen] = useState(false);
-  const [tempMinPrice, setTempMinPrice] = useState("0");
-  const [tempMaxPrice, setTempMaxPrice] = useState("5000");
-  const [activePriceFilter, setActivePriceFilter] = useState<[number, number] | null>(null);
   const searchParams = useSearchParams();
   const products = useSyncExternalStore(dataStore.subscribe, _getProducts, _getEmptyArray);
   const collections = useSyncExternalStore(dataStore.subscribe, _getCollections, _getEmptyCollections);
@@ -230,21 +203,11 @@ export default function ShopClient() {
     }, 400);
   };
 
-  const filtered = useMemo(() => {
-    let list = products;
-    if (selectedCollectionSlug) {
-      list = list.filter((p: any) => p.category === selectedCollectionSlug);
-    }
-    if (wearFilter === "mens") {
-      list = list.filter((p: any) => p.wearTag === "mens" || p.wearTag === "unisex");
-    } else if (wearFilter === "womens") {
-      list = list.filter((p: any) => p.wearTag === "womens" || p.wearTag === "unisex");
-    }
-    if (activePriceFilter) {
-      list = list.filter((p: any) => p.price >= activePriceFilter[0] && p.price <= activePriceFilter[1]);
-    }
-    return list;
-  }, [products, selectedCollectionSlug, wearFilter, activePriceFilter]);
+  const inCollection = useMemo(
+    () => (selectedCollectionSlug ? products.filter((p: any) => p.category === selectedCollectionSlug) : products),
+    [products, selectedCollectionSlug],
+  );
+  const filtered = useMemo(() => inCollection.filter((p: any) => matchesFilters(p, filters)), [inCollection, filters]);
 
   const formatPrice = (price: number) => `GHC ${price.toLocaleString()}`;
   const {
@@ -396,58 +359,23 @@ export default function ShopClient() {
         <CollectionsSection headingId="shop-collections-heading" viewAllId="shop-collections-view-all" />
       </div>
 
-      <div className={styles.wearFilterBar}>
-        <div className={`container ${styles.wearFilterInner}`}>
-          <span className={styles.wearFilterLabel} id="wear-filter-label">Shop by</span>
-          <div className={styles.wearPills} role="group" aria-labelledby="wear-filter-label">
-            {wearFilters.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`${styles.wearPill} ${wearFilter === f.id ? styles.wearPillActive : ""}`}
-                onClick={() => setWearFilter(f.id)}
-                aria-pressed={wearFilter === f.id}
-              >
-                {f.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`${styles.wearPill} ${activePriceFilter ? styles.wearPillActive : ""}`}
-              onClick={() => {
-                if (activePriceFilter) {
-                  setTempMinPrice(String(activePriceFilter[0]));
-                  setTempMaxPrice(String(activePriceFilter[1]));
-                }
-                setPriceFilterOpen(true);
-              }}
-            >
-              {activePriceFilter ? `GHC ${activePriceFilter[0]} - ${activePriceFilter[1]}` : "Price"}
-            </button>
-            {activePriceFilter && (
-              <button
-                type="button"
-                className={styles.clearFilterBtn}
-                onClick={() => setActivePriceFilter(null)}
-                aria-label="Clear price filter"
-              >
-                &times;
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+      <ShopFilter pieces={inCollection} filters={filters} onChange={setFilters} />
 
       <div id="shop-pieces" className={`section ${styles.productsSection}`}>
         <div className="container">
           {isStoreLoading ? (
-            <ShopProductsSkeleton count={6} />
+            <ShopProductGridSkeleton />
           ) : filtered.length === 0 ? (
             <div className={styles.empty}>
               {products.length === 0 ? (
                 <p>Our shop is currently being updated. Please check back soon for new pieces.</p>
               ) : (
-                <p>No pieces match these filters yet. Try another collection or wear filter.</p>
+                <>
+                  <p>No pieces match these filters.</p>
+                  <button type="button" className="btn btn-outline" style={{ marginTop: "var(--space-md)" }} onClick={() => setFilters(noFilters)}>
+                    Clear filters
+                  </button>
+                </>
               )}
             </div>
           ) : (
@@ -626,50 +554,19 @@ export default function ShopClient() {
                 )}
 
 
-                {(quickViewPiece.wearTag === "womens" || quickViewPiece.wearTag === "unisex") && (
-                  <div className={styles.modalSizeRow} style={{ marginBottom: "1rem" }}>
-                    <span className={styles.qtyLabel}>{quickViewPiece.wearTag === "unisex" ? "Gender:" : "Fit:"}</span>
-                    <div className={styles.modalFitSelector}>
-                      {(quickViewPiece.wearTag === "unisex" ? ["Men", "Women"] : ["Standard", "Thick"]).map((fit) => (
-                        <button
-                          key={fit}
-                          className={`${styles.fitBtn} ${quickViewFit === fit ? styles.fitBtnActive : ""}`}
-                          onClick={() => { setQuickViewFit(fit); setSelectedSize(""); setQty(1); }}
-                        >
-                          {fit}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
                 <div className={styles.modalSizeRow}>
                   <span className={styles.qtyLabel}>Select size{selectedSize ? ` — ${selectedSize}` : ""}</span>
-                  <SizePicker
-                    sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
-                    selected={selectedSize}
-                    onChange={(next) => { setSelectedSize(next); setQty(1); }}
-                    formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
-                  />
-                  <button
-                    type="button"
-                    className={styles.sizeGuideBtn}
-                    onClick={() => setSizeGuideOpen(true)}
-                  >
-                    <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                  </button>
-                </div>
-
-                {(() => {
-                  return quickViewStockStatus.isUnorderable ? (
-                    <p className={styles.customNotice} style={{ color: "#c00", background: "#fee" }}>
-                      This item is currently out of stock.
-                    </p>
-                  ) : null;
-                })()}
-
-                <div className={styles.modalQtyRow}>
-                  <div className={styles.qtyLeft}>
+                  <div className="size-qty-row">
+                    <SizePicker
+                      fits={fitOptions(quickViewPiece.wearTag)}
+                      fit={quickViewFit}
+                      onFitChange={(fit) => { setQuickViewFit(fit); setSelectedSize(""); setQty(1); }}
+                      sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
+                      selected={selectedSize}
+                      onChange={(next) => { setSelectedSize(next); setQty(1); }}
+                      formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
+                    />
                     <div className={styles.qtyControl}>
                       <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
                       <span className={styles.qtyVal}>{qty}</span>
@@ -689,6 +586,24 @@ export default function ShopClient() {
                       </button>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    className={styles.sizeGuideBtn}
+                    onClick={() => setSizeGuideOpen(true)}
+                  >
+                    <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
+                  </button>
+                </div>
+
+                {(() => {
+                  return quickViewStockStatus.isUnorderable ? (
+                    <p className={styles.customNotice} style={{ color: "#c00", background: "#fee" }}>
+                      This item is currently out of stock.
+                    </p>
+                  ) : null;
+                })()}
+
+                <div className={styles.modalQtyRow}>
 
                   {!quickViewStockStatus.isBespokeProduct &&
                   quickViewStockStatus.availablePhysicalStock > 0 &&
@@ -755,68 +670,6 @@ export default function ShopClient() {
       )}
 
       <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} kind={sizeGuideKind} />
-
-      {priceFilterOpen && typeof document !== "undefined" && createPortal(
-        <div className={styles.modalBackdrop} onClick={() => setPriceFilterOpen(false)} aria-hidden="true">
-          <div className={styles.priceModalContent} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="price-modal-title">
-            <button className={styles.modalClose} onClick={() => setPriceFilterOpen(false)} aria-label="Close price filter">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <h3 id="price-modal-title" className={styles.priceModalTitle}>Filter by Price</h3>
-            <div className={styles.priceInputsWrap}>
-              <div className={styles.priceInputGroup}>
-                <label>Min (GHC)</label>
-                <input
-                  type="number"
-                  value={tempMinPrice}
-                  onChange={(e) => setTempMinPrice(e.target.value)}
-                  className={styles.priceInput}
-                  min="0"
-                />
-              </div>
-              <span className={styles.priceSeparator}>-</span>
-              <div className={styles.priceInputGroup}>
-                <label>Max (GHC)</label>
-                <input
-                  type="number"
-                  value={tempMaxPrice}
-                  onChange={(e) => setTempMaxPrice(e.target.value)}
-                  className={styles.priceInput}
-                  min="0"
-                />
-              </div>
-            </div>
-            <div className={styles.priceModalActions}>
-              <button
-                className={`btn btn-secondary ${styles.priceClearBtn}`}
-                onClick={() => {
-                  setActivePriceFilter(null);
-                  setPriceFilterOpen(false);
-                }}
-              >
-                Clear
-              </button>
-              <button
-                className={`btn btn-primary ${styles.priceApplyBtn}`}
-                onClick={() => {
-                  const min = parseInt(tempMinPrice, 10) || 0;
-                  const max = parseInt(tempMaxPrice, 10) || 0;
-                  if (max >= min) {
-                    setActivePriceFilter([min, max]);
-                  }
-                  setPriceFilterOpen(false);
-                }}
-              >
-                Apply
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </div>
   );
 }

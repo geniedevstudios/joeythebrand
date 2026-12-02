@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import styles from "./events.module.css";
@@ -68,6 +69,33 @@ function ActionButton({ a }: { a: PastAction }) {
 
 function isDetailsAction(a: PastAction): boolean {
   return a.kind === "watch" && a.label.toLowerCase() === "details";
+}
+
+function EventGridSkeleton() {
+  return (
+    <>
+      <SkeletonStatus label="Loading events" />
+      <div className={styles.grid} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <article key={i} className={`${styles.card} ${styles.cardLoading}`}>
+            <div className={styles.cardTop}>
+              <div className={styles.cardMeta}>
+                <SkeletonBlock dark style={{ width: 108, height: 24, borderRadius: 999 }} />
+                <SkeletonBlock dark style={{ width: 64, height: 12 }} />
+              </div>
+              <p className={styles.cardTitle}><SkeletonLine dark width="76%" /></p>
+              <p className={styles.cardLocation} style={{ display: "block" }}><SkeletonLine dark width="44%" /></p>
+            </div>
+            <p className={styles.cardDesc}><SkeletonText dark lines={3} /></p>
+            <div className={styles.actions}>
+              <SkeletonBlock dark style={{ width: 130, height: "var(--button-height)", borderRadius: 999 }} />
+              <SkeletonBlock dark style={{ width: 110, height: "var(--button-height)", borderRadius: 999 }} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function EventGrid({
@@ -551,23 +579,7 @@ export default function EventsClient({
             <p className={styles.sectionSub}>What&apos;s next — save the date.</p>
           </div>
           {isFetching ? (
-            <div className={styles.grid}>
-              {[1, 2].map((i) => (
-                <div
-                  key={i}
-                  className={styles.card}
-                  style={{ padding: 32, display: "flex", flexDirection: "column", gap: 16, minHeight: 220 }}
-                >
-                  <div className="skeleton" style={{ height: 22, width: "30%" }} />
-                  <div className="skeleton" style={{ height: 28, width: "65%" }} />
-                  <div className="skeleton" style={{ height: 14, width: "45%" }} />
-                  <div className="skeleton" style={{ height: 14, width: "80%" }} />
-                  <div style={{ display: "flex", gap: 10, marginTop: "auto" }}>
-                    <div className="skeleton" style={{ height: 38, width: 110, borderRadius: 9999 }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <EventGridSkeleton />
           ) : upcomingCards.length ? (
             <EventGrid items={upcomingCards} onOpenDetails={(id) => openDetails(id)} />
           ) : (
@@ -584,24 +596,7 @@ export default function EventsClient({
             <p className={styles.sectionSub}>Revisit the moments — shows, galleries, and collections.</p>
           </div>
           {isFetching ? (
-            <div className={styles.grid}>
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={styles.card}
-                  style={{ padding: 32, display: "flex", flexDirection: "column", gap: 16, minHeight: 260 }}
-                >
-                  <div className="skeleton" style={{ height: 22, width: "40%" }} />
-                  <div className="skeleton" style={{ height: 28, width: "70%" }} />
-                  <div className="skeleton" style={{ height: 14, width: "50%" }} />
-                  <div className="skeleton" style={{ height: 14, width: "85%", marginTop: 8 }} />
-                  <div style={{ display: "flex", gap: 10, marginTop: "auto" }}>
-                    <div className="skeleton" style={{ height: 38, width: 120, borderRadius: 9999 }} />
-                    <div className="skeleton" style={{ height: 38, width: 110, borderRadius: 9999 }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <EventGridSkeleton />
           ) : pastCards.length ? (
             <EventGrid items={pastCards} />
           ) : (

@@ -120,10 +120,10 @@ export async function POST(req: Request) {
       amountPesewas: result.amountPesewas,
     });
   } catch (err) {
+    console.error("Request failed.", err);
     return NextResponse.json(
       {
-        error: "Internal server error while creating order.",
-        details: err instanceof Error ? err.message : String(err),
+        error: "Your order could not be started. Please try again."
       },
       { status: 500 },
     );

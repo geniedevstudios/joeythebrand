@@ -34,8 +34,11 @@
 .heroTitle {
   color: #fff;
   margin-top: var(--space-sm);
-  font-weight: 300;
+  font-weight: 400;
   max-width: 800px;
+  font-size: var(--type-page);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .heroTitle em {

@@ -23,7 +23,8 @@
 
 .heading {
   color: var(--blue-athracite);
-  font-weight: 300;
+  font-weight: 400;
+  font-size: var(--type-section);
 }
 
 .heading em {

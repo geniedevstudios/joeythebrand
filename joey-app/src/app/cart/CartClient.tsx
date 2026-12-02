@@ -1,9 +1,10 @@
 "use client";
 
+import BackLink from "@/components/BackLink";
 import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import styles from "./CartClient.module.css";
 import PageHeroShellImageLoader from "@/components/page-hero/PageHeroShellImageLoader";
 import { PAGE_HERO_SHELL_CLASS, usePageHeroShellRenderProps } from "@/hooks/usePageHero";
@@ -77,7 +78,7 @@ export default function CartClient() {
       >
         {hero.showImageLoader && <PageHeroShellImageLoader />}
         <div className={`${styles.shell} ${styles.heroContent}`}>
-          {pieces > 0 && <Link href="/shop" className={styles.backLink}><ArrowLeft size={16} aria-hidden="true" /> Continue shopping</Link>}
+          {pieces > 0 && <BackLink href="/shop">Continue shopping</BackLink>}
           <div className={styles.heading}>
             <h1>Shopping bag</h1>
             {pieces > 0 && <span>{pieces} {pieces === 1 ? "piece" : "pieces"}</span>}

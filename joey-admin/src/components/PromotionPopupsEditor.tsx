@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { PromotionPopupConfig, PromotionPopupMediaKind, PromotionPopupAction, Product } from "@/lib/types";
@@ -202,7 +203,7 @@ export default function PromotionPopupsEditor() {
       toast.success(editingExisting ? "Popup updated." : "Popup added.");
       setEditorOpen(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed.");
+      toast.error(problemMessage(err, "Save failed."));
       console.error(err);
     } finally {
       setSaving(false);
@@ -216,7 +217,7 @@ export default function PromotionPopupsEditor() {
       await persistList(next);
       toast.success("Popup removed.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not delete.");
+      toast.error(problemMessage(err, "Could not delete."));
       console.error(err);
     } finally {
       setSaving(false);
@@ -231,7 +232,7 @@ export default function PromotionPopupsEditor() {
       await persistList(next);
       toast.success(item.enabled ? "Popup disabled." : "Popup enabled.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update status.");
+      toast.error(problemMessage(err, "Could not update status."));
     } finally {
       setSaving(false);
     }

@@ -1,8 +1,9 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
+import BackLink from "@/components/BackLink";
 import { useState, useEffect, useSyncExternalStore, useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Clock, Ruler } from "lucide-react";
 import { wishlistStore } from "@/store/wishlistStore";
@@ -17,7 +18,7 @@ import { seededRandom } from "@/lib/seededShuffle";
 import { formatSizeLabel } from "@/lib/formatSizeLabel";
 import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes } from "@/lib/variantUtils";
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
-import SizePicker from "@/components/shop/SizePicker";
+import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "./ProductClient.module.css";
 import shopStyles from "../ShopClient.module.css";
 const EMPTY_ARRAY: any[] = [];
@@ -28,33 +29,70 @@ const _getWishlistItems = () => wishlistStore.getItems();
 function ProductDetailSkeletonBody() {
   return (
     <>
-      <div className="container" style={{ paddingTop: "2rem" }}>
+      <SkeletonStatus label="Loading this piece" />
+      <div className={styles.breadcrumbs}>
+        <div className="container">
+          <BackLink href="/shop" history />
+        </div>
+      </div>
+      <div className="container" aria-hidden="true">
         <div className={styles.layout}>
-          {/* Gallery column */}
           <div className={styles.galleryCol}>
-            <div
-              className={`${styles.mainImageWrap} skeleton`}
-              style={{ aspectRatio: "3/4", width: "100%", borderRadius: 8 }}
-            />
+            <div className={styles.mainImageWrap}><SkeletonBlock fill /></div>
           </div>
-          {/* Info column */}
           <div className={styles.infoCol}>
             <div className={styles.infoSticky}>
-              <div className="skeleton" style={{ height: 14, width: "35%", marginBottom: 16 }} />
-              <div className="skeleton" style={{ height: 52, width: "80%", marginBottom: 12 }} />
-              <div className="skeleton" style={{ height: 28, width: "40%", marginBottom: 24 }} />
-              <div className={styles.divider} style={{ marginBottom: 24 }} />
-              <div className="skeleton" style={{ height: 14, width: "100%", marginBottom: 8 }} />
-              <div className="skeleton" style={{ height: 14, width: "85%", marginBottom: 8 }} />
-              <div className="skeleton" style={{ height: 14, width: "70%", marginBottom: 32 }} />
-              <div style={{ display: "flex", gap: 10, marginBottom: 24 }}>
-                {["S","M","L","XL","XXL"].map((s) => (
-                  <div key={s} className="skeleton" style={{ width: 48, height: 40, borderRadius: 6 }} />
+              <p className={`t-display ${styles.productName}`}><SkeletonLine width="54%" /></p>
+              <div className={styles.priceRow}>
+                <span className={styles.price} style={{ flex: 1 }}><SkeletonLine width="22%" /></span>
+              </div>
+              <div className={styles.divider} />
+              <div className={styles.description}><p><SkeletonLine width="72%" /></p></div>
+              <div className={styles.sizeSection}>
+                <div className={styles.sizeHeader}>
+                  <span className={styles.sizeLabel} style={{ width: "34%" }}><SkeletonLine /></span>
+                  <span className={styles.sizeGuideBtn} style={{ width: "5.5rem", border: 0 }}><SkeletonLine /></span>
+                </div>
+                <div className="size-qty-row">
+                  <SkeletonBlock style={{ height: "var(--picker-height)" }} />
+                  <SkeletonBlock style={{ width: 130, height: "var(--picker-height)" }} />
+                </div>
+              </div>
+              <div className={styles.actions}>
+                <div className={styles.actionBtns}>
+                  <SkeletonBlock style={{ flex: "1 1 auto", height: "var(--button-height)", borderRadius: 999 }} />
+                  <SkeletonBlock style={{ width: 46, height: 46, borderRadius: 999 }} />
+                  <SkeletonBlock style={{ width: 46, height: 46, borderRadius: 999 }} />
+                </div>
+                <div className={styles.supportLinks}>
+                  <span style={{ width: "min(15rem, 70%)" }}><SkeletonLine /></span>
+                </div>
+              </div>
+              <div className={styles.detailsList}>
+                {[1, 4].map((lines) => (
+                  <div key={lines} className={styles.detailBlock}>
+                    <p className={styles.detailHeading}><SkeletonLine width="30%" /></p>
+                    <p className={styles.detailText}><SkeletonText lines={lines} /></p>
+                  </div>
                 ))}
               </div>
-              <div className="skeleton" style={{ height: 54, width: "100%", borderRadius: 9999, marginBottom: 12 }} />
-              <div className="skeleton" style={{ height: 54, width: "100%", borderRadius: 9999 }} />
             </div>
+          </div>
+        </div>
+        <div className={styles.suggestionsSection}>
+          <div className={styles.suggestionsHeader}>
+            <p className={styles.suggestionsTitle} style={{ flex: 1 }}><SkeletonLine width="42%" /></p>
+          </div>
+          <div className={styles.suggestionsGrid}>
+            {[0, 1, 2, 3].map((i) => (
+              <article key={i} className={styles.suggestCard}>
+                <div className={styles.suggestImgWrap}><SkeletonBlock fill /></div>
+                <div className={styles.suggestInfo}>
+                  <p className={styles.suggestName}><SkeletonLine width="62%" /></p>
+                  <p className={styles.suggestPrice}><SkeletonLine width="34%" /></p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>
@@ -73,7 +111,6 @@ const SUGGESTION_PHRASES = [
 ];
 
 export default function ProductClient({ slug }: { slug: string }) {
-  const router = useRouter();
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedFit, setSelectedFit] = useState<string>("");
   const [qty, setQty] = useState(1);
@@ -325,31 +362,7 @@ export default function ProductClient({ slug }: { slug: string }) {
     <div className={styles.page}>
       <div className={styles.breadcrumbs}>
         <div className="container">
-          <button
-            type="button"
-            className={`${styles.crumbLink} ${styles.crumbBackBtn}`}
-            onClick={() => {
-              if (window.history.length > 1) {
-                router.back();
-              } else {
-                router.push("/shop");
-              }
-            }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className={styles.crumbBackIcon}
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-            Back
-          </button>
+          <BackLink href="/shop" history />
         </div>
       </div>
 
@@ -426,47 +439,7 @@ export default function ProductClient({ slug }: { slug: string }) {
 
 
 
-              {product.wearTag === "womens" && (
-                <div className={styles.sizeSection}>
-                  <div className={styles.sizeHeader}>
-                    <span className={styles.sizeLabel}>Fit</span>
-                  </div>
-                  <div className={styles.fitGrid} role="group" aria-label="Fit">
-                    {["Standard", "Thick"].map((fit) => (
-                      <button
-                        key={fit}
-                        type="button"
-                        onClick={() => { setSelectedFit(fit); setSelectedSize(""); setQty(1); }}
-                        className={`${styles.fitBtn} ${selectedFit === fit ? styles.fitBtnActive : ""}`}
-                        aria-pressed={selectedFit === fit}
-                      >
-                        {fit} Fit
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
-              {product.wearTag === "unisex" && (
-                <div className={styles.sizeSection}>
-                  <div className={styles.sizeHeader}>
-                    <span className={styles.sizeLabel}>Gender / Fit</span>
-                  </div>
-                  <div className={styles.fitGrid} role="group" aria-label="Gender / Fit">
-                    {["Men", "Women"].map((fit) => (
-                      <button
-                        key={fit}
-                        type="button"
-                        onClick={() => { setSelectedFit(fit); setSelectedSize(""); setQty(1); }}
-                        className={`${styles.fitBtn} ${selectedFit === fit ? styles.fitBtnActive : ""}`}
-                        aria-pressed={selectedFit === fit}
-                      >
-                        {fit}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               <div className={styles.sizeSection}>
                 <div className={styles.sizeHeader}>
@@ -479,15 +452,41 @@ export default function ProductClient({ slug }: { slug: string }) {
                     <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
                   </button>
                 </div>
-                <SizePicker
-                  sizes={getVariantStorefrontSizes(product, selectedFit, currentColor)}
-                  selected={selectedSize}
-                  onChange={(next) => { setSelectedSize(next); setQty(1); }}
-                  formatLabel={(size) => formatSizeLabel(size, selectedFit, product.wearTag)}
-                  isSoldOut={(size) =>
-                    getVariantStockStatus(product, currentColor, undefined, size).isUnorderable
-                  }
-                />
+                <div className="size-qty-row">
+                  <SizePicker
+                    fits={fitOptions(product.wearTag)}
+                    fit={selectedFit}
+                    onFitChange={(fit) => { setSelectedFit(fit); setSelectedSize(""); setQty(1); }}
+                    sizes={getVariantStorefrontSizes(product, selectedFit, currentColor)}
+                    selected={selectedSize}
+                    onChange={(next) => { setSelectedSize(next); setQty(1); }}
+                    formatLabel={(size) => formatSizeLabel(size, selectedFit, product.wearTag)}
+                    isSoldOut={(size) =>
+                      getVariantStockStatus(product, currentColor, undefined, size).isUnorderable
+                    }
+                  />
+                  <div className={styles.qtyControl}>
+                    <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
+                    <span className={styles.qtyVal}>{qty}</span>
+                    <button 
+                      className={styles.qtyBtn} aria-label="Increase quantity" 
+                      onClick={() => {
+                        if (qty < currentMaxStock) {
+                          setQty(qty + 1);
+                        } else {
+                          toast.error(
+                            isBespokeProduct
+                              ? `Maximum ${currentMaxStock} Made to Order pieces per order.`
+                              : `Only ${currentMaxStock} items available in stock.`,
+                          );
+                        }
+                      }}
+                      disabled={qty >= currentMaxStock}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {!isBespokeProduct && isSelectedOutOfStock ? (
@@ -496,29 +495,6 @@ export default function ProductClient({ slug }: { slug: string }) {
                 </p>
               ) : null}
 
-              <div className={styles.qtySection}>
-                <div className={styles.qtyControl}>
-                  <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                  <span className={styles.qtyVal}>{qty}</span>
-                  <button 
-                    className={styles.qtyBtn} aria-label="Increase quantity" 
-                    onClick={() => {
-                      if (qty < currentMaxStock) {
-                        setQty(qty + 1);
-                      } else {
-                        toast.error(
-                          isBespokeProduct
-                            ? `Maximum ${currentMaxStock} Made to Order pieces per order.`
-                            : `Only ${currentMaxStock} items available in stock.`,
-                        );
-                      }
-                    }}
-                    disabled={qty >= currentMaxStock}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
 
               {needsPartialStockChoice ? (
                 <div
@@ -712,32 +688,37 @@ export default function ProductClient({ slug }: { slug: string }) {
                 </>
               )}
               
-              {(quickViewItem.wearTag === "womens" || quickViewItem.wearTag === "unisex") && (
-                <div className={styles.modalSizeRow} style={{ marginBottom: "1rem" }}>
-                  <span className={styles.qtyLabel}>{quickViewItem.wearTag === "unisex" ? "Gender:" : "Fit:"}</span>
-                  <div className={styles.fitGrid}>
-                    {(quickViewItem.wearTag === "unisex" ? ["Men", "Women"] : ["Standard", "Thick"]).map((fit) => (
-                      <button 
-                        key={fit}
-                        type="button"
-                        className={`${styles.fitBtn} ${quickViewFit === fit ? styles.fitBtnActive : ""}`}
-                        onClick={() => { setQuickViewFit(fit); setQuickViewSize(""); setQty(1); }}
-                      >
-                        {fit}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
               
               <div className={styles.modalSizeRow}>
                 <span className={styles.qtyLabel}>Select size{quickViewSize ? ` — ${quickViewSize}` : ""}</span>
-                <SizePicker
-                  sizes={getVariantStorefrontSizes(quickViewItem, quickViewFit, quickViewActiveColorVariant)}
-                  selected={quickViewSize}
-                  onChange={(next) => { setQuickViewSize(next); setQty(1); }}
-                  formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewItem.wearTag)}
-                />
+                <div className="size-qty-row">
+                  <SizePicker
+                    fits={fitOptions(quickViewItem.wearTag)}
+                    fit={quickViewFit}
+                    onFitChange={(fit) => { setQuickViewFit(fit); setQuickViewSize(""); setQty(1); }}
+                    sizes={getVariantStorefrontSizes(quickViewItem, quickViewFit, quickViewActiveColorVariant)}
+                    selected={quickViewSize}
+                    onChange={(next) => { setQuickViewSize(next); setQty(1); }}
+                    formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewItem.wearTag)}
+                  />
+                  <div className={styles.qtyControl}>
+                    <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
+                    <span className={styles.qtyVal}>{qty}</span>
+                    <button 
+                      className={styles.qtyBtn} aria-label="Increase quantity" 
+                      onClick={() => {
+                        if (qty < quickViewMaxQty) {
+                          setQty(qty + 1);
+                        } else {
+                          toast.error(`Only ${quickViewMaxQty} items available.`);
+                        }
+                      }}
+                      disabled={qty >= quickViewMaxQty}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="button"
                   className={styles.sizeGuideBtn}
@@ -757,25 +738,6 @@ export default function ProductClient({ slug }: { slug: string }) {
               })()}
 
               <div className={styles.modalQtyRow}>
-                <div className={styles.qtyLeft}>
-                  <div className={styles.qtyControl}>
-                    <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                    <span className={styles.qtyVal}>{qty}</span>
-                    <button 
-                      className={styles.qtyBtn} aria-label="Increase quantity" 
-                      onClick={() => {
-                        if (qty < quickViewMaxQty) {
-                          setQty(qty + 1);
-                        } else {
-                          toast.error(`Only ${quickViewMaxQty} items available.`);
-                        }
-                      }}
-                      disabled={qty >= quickViewMaxQty}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
 
                 {(() => {
                   const qvStock = getVariantStockStatus(

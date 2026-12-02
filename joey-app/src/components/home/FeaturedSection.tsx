@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { SkeletonBlock, SkeletonLine, SkeletonStatus } from "@/components/Skeleton";
 import Link from "next/link";
 import { Clock, Ruler } from "lucide-react";
 import { useEffect, useMemo, useSyncExternalStore, useState } from "react";
@@ -17,7 +18,7 @@ import GalleryNav, { stepGalleryImage } from "@/components/shop/GalleryNav";
 import ProductNameRow from "@/components/shop/ProductNameLabels";
 import SizeGuideModal, { type SizeGuideKind } from "@/components/SizeGuideModal";
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
-import SizePicker from "@/components/shop/SizePicker";
+import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "./FeaturedSection.module.css";
 import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes, getCardFulfillmentSummary } from "@/lib/variantUtils";
 
@@ -27,35 +28,29 @@ const EMPTY_COLLECTIONS: any[] = [];
 
 
 
-function FeaturedSectionSkeleton() {
+function FeaturedSectionSkeleton({ hideHeader }: { hideHeader: boolean }) {
   return (
     <section className={`section ${styles.featured}`} id="featured" aria-busy="true">
       <div className="container">
-        <div className={styles.headerWrapper}>
-          <span className="section-label" style={{ display: 'flex', marginBottom: 'var(--space-md)' }}>Crafted with intention</span>
-          <div className={styles.header}>
-            <h2 className={`t-heading ${styles.heading}`} style={{ marginTop: 0 }}>Pieces that speak first.</h2>
-            <Link href="/shop" className={`btn btn-outline ${styles.viewAll}`} id="featured-view-all">
-              Shop for more
-            </Link>
+        <SkeletonStatus label="Loading pieces" />
+        {!hideHeader && (
+          <div className={styles.headerWrapper}>
+            <span className="section-label" style={{ display: "flex", marginBottom: "var(--space-md)" }}>Crafted with intention</span>
+            <div className={styles.header}>
+              <h2 className={`t-heading ${styles.heading}`} style={{ marginTop: 0 }}>Pieces that speak first.</h2>
+              <Link href="/shop" className={`btn btn-outline ${styles.viewAll}`}>Shop for more</Link>
+            </div>
           </div>
-        </div>
-        <div className={styles.grid}>
-          {Array.from({ length: 4 }).map((_, i) => (
+        )}
+        <div className={styles.grid} aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
             <article key={i} className={styles.card}>
-              <div className={styles.imageWrapOuter}>
-                <div
-                  className="skeleton"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    borderRadius: "inherit",
-                  }}
-                />
-              </div>
+              <div className={styles.imageWrapOuter}><SkeletonBlock fill /></div>
               <div className={styles.info}>
-                <div className="skeleton" style={{ height: 12, width: "40%", marginBottom: 8 }} />
-                <div className="skeleton" style={{ height: 20, width: "75%" }} />
+                <p className={styles.name}><SkeletonLine width={["58%", "72%", "46%", "64%"][i]} /></p>
+                <div className={styles.priceRow}>
+                  <span className={styles.price} style={{ flex: 1 }}><SkeletonLine width="34%" /></span>
+                </div>
               </div>
             </article>
           ))}
@@ -169,7 +164,7 @@ export default function FeaturedSection({ splitMode = 'none', hideHeader = false
   }, [quickViewGalleryImages]);
 
   if (isStoreLoading && featured.length === 0) {
-    return <FeaturedSectionSkeleton />;
+    return <FeaturedSectionSkeleton hideHeader={hideHeader} />;
   }
   if (!isStoreLoading && featured.length === 0) {
     return null;
@@ -332,52 +327,19 @@ export default function FeaturedSection({ splitMode = 'none', hideHeader = false
                   )}
 
 
-                  {(quickViewPiece.wearTag === "womens" || quickViewPiece.wearTag === "unisex") && (
-                    <div className={styles.modalSizeRow} style={{ marginBottom: "1rem" }}>
-                      <span className={styles.qtyLabel}>{quickViewPiece.wearTag === "unisex" ? "Gender:" : "Fit:"}</span>
-                      <div className={styles.modalFitSelector}>
-                        {(quickViewPiece.wearTag === "unisex" ? ["Men", "Women"] : ["Standard", "Thick"]).map((fit) => (
-                          <button
-                            key={fit}
-                            type="button"
-                            className={`${styles.fitBtn} ${selectedFit === fit ? styles.fitBtnActive : ""}`}
-                            onClick={() => { setSelectedFit(fit); setSelectedSize(""); setQty(1); }}
-                          >
-                            {fit}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
 
                   <div className={styles.modalSizeRow}>
                     <span className={styles.qtyLabel}>Select size{selectedSize ? ` — ${selectedSize}` : ""}</span>
-                    <SizePicker
-                      sizes={getVariantStorefrontSizes(quickViewPiece, selectedFit, quickViewActiveVariant)}
-                      selected={selectedSize}
-                      onChange={(next) => { setSelectedSize(next); }}
-                      formatLabel={(sz) => formatSizeLabel(sz, selectedFit, quickViewPiece.wearTag)}
-                    />
-                    <button
-                      type="button"
-                      className={styles.sizeGuideBtn}
-                      onClick={() => setSizeGuideOpen(true)}
-                    >
-                      <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                    </button>
-                  </div>
-
-                  {(() => {
-                    const isBespoke = quickViewStockStatus.isBespokeProduct;
-                    return !isBespoke && quickViewStockStatus.isSelectedOutOfStock ? (
-                      <p className={styles.customNotice} style={{ color: "#c00", background: "#fee" }}>
-                        This item is currently out of stock.
-                      </p>
-                    ) : null;
-                  })()}
-
-                  <div className={styles.modalQtyRow}>
-                    <div className={styles.qtyLeft}>
+                    <div className="size-qty-row">
+                      <SizePicker
+                        fits={fitOptions(quickViewPiece.wearTag)}
+                        fit={selectedFit}
+                        onFitChange={(fit) => { setSelectedFit(fit); setSelectedSize(""); setQty(1); }}
+                        sizes={getVariantStorefrontSizes(quickViewPiece, selectedFit, quickViewActiveVariant)}
+                        selected={selectedSize}
+                        onChange={(next) => { setSelectedSize(next); }}
+                        formatLabel={(sz) => formatSizeLabel(sz, selectedFit, quickViewPiece.wearTag)}
+                      />
                       <div className={styles.qtyControl}>
                         <button
                           type="button"
@@ -404,6 +366,25 @@ export default function FeaturedSection({ splitMode = 'none', hideHeader = false
                         </button>
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      className={styles.sizeGuideBtn}
+                      onClick={() => setSizeGuideOpen(true)}
+                    >
+                      <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
+                    </button>
+                  </div>
+
+                  {(() => {
+                    const isBespoke = quickViewStockStatus.isBespokeProduct;
+                    return !isBespoke && quickViewStockStatus.isSelectedOutOfStock ? (
+                      <p className={styles.customNotice} style={{ color: "#c00", background: "#fee" }}>
+                        This item is currently out of stock.
+                      </p>
+                    ) : null;
+                  })()}
+
+                  <div className={styles.modalQtyRow}>
 
                     {!quickViewStockStatus.isBespokeProduct &&
                     quickViewStockStatus.availablePhysicalStock > 0 &&

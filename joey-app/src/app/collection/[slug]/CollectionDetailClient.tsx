@@ -1,13 +1,14 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { SkeletonLine } from "@/components/Skeleton";
+import BackLink from "@/components/BackLink";
 import { useState, useEffect, useSyncExternalStore, useMemo } from "react";
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { dataStore } from "@/lib/dataStore";
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
-import SizePicker from "@/components/shop/SizePicker";
+import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "../CollectionClient.module.css";
 import shopStyles from "@/app/shop/ShopClient.module.css";
 import eventStyles from "@/app/events/events.module.css";
@@ -45,7 +46,6 @@ const EMPTY_COLLECTIONS: PublicCollection[] = [];
 const EMPTY_WISHLIST: WishlistItem[] = [];
 
 export default function CollectionDetailClient({ slug }: CollectionDetailClientProps) {
-  const router = useRouter();
   const products = useSyncExternalStore(dataStore.subscribe, dataStore.getProducts, () => EMPTY_PRODUCTS);
   const collections = useSyncExternalStore(dataStore.subscribe, dataStore.getCollections, () => EMPTY_COLLECTIONS);
   const isStoreLoading = useStoreLoading();
@@ -247,19 +247,21 @@ export default function CollectionDetailClient({ slug }: CollectionDetailClientP
     if (isStoreLoading) {
       return (
         <div className={styles.page}>
-          <div
-            className={`${PAGE_HERO_SHELL_CLASS} ${styles.pageHeader}`}
-            style={{ background: "#e8e5e0", minHeight: 280 }}
-          >
-            <div className="container" style={{ paddingTop: 80 }}>
-              <div className="skeleton" style={{ height: 12, width: 100, marginBottom: 16 }} />
-              <div className="skeleton" style={{ height: 52, width: "55%", marginBottom: 12 }} />
-              <div className="skeleton" style={{ height: 16, width: "40%" }} />
+          <div className={`${PAGE_HERO_SHELL_CLASS} ${styles.pageHeader}`}>
+            <div className="container">
+              <span className="section-label">COLLECTIONS</span>
+              <p className={`t-display ${styles.pageTitle}`}><SkeletonLine dark width="46%" /></p>
+              <p className={styles.pageSubtext}><SkeletonLine dark width="34%" /></p>
+            </div>
+          </div>
+          <div className={styles.breadcrumbs}>
+            <div className="container">
+              <BackLink href="/collection" history />
             </div>
           </div>
           <div className={`section ${shopStyles.productsSection}`}>
             <div className="container">
-              <ShopProductGridSkeleton count={6} />
+              <ShopProductGridSkeleton />
             </div>
           </div>
         </div>
@@ -310,31 +312,7 @@ export default function CollectionDetailClient({ slug }: CollectionDetailClientP
 
       <div className={styles.breadcrumbs}>
         <div className="container">
-          <button
-            type="button"
-            className={`${styles.crumbLink} ${styles.crumbBackBtn}`}
-            onClick={() => {
-              if (window.history.length > 1) {
-                router.back();
-              } else {
-                router.push("/collection");
-              }
-            }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className={styles.crumbBackIcon}
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-            Back
-          </button>
+          <BackLink href="/collection" history />
         </div>
       </div>
 
@@ -620,31 +598,36 @@ export default function CollectionDetailClient({ slug }: CollectionDetailClientP
                 )}
 
 
-                {(quickViewPiece.wearTag === "womens" || quickViewPiece.wearTag === "unisex") && (
-                  <div className={styles.modalSizeRow} style={{ marginBottom: "1rem" }}>
-                    <span className={styles.qtyLabel}>{quickViewPiece.wearTag === "unisex" ? "Gender:" : "Fit:"}</span>
-                    <div className={styles.modalFitSelector}>
-                      {(quickViewPiece.wearTag === "unisex" ? ["Men", "Women"] : ["Standard", "Thick"]).map((fit) => (
-                        <button
-                          key={fit}
-                          className={`${styles.fitBtn} ${quickViewFit === fit ? styles.fitBtnActive : ""}`}
-                          onClick={() => { setQuickViewFit(fit); setSelectedSize(""); setQty(1); }}
-                        >
-                          {fit}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
                 <div className={styles.modalSizeRow}>
                   <span className={styles.qtyLabel}>Select size{selectedSize ? ` — ${selectedSize}` : ""}</span>
-                  <SizePicker
-                    sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
-                    selected={selectedSize}
-                    onChange={(next) => { setSelectedSize(next); setQty(1); }}
-                    formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
-                  />
+                  <div className="size-qty-row">
+                    <SizePicker
+                      fits={fitOptions(quickViewPiece.wearTag)}
+                      fit={quickViewFit}
+                      onFitChange={(fit) => { setQuickViewFit(fit); setSelectedSize(""); setQty(1); }}
+                      sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
+                      selected={selectedSize}
+                      onChange={(next) => { setSelectedSize(next); setQty(1); }}
+                      formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
+                    />
+                    <div className={styles.qtyControl}>
+                      <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
+                      <span className={styles.qtyVal}>{qty}</span>
+                      <button 
+                        className={styles.qtyBtn} aria-label="Increase quantity" 
+                        onClick={() => {
+                          const isBespoke = quickViewStockStatus.isBespokeProduct;
+                          if (qty < quickViewMaxQty) {
+                            setQty(qty + 1);
+                          } else {
+                            toast.error(`Only ${quickViewMaxQty} items available.`);
+                          }
+                        }}
+                        disabled={qty >= quickViewMaxQty}
+                      >+</button>
+                    </div>
+                  </div>
                 </div>
 
                 {(() => {
@@ -656,24 +639,6 @@ export default function CollectionDetailClient({ slug }: CollectionDetailClientP
                   ) : null;
                 })()}
 
-                <div className={styles.modalQtyRow}>
-                  <div className={styles.qtyControl}>
-                    <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                    <span className={styles.qtyVal}>{qty}</span>
-                    <button 
-                      className={styles.qtyBtn} aria-label="Increase quantity" 
-                      onClick={() => {
-                        const isBespoke = quickViewStockStatus.isBespokeProduct;
-                        if (qty < quickViewMaxQty) {
-                          setQty(qty + 1);
-                        } else {
-                          toast.error(`Only ${quickViewMaxQty} items available.`);
-                        }
-                      }}
-                      disabled={qty >= quickViewMaxQty}
-                    >+</button>
-                  </div>
-                </div>
 
                 <div className={styles.modalActions}>
                   {(() => {

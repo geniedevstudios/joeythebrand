@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -50,7 +51,7 @@ export default function CustomPageEditor() {
       toast.success("Custom page banner saved.");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save.");
+      toast.error(problemMessage(err, "Failed to save."));
       console.error(err);
     } finally {
       setIsSaving(false);

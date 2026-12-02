@@ -9,7 +9,7 @@
 }
 
 .shell {
-  width: min(100% - clamp(2rem, 8vw, 7rem), 74rem);
+  width: min(100% - 2 * var(--page-gutter), var(--max-width) - 2 * var(--space-xl));
   margin-inline: auto;
 }
 
@@ -40,22 +40,6 @@
   padding-top: clamp(1.25rem, 4vw, 2.75rem);
 }
 
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.25rem;
-  margin-bottom: 0.45rem;
-  color: inherit;
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-.backLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .heading {
   display: flex;
   align-items: baseline;
@@ -66,10 +50,10 @@
 .heading h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.55rem, 6vw, 4.4rem);
+  font-size: var(--type-page);
   font-weight: 400;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .heading > span {
@@ -379,15 +363,22 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 3rem;
-  padding: 0.65rem 1rem;
+  min-height: var(--button-height);
+  padding: 0.65rem 1.75rem;
   border: 1px solid var(--blue-athracite);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-full);
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 650;
+  font-size: var(--button-size);
+  font-weight: 500;
   text-align: center;
   cursor: pointer;
+  letter-spacing: var(--button-tracking);
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.primaryButton:active,
+.secondaryButton:active {
+  transform: scale(0.97);
 }
 
 .primaryButton {
@@ -401,7 +392,6 @@
 }
 
 .secondaryButton {
-  min-height: 2.65rem;
   background: transparent;
   color: var(--blue-athracite);
 }
@@ -423,11 +413,6 @@
 .content :is(button, a, input):focus-visible {
   outline: 2px solid var(--blue-athracite);
   outline-offset: 2px;
-}
-
-.backLink:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
 }
 
 .emptyState {

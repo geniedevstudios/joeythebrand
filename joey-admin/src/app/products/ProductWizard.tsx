@@ -1,5 +1,6 @@
 "use client";
 
+import { problemMessage } from "@/lib/problem";
 import { useState, useEffect, useMemo } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type {
@@ -247,7 +248,7 @@ export default function ProductWizard({
       toast.success(editingProduct ? "Product updated." : "Product created.");
       onSuccess();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to save product.";
+      const msg = problemMessage(err, "Failed to save product.");
       setError(msg);
       toast.error(msg);
     } finally {

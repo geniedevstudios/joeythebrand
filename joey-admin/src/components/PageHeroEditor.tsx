@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { PageHeroKey, PageHeroMedia, SiteContent } from "@/lib/types";
@@ -73,7 +74,7 @@ export function PageHeroEditor({
       toast.success(`${PAGE_HERO_LABELS[heroKey]} hero saved.`);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save.");
+      toast.error(problemMessage(err, "Failed to save."));
       console.error(err);
     } finally {
       setIsSaving(false);

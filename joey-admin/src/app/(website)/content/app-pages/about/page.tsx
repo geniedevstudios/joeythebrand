@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { problemMessage } from "@/lib/problem";
 import { useCallback, useEffect, useState } from "react";
 import { dataStore } from "@/lib/dataStore";
 import type { SiteContent } from "@/lib/types";
@@ -42,7 +43,7 @@ export default function AboutContentPage() {
       toast.success("About section saved.");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save.");
+      toast.error(problemMessage(err, "Failed to save."));
       console.error(err);
     } finally {
       setIsSaving(false);
