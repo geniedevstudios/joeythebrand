@@ -283,6 +283,9 @@ export default function EventsClient({
     return liveTopVideoPosterUrl?.trim();
   }, [width, liveTopVideoMobilePosterUrl, liveTopVideoPosterUrl]);
 
+  /** The video was removed but a picture is set: show just the picture (no default video). */
+  const pictureOnlyUrl = !activeVideoUrl && activePosterUrl ? activePosterUrl : "";
+
   const topUsablePoster = useMemo(
     () => usableVideoPoster(activeVideoUrl, activePosterUrl),
     [activeVideoUrl, activePosterUrl],
@@ -497,7 +500,23 @@ export default function EventsClient({
           />
         ) : null}
         
-        {activeVideoUrl && /\.(jpe?g|png|webp|avif|gif)($|\?)/i.test(activeVideoUrl) ? (
+        {pictureOnlyUrl ? (
+          // No video set: the picture is the whole hero.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={pictureOnlyUrl}
+            src={pictureOnlyUrl}
+            // Already loaded (cached / before hydration): onLoad won't fire, so reveal now.
+            ref={(el) => {
+              if (el?.complete && el.naturalWidth > 0) revealVideo();
+            }}
+            alt="Events"
+            className={`${styles.video} ${videoLoading ? "" : styles.videoReady}`}
+            style={{ objectFit: "cover", width: "100%", height: "100%" }}
+            onLoad={revealVideo}
+            onError={revealVideo}
+          />
+        ) : activeVideoUrl && /\.(jpe?g|png|webp|avif|gif)($|\?)/i.test(activeVideoUrl) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={activeVideoUrl}

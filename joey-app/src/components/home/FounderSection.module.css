@@ -160,7 +160,7 @@
   margin-top: var(--space-sm);
   padding: 0.65rem 1.75rem;
   border-radius: var(--radius-full);
-  background: rgba(245, 241, 236, 0.96);
+  background: rgba(239, 237, 232, 0.96);
   color: var(--blue-athracite);
   font-family: var(--font-label);
   font-size: var(--button-size);

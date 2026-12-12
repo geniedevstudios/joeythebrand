@@ -26,6 +26,35 @@
   flex-shrink: 0;
 }
 
+/* JOEY character peeking over the "Shop for more" button, pointing at it. */
+.viewAllWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: 44px;
+}
+
+.viewAllPeek {
+  position: absolute;
+  left: 10px;
+  bottom: calc(100% - 44px - 7px);
+  width: auto;
+  height: 58px;
+  pointer-events: none;
+  transform-origin: 30% 100%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.viewAllWrap:hover .viewAllPeek {
+  transform: translateY(-3px) rotate(-2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewAllPeek {
+    transition: none;
+  }
+}
+
 /* Grid */
 .grid {
   display: grid;
@@ -46,6 +75,8 @@
   aspect-ratio: 3 / 4.2;
   border-radius: var(--radius-md);
   background: var(--skintone);
+  /* Lets the quick view bar switch to its compact size on small cards. */
+  container-type: inline-size;
 }
 
 .imageWrap {
@@ -98,33 +129,6 @@
 }
 
 /* Tag */
-.badgeStack {
-  position: absolute;
-  top: var(--space-md);
-  left: calc(-1 * var(--space-md));
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-  pointer-events: none;
-}
-
-.tag {
-  background: var(--blue-athracite);
-  color: #fff;
-  font-family: var(--font-label);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  padding: 10px 8px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  transform: rotate(180deg);
-}
 
 /* Hover overlay */
 .overlay {
@@ -159,85 +163,11 @@
   }
 }
 
-.actionButtons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  pointer-events: auto;
-}
-
-.iconBtn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--blue-athracite);
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  transition: all 0.3s ease;
-}
-
-.iconBtn:hover:not(:disabled) {
-  background: var(--blue-athracite);
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-.iconBtn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.ctaRow {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding-bottom: var(--space-sm);
-  pointer-events: auto;
-}
-
-.quickView {
-  transform: translateY(10px);
-  transition: transform var(--transition-base), opacity var(--transition-base);
-}
-
-.card:hover .quickView {
-  transform: translateY(0);
-}
-
 /* Quick View modal */
-.modalBackdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(39, 43, 54, 0.6);
-  backdrop-filter: blur(4px);
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-md);
-  animation: fadeIn 0.3s ease;
-}
 
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-
-.modalContent {
-  background: var(--color-surface);
-  width: 100%;
-  max-width: 900px;
-  max-height: 90vh;
-  overflow-y: auto;
-  border-radius: var(--radius-lg);
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-  animation: slideUpExpand 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slideUpExpand {
@@ -249,340 +179,6 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-}
-
-.modalClose {
-  position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
-  background: none;
-  border: none;
-  color: var(--alaska-gray);
-  cursor: pointer;
-  z-index: 10;
-}
-
-.modalClose:hover {
-  color: var(--blue-athracite);
-}
-
-.modalGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-}
-
-.modalImageWrap {
-  position: relative;
-  height: min(720px, 85svh);
-  background: var(--color-bg);
-  overflow: hidden;
-}
-
-.modalImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-}
-
-.modalInfo {
-  min-width: 0;
-  padding: var(--space-xl);
-  display: flex;
-  flex-direction: column;
-}
-
-.modalTitle {
-  color: var(--blue-athracite);
-  margin-bottom: var(--space-xs);
-  font-size: 1.8rem;
-}
-
-.modalPriceRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-}
-
-.modalPrice {
-  color: var(--wood);
-  font-family: var(--font-body);
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-.modalOriginalPrice {
-  color: var(--cinereous);
-  text-decoration: line-through;
-  font-size: 1rem;
-}
-
-.modalDesc {
-  color: var(--alaska-gray);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  font-weight: 300;
-  margin-bottom: var(--space-md);
-}
-
-.modalThumbnails {
-  display: flex;
-  gap: var(--space-sm);
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-
-.modalThumbnails::-webkit-scrollbar {
-  display: none;
-}
-
-.thumbBtn {
-  width: 60px;
-  height: 80px;
-  flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  cursor: pointer;
-  padding: 0;
-  background: var(--skintone);
-  opacity: 0.55;
-  transition: all var(--transition-fast);
-}
-
-.thumbActive,
-.thumbBtn:hover {
-  opacity: 1;
-  border-color: var(--blue-athracite);
-}
-
-.thumbImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.modalSizeRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-  flex-wrap: wrap;
-}
-
-.modalSizeRow .qtyLabel {
-  display: inline;
-  margin-bottom: 0;
-  padding-top: 2px;
-}
-
-.modalSizeRow .sizeGrid {
-  gap: 6px;
-}
-
-.modalSizeRow .sizeBtn {
-  padding: 5px 10px;
-  font-size: 0.75rem;
-  min-width: 40px;
-}
-
-.sizeGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.sizeBtn {
-  font-family: var(--font-body);
-  font-size: var(--picker-size);
-  padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--alaska-gray);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
-  letter-spacing: var(--picker-tracking);
-  min-height: var(--picker-height);
-}
-
-.sizeActive {
-  border-color: var(--blue-athracite);
-  background: var(--blue-athracite);
-  color: #fff;
-}
-
-.sizeBtn:hover:not(.sizeActive) {
-  border-color: var(--alaska-gray);
-}
-
-.sizeGuideBtn {
-  font-family: var(--font-label);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  color: var(--cinereous);
-  text-transform: uppercase;
-  background: transparent;
-  border: 1px solid rgba(0,0,0,0.1);
-  text-decoration: none;
-  cursor: pointer;
-  padding: 4px 12px;
-  border-radius: 100px;
-  white-space: nowrap;
-}
-
-.sizeGuideBtn:hover {
-  color: var(--wood);
-}
-
-.customNotice {
-  font-size: 0.8rem;
-  color: var(--wood);
-  font-style: italic;
-  margin-top: -4px;
-  margin-bottom: var(--space-md);
-}
-
-.modalQtyRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-lg);
-}
-
-.qtyLeft {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 0 auto;
-}
-
-.qtyLabel {
-  font-size: 0.9rem;
-  color: var(--alaska-gray);
-}
-
-.lowStockWarning {
-  font-size: 0.8rem;
-  color: var(--wood);
-  white-space: nowrap;
-  margin-left: auto;
-}
-
-.qtyControl {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-border);
-  overflow: hidden;
-}
-
-.qtyBtn {
-  background: none;
-  border: none;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  color: var(--alaska-gray);
-  cursor: pointer;
-}
-
-.qtyBtn:hover:not(:disabled) {
-  color: var(--blue-athracite);
-}
-
-.qtyBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.qtyVal {
-  width: 36px;
-  text-align: center;
-  font-size: 0.95rem;
-  color: var(--blue-athracite);
-}
-
-.modalActions {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: 10px;
-  margin-bottom: var(--space-md);
-  padding-bottom: var(--space-md);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.modalAddBtn {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: var(--button-height);
-  justify-content: center;
-  border-radius: 999px;
-  padding: 8px 20px;
-  font-size: var(--button-size);
-  letter-spacing: var(--button-tracking);
-}
-
-.modalWishlistBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-size: var(--button-size);
-  color: var(--alaska-gray);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  white-space: nowrap;
-  min-height: var(--button-height);
-  letter-spacing: var(--button-tracking);
-}
-
-.modalWishlistBtn:hover {
-  color: var(--blue-athracite);
-  border-color: var(--blue-athracite);
-}
-
-.modalMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: var(--space-lg);
-}
-
-.modalMeta p {
-  font-size: 0.85rem;
-  color: var(--alaska-gray);
-}
-
-.modalMeta span {
-  font-weight: 500;
-  color: var(--blue-athracite);
-  min-width: 80px;
-  display: inline-block;
-}
-
-.modalFullDetail {
-  font-family: var(--font-label);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  color: var(--wood);
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.modalFullDetail:hover {
-  color: var(--dark-wood);
 }
 
 /* Info */
@@ -616,11 +212,6 @@
   color: var(--blue-athracite);
 }
 
-@media (min-width: 1600px) {
-  .imageWrapOuter {
-    aspect-ratio: 3 / 4;
-  }
-}
 
 @media (max-width: 760px) and (min-width: 641px) {
   .grid {
@@ -639,31 +230,14 @@
     aspect-ratio: 3 / 4.3;
   }
 
+  /* Phones: two-column grid like the RMS homepage (was a one-card swipe carousel). */
   .grid {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: var(--space-md);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--space-md);
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x;
-    padding-bottom: var(--space-xs);
-    margin-left: calc(-1 * var(--space-md));
-    margin-right: calc(-1 * var(--space-md));
-    padding-left: var(--space-md);
-    padding-right: var(--space-md);
-    width: calc(100% + 2 * var(--space-md));
-    max-width: none;
-    box-sizing: border-box;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 10px;
   }
 
   .card {
-    flex: 0 0 min(72vw, 320px);
-    max-width: min(72vw, 320px);
-    scroll-snap-align: start;
+    gap: 10px;
   }
 
   .header {
@@ -675,231 +249,91 @@
     padding: 0.6rem 1.2rem;
     font-size: 0.8rem;
   }
-
-  .modalGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .modalInfo {
-    padding: var(--space-lg);
-  }
-  .modalImageWrap {
-    height: min(300px, 34svh);
-  }
-
-  .modalClose {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--color-surface);
-  }
-  .modalThumbnails {
-    display: flex;
-  }
 }
 
-@media (max-width: 480px) {
-  .card {
-    flex-basis: min(82vw, 320px);
-    max-width: min(82vw, 320px);
-  }
-  .name { font-size: 1.1rem; }
-  .price { font-size: 0.85rem; }
-}
+
 
 /* Color Selector for Modal */
-.colorSelectorSection {
-  margin-top: var(--space-md);
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: 8px 0;
-}
-
-.colorSelectorLabel {
-  font-family: var(--font-label);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  color: var(--alaska-gray);
-  text-transform: uppercase;
-}
-
-.colorSelectorSwatches {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.colorSelectorBtn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px var(--color-border), inset 0 1px 3px rgba(0,0,0,0.15);
-  cursor: pointer;
-  padding: 0;
-  transition: all var(--transition-fast);
-}
-
-.colorSelectorBtn:hover {
-  transform: scale(1.1);
-  box-shadow: 0 0 0 1px var(--alaska-gray), inset 0 1px 3px rgba(0,0,0,0.15);
-}
-
-.colorSelectorBtnActive {
-  box-shadow: 0 0 0 1px var(--blue-athracite), inset 0 1px 3px rgba(0,0,0,0.15);
-  transform: scale(1.1);
-}
 
 
 /* Color Variants Indicator on Product Cards */
-.colorIndicatorWrap {
-  position: absolute;
-  bottom: calc(var(--space-md) + 50px);
-  right: var(--space-md);
-  background: rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-radius: 999px;
-  padding: 6px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  z-index: 5;
-  pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transition: opacity 0.3s ease;
-}
-
-.colorSwatch {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid #ffffff;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.1);
-  flex-shrink: 0;
-}
-
-.colorCount {
-  font-family: var(--font-body);
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1;
-  margin-top: 1px;
-  margin-bottom: 2px;
-}
 
 
 /* Size selector: label and size guide share one line, sizes sit in an even grid below. */
-.modalQtyRow:empty {
-  display: none;
-}
-
-.modalSizeRow {
-  --picker-height: 2.5rem;
-  margin-bottom: var(--space-md);
-  align-items: center;
-  gap: 10px var(--space-sm);
-}
-
-.modalSizeRow .qtyLabel {
-  order: 1;
-  margin-bottom: 0;
-  padding-top: 0;
-}
-
-.modalSizeRow .sizeGuideBtn {
-  order: 2;
-  margin-left: auto;
-}
-
-.modalSizeRow .sizeGrid {
-  order: 3;
-  flex: 1 0 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 8px;
-}
-
-.modalSizeRow .sizeBtn {
-  min-width: 0;
-  min-height: 42px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-}
-
-.sizeBtn:hover:not(.sizeActive):not(:disabled) {
-  border-color: var(--blue-athracite);
-  color: var(--blue-athracite);
-}
-
-.sizeBtn:disabled {
-  cursor: not-allowed;
-}
-
-.sizeGuideBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 0;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  border-radius: 0;
-  background: none;
-  color: var(--alaska-gray);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-}
-
-.sizeGuideBtn:hover {
-  color: var(--blue-athracite);
-}
 
 
 /* Quantity: compact stepper with no text label. */
-.qtyControl {
-  background: var(--color-surface);
-  flex: none;
-  box-sizing: border-box;
-  height: var(--picker-height);
-  border-radius: var(--radius-sm);
-}
-
-.qtyBtn {
-  width: 44px;
-  height: 100%;
-  font-size: 1.2rem;
-}
-
-.qtyBtn:hover:not(:disabled) {
-  color: var(--blue-athracite);
-  background: rgba(0, 0, 0, 0.03);
-}
-
-.qtyBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.qtyVal {
-  width: 40px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
 
 /* Quick view: a compact quantity control, so the whole piece fits without scrolling. */
-.modalSizeRow .qtyBtn {
-  width: 36px;
+
+/* Card info: price on the left, name on the right (collection label full width above). */
+.info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-auto-flow: row dense;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 4px;
 }
 
-.modalSizeRow .qtyVal {
-  width: 28px;
-  font-size: 0.875rem;
+.info > .category {
+  grid-column: 1 / -1;
+}
+
+.info > .name {
+  grid-column: 2;
+  text-align: right;
+}
+
+.info > .priceRow {
+  grid-column: 1;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+/* Card text sized like the RMS shop: name 13px, price 12px. */
+.info > .name {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.info .price {
+  font-size: 0.75rem;
+}
+
+.info > .category {
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+}
+
+/* ── Quick view panel, matched to the RMS shop ─────────────────────────────
+   Centred panel up to 900px, square corners, sticky "A closer look" heading,
+   gallery on the left and details on the right. */
+
+@keyframes qvFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes qvRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Phones (RMS layout): name above price, both left-aligned under the photo. */
+@media (max-width: 640px) {
+  .info {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .info > .name {
+    grid-column: 1;
+    text-align: left;
+    font-size: 0.8125rem;
+  }
+
+  .info > .priceRow {
+    grid-column: 1;
+  }
 }

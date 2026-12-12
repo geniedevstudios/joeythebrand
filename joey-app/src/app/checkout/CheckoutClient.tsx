@@ -1,4 +1,5 @@
 "use client";
+import { deviceOrdersStore } from "@/store/deviceOrdersStore";
 import BackLink from "@/components/BackLink";
 import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -223,6 +224,11 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
       verifyRes,
       "The payment could not be confirmed.",
     );
+    // Keep the order on this device so it shows on "Your orders" (guests included), like RMS.
+    deviceOrdersStore.add(paid.receipt.order, {
+      deliveryMethod: paid.receipt.deliveryMethod,
+      amountPaid: paid.receipt.amountPaid,
+    });
     setConfirmation({
       ...paid.receipt,
       needsReview: verifyData.stockConflictFlagged === true || verifyData.orderStatus === "paid_requires_resolution",
@@ -348,12 +354,21 @@ export default function CheckoutClient({ dhlEnabled = false }: { dhlEnabled?: bo
                 deliveryFeePending: selectedShippingOption === "sales",
               },
             };
-            try {
-              await confirmPayment(paid);
-            } catch (err) {
-              console.error("Payment confirmation failed.", err);
-              setUnconfirmed(paid);
-              setIsSubmitting(false);
+            // A confirmation can fail for a moment right after payment; try a couple of
+            // times on its own before asking the shopper to check again.
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              try {
+                await confirmPayment(paid);
+                return;
+              } catch (err) {
+                if (attempt === 3) {
+                  console.error("Payment confirmation failed.", err);
+                  setUnconfirmed(paid);
+                  setIsSubmitting(false);
+                  return;
+                }
+                await new Promise((resolve) => window.setTimeout(resolve, attempt * 1500));
+              }
             }
           })();
         },

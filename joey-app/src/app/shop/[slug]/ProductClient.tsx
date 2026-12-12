@@ -1,8 +1,9 @@
 "use client";
+import QuickViewModal from "@/components/shop/QuickViewModal";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { SkeletonBlock, SkeletonLine, SkeletonStatus, SkeletonText } from "@/components/Skeleton";
 import BackLink from "@/components/BackLink";
-import { useState, useEffect, useSyncExternalStore, useMemo } from "react";
+import { useState, useEffect, useSyncExternalStore, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Clock, Ruler } from "lucide-react";
@@ -20,7 +21,8 @@ import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes } 
 import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
 import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "./ProductClient.module.css";
-import shopStyles from "../ShopClient.module.css";
+import { useMoney } from "@/store/currencyStore";
+import PickMePeek, { pickMeButtonClass } from "@/components/shop/PickMePeek";
 const EMPTY_ARRAY: any[] = [];
 const _getEmptyArray = () => EMPTY_ARRAY;
 const _getProducts = () => dataStore.getAllProductsIncludingBespoke();
@@ -111,6 +113,7 @@ const SUGGESTION_PHRASES = [
 ];
 
 export default function ProductClient({ slug }: { slug: string }) {
+  const money = useMoney();
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedFit, setSelectedFit] = useState<string>("");
   const [qty, setQty] = useState(1);
@@ -118,10 +121,7 @@ export default function ProductClient({ slug }: { slug: string }) {
   const [activeImage, setActiveImage] = useState<string>("");
   const [activeColorVariantId, setActiveColorVariantId] = useState<string>("main-color");
   const [quickViewItem, setQuickViewItem] = useState<any>(null);
-  const [quickViewSize, setQuickViewSize] = useState("");
-  const [quickViewFit, setQuickViewFit] = useState("");
-  const [quickViewImage, setQuickViewImage] = useState("");
-  const [quickViewColorVariantId, setQuickViewColorVariantId] = useState<string>("main-color");
+  const closeQuickView = useCallback(() => setQuickViewItem(null), []);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
   const products = useSyncExternalStore(dataStore.subscribe, _getProducts, _getEmptyArray);
@@ -140,15 +140,6 @@ export default function ProductClient({ slug }: { slug: string }) {
       setSelectedFit("Men");
     }
   }, [product]);
-
-  useEffect(() => {
-    if (quickViewItem?.wearTag === "womens") {
-      setQuickViewFit("Standard");
-    } else if (quickViewItem?.wearTag === "unisex") {
-      setQuickViewFit("Men");
-    }
-    setQuickViewColorVariantId("main-color");
-  }, [quickViewItem]);
 
   const getCollectionName = useMemo(() => {
     return (p: any): string => {
@@ -173,12 +164,12 @@ export default function ProductClient({ slug }: { slug: string }) {
   };
 
   const sizeGuideKind: SizeGuideKind = useMemo(() => {
-    const w = String((quickViewItem ?? product)?.wearTag ?? "").toLowerCase();
+    const w = String(product?.wearTag ?? "").toLowerCase();
     if (w === "mens") return "mens";
     if (w === "womens") return "womens";
     if (w === "unisex") return "unisex";
     return "both";
-  }, [product, quickViewItem]);
+  }, [product]);
 
   // Escape handling is inside SizeGuideModal.
 
@@ -224,29 +215,9 @@ export default function ProductClient({ slug }: { slug: string }) {
     return { suggestedProducts: pool.slice(0, 5), suggestionPhrase: phrase };
   }, [product, products]);
 
-  const quickViewColorVariants = useMemo(() => {
-    if (!quickViewItem || !quickViewItem.variants) return [];
-    return quickViewItem.variants.filter((v: any) => v.type === "color");
-  }, [quickViewItem]);
-
-  const quickViewActiveColorVariant = useMemo(() => {
-    return quickViewColorVariants.find((v: any) => v.id === quickViewColorVariantId) ?? quickViewColorVariants[0];
-  }, [quickViewColorVariants, quickViewColorVariantId]);
-
-
-  const quickViewGalleryImages = useMemo(() => {
-    if (!quickViewItem) return [];
-    let imagesToUse = quickViewItem.images || [];
-
-    if (quickViewActiveColorVariant && quickViewActiveColorVariant.id !== "main-color" && quickViewActiveColorVariant.images && quickViewActiveColorVariant.images.length > 0) {
-      imagesToUse = quickViewActiveColorVariant.images;
-    }
-    return imagesToUse.filter((img: string) => img !== quickViewItem.hoverImage);
-  }, [quickViewItem, quickViewActiveColorVariant]);
-
   const formatPrice = (price: number | string) => {
     if (typeof price === "string") return price;
-    return `GHC ${price.toLocaleString()}`;
+    return money(price);
   };
   if (!product) {
     if (isStoreLoading || products.length === 0) {
@@ -287,15 +258,6 @@ export default function ProductClient({ slug }: { slug: string }) {
   const currentMaxStock = baseStockStatus.maxStock;
   const currentBespokeLeadDays = baseStockStatus.leadDays;
 
-  const quickViewStockStatus = getVariantStockStatus(
-    quickViewItem,
-    quickViewActiveColorVariant,
-    undefined,
-    quickViewSize,
-  );
-  const quickViewMaxQty = quickViewStockStatus.isMadeToOrderProduct
-    ? quickViewStockStatus.mtoMaxQtyPerOrder
-    : quickViewStockStatus.availablePhysicalStock;
 
   const handleAddToCart = (explicitFulfillmentChoice?: "ready_to_wear" | "made_to_order", explicitQty?: number) => {
     if (!selectedSize && (product.sizes?.length || getVariantStorefrontSizes(product, selectedFit, currentColor).length)) {
@@ -540,7 +502,7 @@ export default function ProductClient({ slug }: { slug: string }) {
               <div className={styles.actions}>
                 <div className={styles.actionBtns}>
                   <button 
-                    className={`btn btn-primary ${styles.cartBtn}`}
+                    className={`btn btn-primary ${styles.cartBtn} ${pickMeButtonClass}`}
                     onClick={() => handleAddToCart()}
                     disabled={addStatus !== "idle" || (isSelectedOutOfStock && !isBespokeProduct)}
                   >
@@ -548,7 +510,8 @@ export default function ProductClient({ slug }: { slug: string }) {
                       ? "Out of Stock"
                       : isBespokeProduct
                         ? (addStatus === "idle" ? "Order Made to Order" : addStatus === "adding" ? "Adding..." : "Added ✓")
-                        : (addStatus === "idle" ? "Add To Cart" : addStatus === "adding" ? "Adding..." : "Added ✓")}
+                        : (addStatus === "idle" ? "Pick Me" : addStatus === "adding" ? "Adding..." : "Added ✓")}
+                    <PickMePeek />
                   </button>
                   <QuickViewIconButtons
                     item={product}
@@ -578,7 +541,7 @@ export default function ProductClient({ slug }: { slug: string }) {
                 <div className={styles.supportLinks}>
                   <p>Questions about this piece?</p>
                   <Link
-                    href="/story?subject=general#contact"
+                    href="/contact?subject=general"
                     className={styles.waLink}
                   >
                     Get in touch
@@ -618,246 +581,13 @@ export default function ProductClient({ slug }: { slug: string }) {
         <ProductSuggestions
           suggestedProducts={suggestedProducts}
           suggestionPhrase={suggestionPhrase}
-          setQuickViewPiece={(item) => { setQuickViewItem(item); setQuickViewSize(""); setQuickViewImage(item.image); }}
+          setQuickViewPiece={setQuickViewItem}
           formatPrice={formatPrice}
         />
       </div>
     </div>
 
-    {quickViewItem && (
-      <div className={styles.modalBackdrop} onClick={() => { setQuickViewItem(null); setQuickViewImage(""); }}>
-        <div className={styles.modalContent} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-          <button className={styles.modalClose} onClick={() => { setQuickViewItem(null); setQuickViewImage(""); }} aria-label="Close modal">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-          <div className={styles.modalGrid}>
-            <div className={styles.modalImageWrap}>
-              <ProductMedia src={quickViewImage || quickViewItem.image} alt={quickViewItem.name} className={styles.modalImage} />
-              <GalleryNav
-                count={quickViewGalleryImages.length}
-                onPrev={() => setQuickViewImage((img) => stepGalleryImage(quickViewGalleryImages, img || quickViewItem.image, -1))}
-                onNext={() => setQuickViewImage((img) => stepGalleryImage(quickViewGalleryImages, img || quickViewItem.image, 1))}
-              />
-            </div>
-
-            <div className={styles.modalInfo}>
-              <ProductNameRow
-                product={quickViewItem}
-                isBespoke={quickViewStockStatus.isMadeToOrderProduct}
-                isOutOfStock={quickViewStockStatus.isUnorderable}
-              >
-                <h3 className={styles.modalTitle}>
-                  {(quickViewActiveColorVariant && quickViewActiveColorVariant.id !== "main-color" && quickViewActiveColorVariant.productNameOverride ? quickViewActiveColorVariant.productNameOverride : quickViewItem.name)}
-                </h3>
-              </ProductNameRow>
-              <div className={styles.modalPriceRow}>
-                <span className={styles.modalPrice}>
-                  {formatPrice(quickViewItem.price)}
-                </span>
-                {quickViewItem.originalPrice && <span className={styles.modalOriginalPrice}>{formatPrice(quickViewItem.originalPrice)}</span>}
-              </div>
-              
-              <p className={styles.modalDesc}>{quickViewItem.description}</p>
-
-              {quickViewColorVariants.length > 0 && (
-                <>
-                  {quickViewColorVariants.length > 1 && (
-                    <div className={shopStyles.colorSelectorSection}>
-                      <div className={shopStyles.colorSelectorSwatches}>
-                        {quickViewColorVariants.map((v: any) => (
-                          <button
-                            key={v.id}
-                            className={`${shopStyles.colorSelectorBtn} ${quickViewActiveColorVariant?.id === v.id ? shopStyles.colorSelectorBtnActive : ""}`}
-                            style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? product.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
-                            onClick={() => {
-                              setQuickViewColorVariantId(v.id);
-                              setQuickViewSize("");
-                              setQty(1);
-                            }}
-                            aria-label={`Select color ${v.id}`}
-                            title={v.name || "Color"}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                </>
-              )}
-              
-              
-              <div className={styles.modalSizeRow}>
-                <span className={styles.qtyLabel}>Select size{quickViewSize ? ` — ${quickViewSize}` : ""}</span>
-                <div className="size-qty-row">
-                  <SizePicker
-                    fits={fitOptions(quickViewItem.wearTag)}
-                    fit={quickViewFit}
-                    onFitChange={(fit) => { setQuickViewFit(fit); setQuickViewSize(""); setQty(1); }}
-                    sizes={getVariantStorefrontSizes(quickViewItem, quickViewFit, quickViewActiveColorVariant)}
-                    selected={quickViewSize}
-                    onChange={(next) => { setQuickViewSize(next); setQty(1); }}
-                    formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewItem.wearTag)}
-                  />
-                  <div className={styles.qtyControl}>
-                    <button className={styles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                    <span className={styles.qtyVal}>{qty}</span>
-                    <button 
-                      className={styles.qtyBtn} aria-label="Increase quantity" 
-                      onClick={() => {
-                        if (qty < quickViewMaxQty) {
-                          setQty(qty + 1);
-                        } else {
-                          toast.error(`Only ${quickViewMaxQty} items available.`);
-                        }
-                      }}
-                      disabled={qty >= quickViewMaxQty}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className={styles.sizeGuideBtn}
-                  onClick={() => setSizeGuideOpen(true)}
-                >
-                  <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                </button>
-              </div>
-
-              {(() => {
-                const isBespoke = quickViewStockStatus.isBespokeProduct;
-                return !isBespoke && quickViewStockStatus.isSelectedOutOfStock ? (
-                  <p className={styles.customNotice} style={{ color: "#c00", background: "#fee", marginTop: "12px" }}>
-                    This item is currently out of stock.
-                  </p>
-                ) : null;
-              })()}
-
-              <div className={styles.modalQtyRow}>
-
-                {(() => {
-                  const qvStock = getVariantStockStatus(
-                    quickViewItem,
-                    quickViewActiveColorVariant,
-                    undefined,
-                    quickViewSize || null,
-                  );
-                  return !qvStock.isBespokeProduct &&
-                    qvStock.availablePhysicalStock > 0 &&
-                    qvStock.availablePhysicalStock < 6 ? (
-                    <span className={styles.lowStockWarning}>
-                      Only {qvStock.availablePhysicalStock} left
-                    </span>
-                  ) : null;
-                })()}
-              </div>
-
-              <div className={styles.modalActions}>
-                {(() => {
-                  const isBespoke = quickViewStockStatus.isBespokeProduct;
-                  return (
-                    <button 
-                      className={`btn btn-primary ${styles.modalAddBtn}`} 
-                      disabled={(quickViewStockStatus.isSelectedOutOfStock && !isBespoke) || addStatus !== "idle"}
-                      style={{ transition: "all 0.3s ease" }}
-                      onClick={() => {
-                        if (!quickViewSize && quickViewItem.sizes?.length) {
-                          toast.error(`Please select a size for ${quickViewItem.name} first!`);
-                          return;
-                        }
-
-                        setAddStatus("adding");
-                        setTimeout(() => {
-                          import("@/store/cartStore").then(({ cartStore }) => {
-                            const quickViewStockStatusCart = getVariantStockStatus(
-                              quickViewItem,
-                              quickViewActiveColorVariant,
-                              undefined,
-                              quickViewSize || null,
-                            );
-                            const isMto = quickViewStockStatusCart.isBespokeProduct;
-                            cartStore.addItem({
-                              productId: quickViewItem.id,
-                              name: quickViewItem.name,
-                              color: quickViewActiveColorVariant?.name ,
-                              colorHex: quickViewActiveColorVariant?.colorHex,
-                              size: quickViewSize || "Standard",
-                              fit: (quickViewItem.wearTag === "womens" || quickViewItem.wearTag === "unisex") ? quickViewFit : undefined,
-                              wearTag: quickViewItem.wearTag,
-                              price: quickViewStockStatusCart.unitPrice,
-                              image: quickViewGalleryImages[0] || quickViewItem.image,
-                              image2: quickViewGalleryImages[1] || quickViewItem.images?.[0],
-                              quantity: qty,
-                              maxStock: isMto
-                                ? quickViewStockStatusCart.mtoMaxQtyPerOrder
-                                : quickViewStockStatusCart.availablePhysicalStock,
-                              availablePhysicalStock: quickViewStockStatusCart.availablePhysicalStock,
-                              mtoMaxQtyPerOrder: quickViewStockStatusCart.mtoMaxQtyPerOrder,
-                              canFallbackToMadeToOrder: quickViewStockStatusCart.canFallbackToMadeToOrder,
-                              fulfillmentChoice: isMto ? "made_to_order" : "ready_to_wear",
-                              isMadeToOrder: isMto || undefined,
-                              leadDays: isMto ? quickViewStockStatusCart.leadDays : undefined,
-                              isBespoke: isMto || undefined,
-                              bespokeLeadDays: isMto ? (quickViewStockStatusCart.bespokeLeadDays ?? 14) : undefined,
-                              variantId: quickViewStockStatusCart.variantId !== "base" ? quickViewStockStatusCart.variantId : undefined,
-                            });
-                            
-                            setAddStatus("added");
-                            toast.success(`${quickViewItem.name} added to your cart!`);
-                            setTimeout(() => {
-                              setAddStatus("idle");
-                              setQuickViewItem(null);
-                              setQuickViewImage("");
-                            }, 2000);
-                          });
-                        }, 400);
-                      }}
-                    >
-                      {quickViewStockStatus.isSelectedOutOfStock && !isBespoke
-                        ? "Out of Stock"
-                        : isBespoke
-                          ? (addStatus === "idle" ? "Order Made to Order" : addStatus === "adding" ? "Adding..." : "Added ✓")
-                          : (addStatus === "idle" ? "Add To Cart" : addStatus === "adding" ? "Adding..." : "Added ✓")}
-                    </button>
-                  );
-                })()}
-                <QuickViewIconButtons
-                  item={quickViewItem}
-                  saved={isInWishlist(quickViewItem.id)}
-                  onToggleWishlist={() => toggleWishlist(quickViewItem)}
-                />
-              </div>
-
-              {(() => {
-                const isBespoke = quickViewStockStatus.isBespokeProduct;
-                return isBespoke ? (
-                  <div role="status" aria-live="polite" style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "14px", marginBottom: "2px", fontSize: "0.78rem", color: "var(--alaska-gray)", whiteSpace: "nowrap" }}>
-                    <Clock aria-hidden style={{ flex: "0 0 auto", opacity: 0.85, width: "14px", height: "14px", color: "var(--alaska-gray)" }} />
-                    <span>
-                      Made to Order piece handcrafted for you within {quickViewStockStatus.bespokeLeadDays || 14} days
-                    </span>
-                  </div>
-                ) : null;
-              })()}
-
-              <div className={styles.modalMeta}>
-                {(() => {
-                  const colName = getCollectionName(quickViewItem);
-                  return colName ? <p><span>Collection:</span> {colName}</p> : null;
-                })()}
-              </div>
-              <Link href={`/shop/${quickViewItem.slug || quickViewItem.id}`} className={styles.modalFullDetail} onClick={() => { setQuickViewItem(null); setQuickViewImage(""); }}>
-                View Full Details →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    )}
+    {quickViewItem && <QuickViewModal product={quickViewItem} onClose={closeQuickView} />}
 
       <SizeGuideModal
         open={sizeGuideOpen}

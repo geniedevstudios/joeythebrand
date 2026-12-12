@@ -57,81 +57,18 @@
 }
 
 /* Manifesto */
-.manifesto {
-  background: var(--color-bg);
-}
-
-.manifestoGrid {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: var(--space-4xl);
-  align-items: center;
-}
-
-.manifestoText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xl);
-}
-
-.manifestoHeading {
-  color: var(--blue-athracite);
-  margin-top: var(--space-sm);
-}
-
-.manifestoBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
-.manifestoBody p {
-  font-size: 1.05rem;
-  font-weight: 300;
-  line-height: 1.8;
-  color: var(--alaska-gray);
-}
 
 /* Big quote */
-.manifestoQuote {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  align-items: flex-start;
-}
-
-.bigQuote {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
-  font-weight: 300;
-  line-height: 1.2;
-  color: var(--blue-athracite);
-  border-left: 3px solid var(--wood);
-  padding-left: var(--space-xl);
-  margin: 0;
-}
-
-.bigQuote em {
-  font-style: italic;
-  color: var(--wood);
-}
-
-.quoteAttrib {
-  font-family: var(--font-label);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  color: var(--cinereous);
-  padding-left: var(--space-xl);
-  text-transform: uppercase;
-}
 
 /* Values Section */
 .valuesSection {
-  background: #3a4659;
+  /* Same cream as the section above (manifesto). */
+  background: var(--color-bg);
+  color: var(--blue-athracite);
 }
 
 .valuesHeading {
-  color: #fff;
+  color: var(--blue-athracite);
   margin-top: var(--space-sm);
   margin-bottom: var(--space-2xl);
 }
@@ -147,14 +84,14 @@
   flex-direction: column;
   gap: var(--space-md);
   padding: var(--space-xl) 0;
-  border-top: 1px solid rgba(255,255,255,0.1);
+  border-top: 1px solid rgba(11, 13, 16, 0.12);
 }
 
 .valueNum {
   font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 300;
-  color: var(--skintone);
+  color: var(--wood);
   line-height: 1;
 }
 
@@ -162,14 +99,14 @@
   font-family: var(--font-label);
   font-size: 0.9rem;
   letter-spacing: 0.16em;
-  color: #fff;
+  color: var(--blue-athracite);
 }
 
 .valueBody {
   font-size: 0.9rem;
   font-weight: 300;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(11, 13, 16, 0.68);
 }
 
 /* Founder Section */
@@ -227,7 +164,6 @@
 }
 
 @media (max-width: 640px) {
-  .manifestoGrid { grid-template-columns: 1fr; }
   .founderGrid { grid-template-columns: 1fr; }
   .founderImage { object-position: top; }
   .valuesGrid { grid-template-columns: 1fr 1fr; }

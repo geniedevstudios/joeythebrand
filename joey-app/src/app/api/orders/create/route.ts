@@ -29,25 +29,15 @@ export async function POST(req: Request) {
   after(() => flushDueOrderEmails(getSupabaseAdmin(), "orders-create"));
 
   try {
+    // Guest checkout: no account needed. A valid session, if any, links the order to it.
     const authHeader = req.headers.get("authorization") || "";
     const token = authHeader.toLowerCase().startsWith("bearer ")
       ? authHeader.slice(7).trim()
       : "";
-
-    if (!token) {
-      return NextResponse.json(
-        { error: "Please sign in to place an order.", code: "UNAUTHORIZED" },
-        { status: 401 },
-      );
-    }
-
-    const supabaseAnon = getSupabaseAnon();
-    const { data: who, error: whoErr } = await supabaseAnon.auth.getUser(token);
-    if (whoErr || !who?.user?.id) {
-      return NextResponse.json(
-        { error: "Your session has expired. Please sign in again.", code: "UNAUTHORIZED" },
-        { status: 401 },
-      );
+    let userId: string | null = null;
+    if (token) {
+      const { data: who } = await getSupabaseAnon().auth.getUser(token);
+      userId = who?.user?.id ?? null;
     }
 
     const body = (await req.json()) as {
@@ -75,9 +65,9 @@ export async function POST(req: Request) {
       supabaseAdmin: getSupabaseAdmin(),
       input: {
         idempotencyKey: body.idempotencyKey,
-        userId: who.user.id,
+        userId,
         customerName: String(body.customerName || "").trim(),
-        customerEmail: String(body.customerEmail || who.user.email || "").trim(),
+        customerEmail: String(body.customerEmail || "").trim().toLowerCase(),
         customerPhone: String(body.customerPhone || "").trim(),
         phoneCountry: typeof body.phoneCountry === "string" ? body.phoneCountry : undefined,
         shippingDestination:

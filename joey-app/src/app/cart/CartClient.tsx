@@ -10,18 +10,18 @@ import PageHeroShellImageLoader from "@/components/page-hero/PageHeroShellImageL
 import { PAGE_HERO_SHELL_CLASS, usePageHeroShellRenderProps } from "@/hooks/usePageHero";
 import { cartStore, type CartItem } from "@/store/cartStore";
 import { dataStore } from "@/lib/dataStore";
-import { authStore } from "@/store/authStore";
 import ProductMedia from "@/components/shop/ProductMedia";
 import { formatSizeLabel } from "@/lib/formatSizeLabel";
-import { formatOrderAmount } from "@/lib/formatOrderAmount";
+import { useMoney } from "@/store/currencyStore";
+import { CurrencyNote } from "@/components/CurrencySelect";
 
 const EMPTY_ARRAY: CartItem[] = [];
 
 export default function CartClient() {
+  const money = useMoney();
   const router = useRouter();
   const items = useSyncExternalStore(cartStore.subscribe, cartStore.getCart, () => EMPTY_ARRAY);
   const appliedPromo = useSyncExternalStore(cartStore.subscribe, cartStore.getAppliedPromo, () => null);
-  const user = useSyncExternalStore(authStore.subscribe, authStore.getUser, () => null);
   const [promoInput, setPromoInput] = useState("");
   const [promoError, setPromoError] = useState("");
   const [promoOpen, setPromoOpen] = useState(false);
@@ -64,7 +64,7 @@ export default function CartClient() {
       termsCheckbox.current?.focus();
       return;
     }
-    router.push(user ? "/checkout" : "/account");
+    router.push("/checkout");
   }
 
   return (
@@ -110,7 +110,7 @@ export default function CartClient() {
                         {item.colorHex && <span className={styles.swatch} style={{ backgroundColor: item.colorHex }} aria-hidden="true" />}
                         {[item.color, size && `Size ${size}`, item.fit && `${item.fit} fit`].filter(Boolean).join(" · ")}
                       </p>
-                      {item.quantity > 1 && <p className={styles.unitPrice}>{formatOrderAmount(item.price)} each</p>}
+                      {item.quantity > 1 && <p className={styles.unitPrice}>{money(item.price)} each</p>}
                       {madeToOrder && <span className={styles.leadTime}>Made to Order · {item.leadDays || item.bespokeLeadDays || 14} days</span>}
                       <div className={styles.itemActions}>
                         <div className={styles.quantity} role="group" aria-label={`Quantity for ${item.name}`}>
@@ -125,7 +125,7 @@ export default function CartClient() {
                         <button type="button" className={styles.textButton} aria-label={`Remove ${item.name}`} onClick={() => cartStore.removeItem(item.id)}>Remove</button>
                       </div>
                     </div>
-                    <p className={styles.lineTotal} aria-label="Line total">{formatOrderAmount(item.price * item.quantity)}</p>
+                    <p className={styles.lineTotal} aria-label="Line total">{money(item.price * item.quantity)}</p>
                   </li>
                 );
               })}
@@ -136,16 +136,17 @@ export default function CartClient() {
               <dl className={styles.totals} aria-live="polite">
                 {discount > 0 && (
                   <>
-                    <div><dt>Subtotal</dt><dd>{formatOrderAmount(subtotal)}</dd></div>
-                    <div><dt>Discount{appliedPromo && ` · ${appliedPromo.code}`}</dt><dd>−{formatOrderAmount(discount)}</dd></div>
+                    <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
+                    <div><dt>Discount{appliedPromo && ` · ${appliedPromo.code}`}</dt><dd>−{money(discount)}</dd></div>
                   </>
                 )}
                 <div className={styles.total}>
                   <dt>{discount > 0 ? "Subtotal after discount" : "Subtotal"}</dt>
-                  <dd>{formatOrderAmount(subtotal - discount)}</dd>
+                  <dd>{money(subtotal - discount)}</dd>
                 </div>
               </dl>
               <p className={styles.hint}>Taxes included. <Link href="/shipping">Delivery options</Link> are shown at checkout.</p>
+              <CurrencyNote />
 
               <div className={styles.promotion}>
                 {appliedPromo ? (
@@ -184,7 +185,7 @@ export default function CartClient() {
               </div>
               {termsError && <p className={styles.error} id="bag-terms-error" role="alert">Please agree to the terms of sale to continue.</p>}
               <button type="button" className={styles.primaryButton} onClick={handleCheckout}>
-                {user ? "Continue to checkout" : "Sign in to check out"} <ArrowRight size={17} aria-hidden="true" />
+                Continue to checkout <ArrowRight size={17} aria-hidden="true" />
               </button>
             </aside>
           </div>

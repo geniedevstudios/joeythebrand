@@ -12,13 +12,13 @@
   --cinereous: #A08A81;
   --cloudy-sky: #B7B8BB;
   --concerto: #D7D7D6;
-  --skintone: #DCD1C7;
+  --skintone: #EFEDE8; /* was #DCD1C7 (brown); now the light stone used site-wide */
   --wood: #917E71;
   --dark-wood: #685C54;
   --dusty-sky: #616F84;
 
   /* Semantic Tokens */
-  --color-bg: #F5F1EC;
+  --color-bg: #EFEDE8; /* light stone, matching the Custom page (was skintone #DCD1C7) */
   --color-surface: #FFFFFF;
   --color-surface-warm: var(--skintone);
   --color-surface-dark: var(--blue-athracite);
@@ -338,6 +338,18 @@ input, textarea, select {
   padding: 0 var(--page-gutter);
 }
 
+/* Product grids run almost edge to edge (like the RMS shop) so the cards are larger. */
+.container.container-wide {
+  max-width: none;
+  padding: 0 4.5%;
+}
+
+@media (max-width: 760px) {
+  .container.container-wide {
+    padding: 0 5%;
+  }
+}
+
 .section {
   padding: var(--space-4xl) 0;
 }
@@ -551,8 +563,9 @@ input, textarea, select {
    DARK SECTION
    ============================================= */
 .section-dark {
-  background: var(--blue-athracite);
-  color: var(--color-text-light);
+  /* Dark sections are now the light "cloudy sky" grey with dark type. */
+  background: var(--cloudy-sky);
+  color: var(--blue-athracite);
 }
 
 .section-warm {

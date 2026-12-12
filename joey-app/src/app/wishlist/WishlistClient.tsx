@@ -1,155 +1,36 @@
 "use client";
-import { useState, useSyncExternalStore, useMemo, useEffect } from "react";
+import QuickViewModal from "@/components/shop/QuickViewModal";
+import { useState, useSyncExternalStore, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { Clock, Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { wishlistStore, type WishlistItem } from "@/store/wishlistStore";
-import { cartStore } from "@/store/cartStore";
-import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
-import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
 import styles from "./WishlistClient.module.css";
 import ProductMedia from "@/components/shop/ProductMedia";
-import GalleryNav, { stepGalleryImage } from "@/components/shop/GalleryNav";
-import ProductNameRow from "@/components/shop/ProductNameLabels";
 import { dataStore } from "@/lib/dataStore";
 import shopStyles from "../shop/ShopClient.module.css";
-import productStyles from "../shop/[slug]/ProductClient.module.css";
-import { formatSizeLabel } from "@/lib/formatSizeLabel";
-import SizeGuideModal, { type SizeGuideKind } from "@/components/SizeGuideModal";
 import ProductSuggestions from "@/components/shop/ProductSuggestions";
 import { seededShuffle } from "@/lib/seededShuffle";
-import { getVariantStockStatus, isColorUnavailable, getVariantStorefrontSizes } from "@/lib/variantUtils";
 
 import type { Product } from "@/lib/types";
+import { useMoney } from "@/store/currencyStore";
+import QuickViewButton from "@/components/shop/QuickViewButton";
 
 const EMPTY_ARRAY: WishlistItem[] = [];
 const EMPTY_PRODUCTS: Product[] = [];
-type AddStatus = "idle" | "adding" | "added";
 
 export default function WishlistClient() {
+  const money = useMoney();
   const items = useSyncExternalStore(wishlistStore.subscribe, wishlistStore.getItems, () => EMPTY_ARRAY);
   const products = useSyncExternalStore(dataStore.subscribe, dataStore.getProducts, () => EMPTY_PRODUCTS);
-  const [quickAddStatus, setQuickAddStatus] = useState<AddStatus>("idle");
 
-  const [quickViewPiece, setQuickViewPieceState] = useState<Product | null>(null);
-  const [quickViewColorVariantId, setQuickViewColorVariantId] = useState<string>("main-color");
-  const [quickViewFit, setQuickViewFit] = useState("Standard");
-  const [quickViewSize, setQuickViewSize] = useState("");
-  const [activeImage, setActiveImage] = useState("");
-  const [qty, setQty] = useState(1);
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-
-  /** Opens (or closes, with null) the quick view, resetting its selections in the same update. */
-  const setQuickViewPiece = (piece: Product | null) => {
-    setQuickViewPieceState(piece);
-    setActiveImage("");
-    if (piece) {
-      setQuickViewSize("");
-      setQty(1);
-      setQuickViewColorVariantId("main-color");
-      setQuickViewFit(piece.wearTag === "unisex" ? "Men" : "Standard");
-    } else {
-      setSizeGuideOpen(false);
-    }
-  };
-
-  useEffect(() => {
-    document.body.style.overflow = quickViewPiece ? "hidden" : "";
-  }, [quickViewPiece]);
-
-  const sizeGuideKind: SizeGuideKind = useMemo(() => {
-    const w = String(quickViewPiece?.wearTag ?? "").toLowerCase();
-    if (w === "mens") return "mens";
-    if (w === "womens") return "womens";
-    if (w === "unisex") return "unisex";
-    return "both";
-  }, [quickViewPiece]);
-
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (sizeGuideOpen) setSizeGuideOpen(false);
-        else setQuickViewPiece(null);
-      }
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, [sizeGuideOpen]);
+  const [quickViewPiece, setQuickViewPiece] = useState<Product | null>(null);
+  const closeQuickView = useCallback(() => setQuickViewPiece(null), []);
 
   const handleRemove = (id: string, name: string) => {
     wishlistStore.removeItem(id);
     toast.success(`${name} removed from wishlist`);
   };
 
-  const handleAddToCartQuick = () => {
-    if (!quickViewPiece) return;
-    if (!quickViewSize && quickViewPiece.sizes?.length) {
-      toast.error(`Please select a size for ${quickViewPiece.name} first!`);
-      return;
-    }
-
-    setQuickAddStatus("adding");
-
-    setTimeout(() => {
-      const priceNum = Number(String(quickViewPiece.price).replace(/[^0-9.-]+/g, ""));
-      const stockStatus = getVariantStockStatus(
-        quickViewPiece,
-        quickViewActiveVariant,
-        undefined,
-        quickViewSize || null,
-      );
-      const isBespokeProduct = stockStatus.isBespokeProduct;
-      cartStore.addItem({
-        productId: quickViewPiece.id,
-        name: quickViewPiece.name,
-        color: quickViewActiveVariant?.name ,
-        colorHex: quickViewActiveVariant?.colorHex,
-        size: quickViewSize || "Standard",
-        fit: (quickViewPiece.wearTag === "womens" || quickViewPiece.wearTag === "unisex") ? quickViewFit : undefined,
-        wearTag: quickViewPiece.wearTag,
-        price: stockStatus.unitPrice || priceNum,
-        image: activeImage || quickViewGalleryImages[0] || quickViewPiece.image,
-        quantity: qty,
-        maxStock: isBespokeProduct ? stockStatus.mtoMaxQtyPerOrder : stockStatus.availablePhysicalStock,
-        availablePhysicalStock: stockStatus.availablePhysicalStock,
-        mtoMaxQtyPerOrder: stockStatus.mtoMaxQtyPerOrder,
-        canFallbackToMadeToOrder: stockStatus.canFallbackToMadeToOrder,
-        fulfillmentChoice: isBespokeProduct ? "made_to_order" : "ready_to_wear",
-        isMadeToOrder: isBespokeProduct || undefined,
-        leadDays: isBespokeProduct ? stockStatus.leadDays : undefined,
-        isBespoke: isBespokeProduct || undefined,
-        bespokeLeadDays: isBespokeProduct ? (stockStatus.bespokeLeadDays ?? 14) : undefined,
-        variantId: stockStatus.variantId !== "base" ? stockStatus.variantId : undefined,
-      });
-
-      wishlistStore.removeItem(quickViewPiece.id);
-      setQuickAddStatus("added");
-      toast.success(`${quickViewPiece.name} added to your cart!`);
-      setTimeout(() => {
-        setQuickAddStatus("idle");
-        setQuickViewPiece(null);
-      }, 2000);
-    }, 400);
-  };
-
-  const handleAddToCart = (item: typeof items[0]) => {
-    const fullProduct = products.find(p => p.id === item.id) || (item as unknown as Product);
-    setQuickViewPiece(fullProduct);
-    toast.info("Please select a size to add to cart");
-  };
-
-  const quickViewColorVariants = (quickViewPiece?.variants || []).filter((v) => v.type === "color");
-  const quickViewActiveVariant =
-    quickViewColorVariants.find((v) => v.id === quickViewColorVariantId) ?? quickViewColorVariants[0];
-
-  const quickViewGalleryImages = (() => {
-    if (!quickViewPiece) return [];
-    let imagesToUse = quickViewPiece.images || [];
-    if (quickViewActiveVariant && quickViewActiveVariant.id !== "main-color" && quickViewActiveVariant.images && quickViewActiveVariant.images.length > 0) {
-      imagesToUse = quickViewActiveVariant.images;
-    }
-    return imagesToUse.filter((img: string) => img && img.trim() !== "").filter((img: string) => img !== quickViewPiece.hoverImage);
-  })();
 
   /** Five "Discover more" picks, shuffled per wishlist so they stay stable across renders. */
   const suggestedProducts = useMemo(() => {
@@ -160,7 +41,7 @@ export default function WishlistClient() {
 
   const formatPrice = (price: number | string) => {
     if (typeof price === "string") return price;
-    return `GHC ${price.toLocaleString()}`;
+    return money(price);
   };
 
   return (
@@ -173,7 +54,7 @@ export default function WishlistClient() {
       </div>
 
       <div className="section">
-        <div className="container">
+        <div className="container container-wide">
         {items.length === 0 ? (
           <div className={styles.empty}>
             <p>No pieces saved yet.</p>
@@ -191,10 +72,6 @@ export default function WishlistClient() {
             <div className={styles.grid}>
               {items.map((item) => {
               const fullProduct = products.find(p => p.id === item.id) || (item as unknown as Product);
-              const colorVariants = (fullProduct?.variants || []).filter((v) => v.type === "color");
-              const hasColors = colorVariants.length > 1;
-              const swatchesToShow = colorVariants.slice(0, 3);
-              const totalColors = colorVariants.length;
 
               return (
               <article key={item.id} className={shopStyles.card}>
@@ -209,22 +86,6 @@ export default function WishlistClient() {
                     <ProductMedia src={item.image} alt={item.name} className={shopStyles.image} loading="lazy" />
                   )}
 
-                  {hasColors && (
-                    <div className={shopStyles.colorIndicatorWrap} aria-label={`${totalColors} colors available`}>
-                      {swatchesToShow.map((v) => (
-                        <div
-                          key={v.id}
-                          className={shopStyles.colorSwatch}
-                          style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? item.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
-                          aria-hidden="true"
-                        />
-                      ))}
-                      {totalColors > 3 && (
-                        <span className={shopStyles.colorCount}>3+</span>
-                      )}
-                    </div>
-                  )}
-
                                     <div className={shopStyles.overlay}>
                     <div className={shopStyles.actionButtons}>
                       <button 
@@ -237,27 +98,11 @@ export default function WishlistClient() {
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
                       </button>
-                      <button
-                        className={shopStyles.iconBtn}
-                        aria-label="Quick View"
-                        title="Quick View"
-                        onClick={() => setQuickViewPiece(fullProduct as Product)}
-                      >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/>
-                        </svg>
-                      </button>
                     </div>
-                    <div className={shopStyles.pickMeWrap}>
-                      <button
-                        type="button"
-                        className={shopStyles.pickMeBtn}
-                        aria-label={`Add ${item.name} to cart`}
-                        onClick={() => handleAddToCart(item)}
-                      >
-                        Add to Cart
-                      </button>
-                    </div>
+                    <QuickViewButton
+                      name={item.name}
+                      onClick={() => setQuickViewPiece(fullProduct as Product)}
+                    />
                   </div>
                 </div>
 
@@ -266,14 +111,14 @@ export default function WishlistClient() {
                   <span className={shopStyles.category}>
                     {item.category && item.category.toLowerCase() !== "none" ? item.category : ""}
                   </span>
-                  <h2 className={shopStyles.name} style={{ fontSize: item.name.length > 24 ? "0.95rem" : item.name.length > 16 ? "1.1rem" : undefined }}>{item.name}</h2>
+                  <h2 className={shopStyles.name}>{item.name}</h2>
                   <div className={shopStyles.priceRow}>
                     <span className={shopStyles.price}>
                       {typeof fullProduct?.price === "number"
-                        ? `GHC ${fullProduct.price.toLocaleString()}`
+                        ? money(fullProduct.price)
                         : String(item.price).startsWith("GHC")
                         ? item.price
-                        : `GHC ${Number(item.price) ? Number(item.price).toLocaleString() : item.price}`}
+                        : Number(item.price) ? money(Number(item.price)) : String(item.price)}
                     </span>
                   </div>
                 </div>
@@ -295,213 +140,8 @@ export default function WishlistClient() {
         paddingBottom="4rem"
       />
 
-      {quickViewPiece && (
-        <div className={shopStyles.modalBackdrop} onClick={() => setQuickViewPiece(null)} aria-hidden="true">
-          <div className={shopStyles.modalContent} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <button className={shopStyles.modalClose} onClick={() => setQuickViewPiece(null)} aria-label="Close modal">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <div className={shopStyles.modalGrid}>
-              {(() => {
-                const quickViewStockStatus = getVariantStockStatus(quickViewPiece, quickViewActiveVariant, undefined, quickViewSize);
-                const quickViewMaxQty = quickViewStockStatus.isMadeToOrderProduct
-                  ? quickViewStockStatus.mtoMaxQtyPerOrder
-                  : quickViewStockStatus.availablePhysicalStock;
-                return (
-                  <>
-              <div className={shopStyles.modalImageWrap}>
-
-                <ProductMedia src={activeImage || quickViewGalleryImages[0] || quickViewPiece.image} alt={quickViewPiece.name} className={shopStyles.modalImage} />
-                <GalleryNav
-                  count={quickViewGalleryImages.length}
-                  onPrev={() => setActiveImage((img) => stepGalleryImage(quickViewGalleryImages, img || quickViewGalleryImages[0] || quickViewPiece.image, -1))}
-                  onNext={() => setActiveImage((img) => stepGalleryImage(quickViewGalleryImages, img || quickViewGalleryImages[0] || quickViewPiece.image, 1))}
-                />
-              </div>
-
-              <div className={shopStyles.modalInfo}>
-                <ProductNameRow
-                  product={quickViewPiece}
-                  isBespoke={quickViewStockStatus.isBespokeProduct}
-                  isOutOfStock={quickViewStockStatus.isSelectedOutOfStock}
-                >
-                  <h2 id="modal-title" className={`t-display ${shopStyles.modalTitle}`}>
-                    {(quickViewActiveVariant && quickViewActiveVariant.id !== "main-color" && quickViewActiveVariant.productNameOverride ? quickViewActiveVariant.productNameOverride : quickViewPiece.name)}
-                  </h2>
-                </ProductNameRow>
-                <div className={shopStyles.modalPriceRow}>
-                  <span className={shopStyles.modalPrice}>{formatPrice(quickViewPiece.price)}</span>
-                  {quickViewPiece.originalPrice && <span className={shopStyles.modalOriginalPrice}>{formatPrice(quickViewPiece.originalPrice)}</span>}
-                </div>
-
-                <p className={shopStyles.modalDesc}>{quickViewPiece.description}</p>
-
-                {quickViewColorVariants.length > 0 && (
-                  <>
-                    {quickViewColorVariants.length > 1 && (
-                      <div className={shopStyles.colorSelectorSection}>
-                        <div className={shopStyles.colorSelectorSwatches}>
-                          {quickViewColorVariants.map((v) => (
-                            <button
-                              key={v.id}
-                              className={`${shopStyles.colorSelectorBtn} ${shopStyles.colorSelectorBtnActive}`}
-                              style={{ backgroundColor: v.colorHex || "#ccc", backgroundImage: (v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? quickViewPiece.image : null) || null) ? `url(${v.thumbnailUrl || (v.images && v.images[0]) || (v.id === "main-color" ? quickViewPiece.image : null) || ""})` : "none", backgroundSize: "cover", backgroundPosition: "center" }}
-                              onClick={() => {
-                                setQuickViewColorVariantId(v.id);
-                                setActiveImage("");
-                                setQuickViewSize("");
-                                setQty(1);
-                              }}
-                              aria-label={`Select color ${v.colorHex}`}
-                              title={v.name || "Color"}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                  </>
-                )}
-
-
-                <div className={shopStyles.modalSizeRow}>
-                  <span className={shopStyles.qtyLabel}>Select size{quickViewSize ? ` — ${quickViewSize}` : ""}</span>
-                  <div className="size-qty-row">
-                    <SizePicker
-                      fits={fitOptions(quickViewPiece.wearTag)}
-                      fit={quickViewFit}
-                      onFitChange={(fit) => { setQuickViewFit(fit); setQuickViewSize(""); setQty(1); }}
-                      sizes={getVariantStorefrontSizes(quickViewPiece, quickViewFit, quickViewActiveVariant)}
-                      selected={quickViewSize}
-                      onChange={(next) => { setQuickViewSize(next); setQty(1); }}
-                      formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
-                    />
-                    <div className={shopStyles.qtyControl}>
-                      <button className={shopStyles.qtyBtn} onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
-                      <span className={shopStyles.qtyVal}>{qty}</span>
-                      <button 
-                        className={shopStyles.qtyBtn} aria-label="Increase quantity" 
-                        onClick={() => {
-                          const isBespoke = quickViewStockStatus.isBespokeProduct;
-                          if (qty < quickViewMaxQty) {
-                            setQty(qty + 1);
-                          } else {
-                            toast.error(`Only ${quickViewMaxQty} items available.`);
-                          }
-                        }}
-                        disabled={qty >= quickViewMaxQty}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className={shopStyles.sizeGuideBtn}
-                    onClick={() => setSizeGuideOpen(true)}
-                  >
-                    <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                  </button>
-                </div>
-
-                {(() => {
-                  const isBespoke = quickViewStockStatus.isBespokeProduct;
-                  return !isBespoke && quickViewStockStatus.isSelectedOutOfStock ? (
-                    <p className={shopStyles.customNotice} style={{ color: "#c00", background: "#fee" }}>
-                      This item is currently out of stock.
-                    </p>
-                  ) : null;
-                })()}
-
-                <div className={shopStyles.modalQtyRow}>
-
-                  {!quickViewStockStatus.isBespokeProduct &&
-                  quickViewStockStatus.availablePhysicalStock > 0 &&
-                  quickViewStockStatus.availablePhysicalStock < 6 && (
-                    <span className={shopStyles.lowStockWarning}>
-                      Only {quickViewStockStatus.availablePhysicalStock} left
-                    </span>
-                  )}
-                </div>
-
-                <div className={shopStyles.modalActions}>
-                  {(() => {
-                    const isBespoke = quickViewStockStatus.isBespokeProduct;
-                    return (
-                      <button
-                        className={`btn btn-primary ${shopStyles.modalAddBtn}`}
-                        onClick={handleAddToCartQuick}
-                        disabled={(quickViewStockStatus.isSelectedOutOfStock && !isBespoke) || quickAddStatus !== "idle"}
-                        style={{ transition: "all 0.3s ease" }}
-                      >
-                        {quickViewStockStatus.isSelectedOutOfStock && !isBespoke
-                          ? "Out of Stock"
-                          : isBespoke
-                            ? (quickAddStatus === "idle" ? "Order Made to Order" : quickAddStatus === "adding" ? "Adding..." : "Added ✓")
-                            : (quickAddStatus === "idle" ? "Add To Cart" : quickAddStatus === "adding" ? "Adding..." : "Added ✓")}
-                      </button>
-                    );
-                  })()}
-                  <QuickViewIconButtons
-                    item={quickViewPiece}
-                    saved={wishlistStore.has(quickViewPiece.id)}
-                    onToggleWishlist={() => {
-                      if (wishlistStore.has(quickViewPiece.id)) {
-                        wishlistStore.removeItem(quickViewPiece.id);
-                        toast.success(`${quickViewPiece.name} removed from wishlist`);
-                      } else {
-                        wishlistStore.addItem({
-                          id: quickViewPiece.id,
-                          name: quickViewPiece.name,
-                          price: formatPrice(quickViewPiece.price),
-                          image: quickViewPiece.image,
-                          hoverImage: quickViewPiece.hoverImage,
-                          category: quickViewPiece.category || "Shop"
-                        });
-                        toast.success(`${quickViewPiece.name} added to wishlist`);
-                      }
-                    }}
-                  />
-                </div>
-
-                {(() => {
-                  const isBespoke = quickViewStockStatus.isBespokeProduct;
-                  return isBespoke ? (
-                    <div role="status" aria-live="polite" style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "14px", marginBottom: "2px", fontSize: "0.78rem", color: "var(--alaska-gray)", whiteSpace: "nowrap" }}>
-                      <Clock aria-hidden style={{ flex: "0 0 auto", opacity: 0.85, width: "14px", height: "14px", color: "var(--alaska-gray)" }} />
-                      <span>
-                        Made to Order piece handcrafted for you within {quickViewStockStatus.bespokeLeadDays || 14} days
-                      </span>
-                    </div>
-                  ) : null;
-                })()}
-
-                <div className={shopStyles.modalMeta}>
-                  {(() => {
-                    const colName = quickViewPiece.category;
-                    return colName && colName.toLowerCase() !== "none" ? <p><span>Category:</span> {colName}</p> : null;
-                  })()}
-                </div>
-                <Link href={`/shop/${quickViewPiece.slug || quickViewPiece.id}`} className={shopStyles.modalFullDetail} onClick={() => setQuickViewPiece(null)}>
-                  View Full Details →
-                </Link>
-              </div>
-                  </>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
-      )}
+      {quickViewPiece && <QuickViewModal product={quickViewPiece} onClose={closeQuickView} />}
       
-      <SizeGuideModal 
-        open={sizeGuideOpen}
-        onClose={() => setSizeGuideOpen(false)}
-        kind={sizeGuideKind}
-      />
     </div>
   );
 }

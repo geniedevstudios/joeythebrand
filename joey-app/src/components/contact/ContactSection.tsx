@@ -34,13 +34,13 @@ const SUBJECT_OPTIONS = [
   { value: "General Inquiry", label: "General Inquiry" },
 ];
 
-export default function ContactSection() {
+export default function ContactSection({ asPage = false }: { asPage?: boolean } = {}) {
   const searchParams = useSearchParams();
   const user = useSyncExternalStore(authStore.subscribe, authStore.getUser, () => null);
   const [form, setForm] = useState<ContactFormState>(CONTACT_FORM_EMPTY);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   /**
-   * Deep links to /story#contact (and the old /contact redirect): the browser jumps to the anchor
+   * Deep links to #contact: the browser jumps to the anchor
    * before the media above has loaded, so re-align once layout settles.
    */
   useEffect(() => {
@@ -127,13 +127,23 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className={styles.page} aria-labelledby="contact-heading">
+    <section
+      id="contact"
+      className={`${styles.page} ${asPage ? styles.asPage : ""}`}
+      aria-labelledby="contact-heading"
+    >
       <div className={styles.intro}>
         <div className="container">
           <span className="section-label">Contact</span>
-          <h2 id="contact-heading" className={`t-heading ${styles.introTitle}`}>
-            Let&apos;s Build Something <em>Powerful</em>
-          </h2>
+          {asPage ? (
+            <h1 id="contact-heading" className={`t-heading ${styles.introTitle}`}>
+              Let&apos;s Build Something <em>Powerful</em>
+            </h1>
+          ) : (
+            <h2 id="contact-heading" className={`t-heading ${styles.introTitle}`}>
+              Let&apos;s Build Something <em>Powerful</em>
+            </h2>
+          )}
           <p className={styles.introSubtitle}>
             For press inquiries, collaborations, or consulting, reach out…
           </p>

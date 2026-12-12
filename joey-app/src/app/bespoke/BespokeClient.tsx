@@ -1,32 +1,22 @@
 "use client";
+import QuickViewModal from "@/components/shop/QuickViewModal";
 import { useStoreLoading } from "@/hooks/useStoreLoading";
 import { SkeletonBlock, SkeletonLine, SkeletonStatus } from "@/components/Skeleton";
 import { problemMessage, readReply } from "@/lib/problem";
 import { useState, useEffect, useSyncExternalStore, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Clock, Ruler } from "lucide-react";
-import QuickViewIconButtons from "@/components/shop/QuickViewIconButtons";
 import styles from "./BespokeClient.module.css";
-import shopStyles from "../shop/ShopClient.module.css";
 import PageHeroShellImageLoader from "@/components/page-hero/PageHeroShellImageLoader";
 import { PAGE_HERO_SHELL_CLASS, usePageHeroShellRenderPropsWithSSRSeed } from "@/hooks/usePageHero";
 import type { Product, ProductVariant, SiteContent } from "@/lib/types";
 import CustomSelect from "@/components/CustomSelect";
 import { WheelDatePicker, accraToday, formatWheelValue } from "@/components/wheel-picker";
 import ProductMedia from "@/components/shop/ProductMedia";
-import SizePicker, { fitOptions } from "@/components/shop/SizePicker";
-import GalleryNav, { stepGalleryImage } from "@/components/shop/GalleryNav";
-import ProductNameRow from "@/components/shop/ProductNameLabels";
-import SizeGuideModal from "@/components/SizeGuideModal";
-import { formatSizeLabel } from "@/lib/formatSizeLabel";
-import { getStorefrontSizes } from "@/lib/wearSizes";
 import {
-  getVariantStockStatus,
   isCuratedBespokeMtoProduct,
 } from "@/lib/variantUtils";
 import { authStore } from "@/store/authStore";
-import { cartStore } from "@/store/cartStore";
 import { wishlistStore, type WishlistItem } from "@/store/wishlistStore";
 import { dataStore } from "@/lib/dataStore";
 import { supabase } from "@/lib/supabase";
@@ -202,7 +192,7 @@ function MtoShowcaseRow({
           <div className={styles.mtoRightTop}>
             <div className={styles.mtoSpecsList}>
               <div className={styles.mtoSpecItem}>
-                <span className={styles.mtoSpecLabel}>Craftsmanship</span>
+                <span className={styles.mtoSpecLabel}>Description</span>
                 <span className={styles.mtoSpecValue}>{productDescription || "100% Handcrafted"}</span>
               </div>
               <div className={styles.mtoSpecItem}>
@@ -218,27 +208,21 @@ function MtoShowcaseRow({
             <div className={styles.mtoSideActions}>
               <button
                 type="button"
-                className={styles.mtoCircleIconBtn}
+                className={`${styles.mtoCircleIconBtn} ${styles.mtoPeekBtn}`}
                 aria-label={`Quick view ${p.name}`}
-                title="Quick View"
+                title="Quick peek"
                 onClick={() => onQuickView(p, activeShowcaseColor?.id || "main-color")}
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="6" cy="15" r="4" />
-                  <circle cx="18" cy="15" r="4" />
-                  <path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
-                  <path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2" />
-                  <path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2" />
-                </svg>
+                <Image
+                  src="/quickview-peek.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={420}
+                  height={444}
+                  sizes="40px"
+                  className={styles.mtoPeekIcon}
+                  draggable={false}
+                />
               </button>
 
               {colorVariants.length > 1 &&
@@ -388,34 +372,8 @@ export default function BespokeClient({
 
   // Quick View Modal state for MTO showcase
   const [quickViewPiece, setQuickViewPiece] = useState<Product | null>(null);
+  const closeQuickView = useCallback(() => setQuickViewPiece(null), []);
   const [quickViewColorVariantId, setQuickViewColorVariantId] = useState<string>("main-color");
-  const [quickViewFit, setQuickViewFit] = useState<string>("Standard");
-  const [selectedSize, setSelectedSize] = useState<string>("");
-  const [qty, setQty] = useState<number>(1);
-  const [activeImage, setActiveImage] = useState<string>("");
-  const [addStatus, setAddStatus] = useState<"idle" | "adding" | "added">("idle");
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-
-  useEffect(() => {
-    if (quickViewPiece) {
-      document.body.style.overflow = "hidden";
-      setQty(1);
-      setSelectedSize("");
-      if (quickViewPiece.wearTag === "womens") {
-        setQuickViewFit("Standard");
-      } else if (quickViewPiece.wearTag === "unisex") {
-        setQuickViewFit("Men");
-      } else {
-        setQuickViewFit("Standard");
-      }
-    } else {
-      document.body.style.overflow = "";
-      setActiveImage("");
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [quickViewPiece]);
   const [, setBookingIdForPayment] = useState<string | null>(null);
   const [payConfirmOpen, setPayConfirmOpen] = useState(false);
   const [form, setForm] = useState(() => {
@@ -931,9 +889,9 @@ export default function BespokeClient({
           <div className={styles.mtoStatement}>
             <span className={styles.mtoStatementLabel}>Exclusive Designs</span>
             <p className={styles.mtoStatementText}>
-              Handmade once paid in full,
+              Handmade, one piece at a time,
               <br />
-              ready in the stated <em>lead time.</em>
+              made just for <em>you.</em>
             </p>
           </div>
 
@@ -1017,30 +975,24 @@ export default function BespokeClient({
                   <div className={styles.mtoLookActions}>
                     <button
                       type="button"
-                      className={`${styles.mtoCircleIconBtn} ${styles.mtoLookIconBtn}`}
+                      className={`${styles.mtoCircleIconBtn} ${styles.mtoLookIconBtn} ${styles.mtoPeekBtn}`}
                       aria-label={`Quick view ${displayTitle}`}
-                      title="Quick View"
+                      title="Quick peek"
                       onClick={() => {
                         setQuickViewColorVariantId(selectedColorId);
                         setQuickViewPiece(p);
                       }}
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <circle cx="6" cy="15" r="4" />
-                        <circle cx="18" cy="15" r="4" />
-                        <path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
-                        <path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2" />
-                        <path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2" />
-                      </svg>
+                      <Image
+                        src="/quickview-peek.webp"
+                        alt=""
+                        aria-hidden="true"
+                        width={420}
+                        height={444}
+                        sizes="40px"
+                        className={styles.mtoPeekIcon}
+                        draggable={false}
+                      />
                     </button>
 
                     {colorVariants.length > 1 ? (
@@ -1083,321 +1035,13 @@ export default function BespokeClient({
 
       {/* Quick View Modal for MTO Showcase */}
       {quickViewPiece ? (
-        <div
-          className={shopStyles.modalBackdrop}
-          onClick={() => setQuickViewPiece(null)}
-          aria-hidden="true"
-        >
-          <div
-            className={shopStyles.modalContent}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="bespoke-qv-title"
-          >
-            <button
-              type="button"
-              className={shopStyles.modalClose}
-              onClick={() => setQuickViewPiece(null)}
-              aria-label="Close modal"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-            <div className={shopStyles.modalGrid}>
-              {(() => {
-                const qvColorVariants = (quickViewPiece.variants || []).filter(
-                  (v) => v.type === "color",
-                );
-                const qvActiveVariant =
-                  qvColorVariants.find((v) => v.id === quickViewColorVariantId) ||
-                  qvColorVariants[0] ||
-                  null;
-                const qvGalleryImages = (() => {
-                  if (
-                    qvActiveVariant &&
-                    qvActiveVariant.id !== "main-color" &&
-                    qvActiveVariant.images?.length
-                  ) {
-                    return qvActiveVariant.images.filter(Boolean);
-                  }
-                  const base = [quickViewPiece.image, ...(quickViewPiece.images || [])].filter(
-                    Boolean,
-                  );
-                  return [...new Set(base)];
-                })();
-
-                const quickViewStockStatus = getVariantStockStatus(
-                  quickViewPiece,
-                  qvActiveVariant,
-                  "made_to_order",
-                  selectedSize || null,
-                );
-                const isInQvWishlist = wishlistItems.some((w) => w.id === quickViewPiece.id);
-
-                const qvAvailableSizes = getStorefrontSizes(quickViewPiece, quickViewFit);
-
-                const handleQvAddToCart = () => {
-                  if (!selectedSize && qvAvailableSizes.length > 0) {
-                    toast.error("Please pick a size before adding to cart.");
-                    return;
-                  }
-                  setAddStatus("adding");
-                  setTimeout(() => {
-                    const resolvedName =
-                      qvActiveVariant &&
-                          qvActiveVariant.id !== "main-color" &&
-                          qvActiveVariant.productNameOverride
-                        ? qvActiveVariant.productNameOverride
-                        : quickViewPiece.name;
-                    cartStore.addItem({
-                      productId: quickViewPiece.id,
-                      name: resolvedName,
-                      color: qvActiveVariant?.name,
-                      colorHex: qvActiveVariant?.colorHex,
-                      size: selectedSize || qvAvailableSizes[0] || "Standard",
-                      fit:
-                        quickViewPiece.wearTag === "womens" ||
-                        quickViewPiece.wearTag === "unisex"
-                          ? quickViewFit
-                          : undefined,
-                      wearTag: quickViewPiece.wearTag,
-                      price: quickViewStockStatus.unitPrice,
-                      image: qvGalleryImages[0] || quickViewPiece.image,
-                      image2: qvGalleryImages[1] || quickViewPiece.images?.[0],
-                      quantity: qty,
-                      maxStock: quickViewStockStatus.maxStock,
-                      availablePhysicalStock: quickViewStockStatus.availablePhysicalStock,
-                      mtoMaxQtyPerOrder: quickViewStockStatus.mtoMaxQtyPerOrder,
-                      fulfillmentChoice: "made_to_order",
-                      isMadeToOrder: true,
-                      leadDays: quickViewStockStatus.leadDays,
-                      isBespoke: true,
-                      bespokeLeadDays: quickViewStockStatus.leadDays,
-                      variantId:
-                        quickViewStockStatus.variantId !== "base"
-                          ? quickViewStockStatus.variantId
-                          : undefined,
-                    });
-                    setAddStatus("added");
-                    toast.success(`${resolvedName} added to your cart!`);
-                    setTimeout(() => {
-                      setAddStatus("idle");
-                      setQuickViewPiece(null);
-                    }, 1200);
-                  }, 300);
-                };
-
-                return (
-                  <>
-                    <div className={shopStyles.modalImageWrap}>
-                      <ProductMedia
-                        src={activeImage || qvGalleryImages[0] || quickViewPiece.image}
-                        alt={quickViewPiece.name}
-                        className={shopStyles.modalImage}
-                      />
-                      <GalleryNav
-                        count={qvGalleryImages.length}
-                        onPrev={() => setActiveImage((img) => stepGalleryImage(qvGalleryImages, img || qvGalleryImages[0] || quickViewPiece.image, -1))}
-                        onNext={() => setActiveImage((img) => stepGalleryImage(qvGalleryImages, img || qvGalleryImages[0] || quickViewPiece.image, 1))}
-                      />
-                    </div>
-
-                    <div className={shopStyles.modalInfo}>
-                      <ProductNameRow product={quickViewPiece} isBespoke>
-                        <h2 id="bespoke-qv-title" className={`t-display ${shopStyles.modalTitle}`}>
-                          {qvActiveVariant &&
-                          qvActiveVariant.id !== "main-color" &&
-                          qvActiveVariant.productNameOverride
-                            ? qvActiveVariant.productNameOverride
-                            : quickViewPiece.name}
-                        </h2>
-                      </ProductNameRow>
-                      <div className={shopStyles.modalPriceRow}>
-                        <span className={shopStyles.modalPrice}>
-                          GHC {quickViewStockStatus.unitPrice.toLocaleString()}
-                        </span>
-                        {quickViewPiece.originalPrice ? (
-                          <span className={shopStyles.modalOriginalPrice}>
-                            GHC {quickViewPiece.originalPrice.toLocaleString()}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <p className={shopStyles.modalDesc}>{quickViewPiece.description}</p>
-                      {qvColorVariants.length > 1 ? (
-                        <div className={shopStyles.colorSelectorSection}>
-                          <div className={shopStyles.colorSelectorSwatches}>
-                            {qvColorVariants.map((v) => {
-                              const swatchUrl =
-                                v.thumbnailUrl ||
-                                v.images?.[0] ||
-                                (v.id === "main-color" ? quickViewPiece.image : null);
-                              return (
-                                <button
-                                  key={v.id}
-                                  type="button"
-                                  className={`${shopStyles.colorSelectorBtn} ${
-                                    quickViewColorVariantId === v.id
-                                      ? shopStyles.colorSelectorBtnActive
-                                      : ""
-                                  }`}
-                                  style={{
-                                    backgroundColor: v.colorHex || "#ccc",
-                                    backgroundImage: swatchUrl ? `url(${swatchUrl})` : "none",
-                                    backgroundSize: "cover",
-                                    backgroundPosition: "center",
-                                  }}
-                                  onClick={() => {
-                                    setQuickViewColorVariantId(v.id);
-                                    setActiveImage("");
-                                  }}
-                                  title={v.name || "Color"}
-                                />
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : null}
-
-
-
-                      <div className={shopStyles.modalSizeRow}>
-                        <span className={shopStyles.qtyLabel}>Select size{selectedSize ? ` — ${selectedSize}` : ""}</span>
-                        <div className="size-qty-row">
-                          <SizePicker
-                            fits={fitOptions(quickViewPiece.wearTag)}
-                            fit={quickViewFit}
-                            onFitChange={(fit) => { setQuickViewFit(fit); setSelectedSize(""); }}
-                            sizes={qvAvailableSizes}
-                            selected={selectedSize}
-                            onChange={(next) => { setSelectedSize(next); }}
-                            formatLabel={(sz) => formatSizeLabel(sz, quickViewFit, quickViewPiece.wearTag)}
-                          />
-                          <div className={shopStyles.qtyControl}>
-                            <button
-                              type="button"
-                              className={shopStyles.qtyBtn} aria-label="Decrease quantity"
-                              onClick={() => setQty(Math.max(1, qty - 1))}
-                            >
-                              −
-                            </button>
-                            <span className={shopStyles.qtyVal}>{qty}</span>
-                            <button
-                              type="button"
-                              className={shopStyles.qtyBtn} aria-label="Increase quantity"
-                              onClick={() => {
-                                if (qty < quickViewStockStatus.maxStock) {
-                                  setQty(qty + 1);
-                                } else {
-                                  toast.error(
-                                    `Maximum ${quickViewStockStatus.maxStock} Made to Order pieces per order.`,
-                                  );
-                                }
-                              }}
-                              disabled={qty >= quickViewStockStatus.maxStock}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className={shopStyles.sizeGuideBtn}
-                          onClick={() => setSizeGuideOpen(true)}
-                        >
-                          <Ruler size={13} strokeWidth={1.5} aria-hidden /> Size Guide
-                        </button>
-                      </div>
-
-
-                      <div className={shopStyles.modalActions}>
-                        <button
-                          type="button"
-                          className={`btn btn-primary ${shopStyles.modalAddBtn}`}
-                          onClick={handleQvAddToCart}
-                          disabled={addStatus !== "idle"}
-                        >
-                          {addStatus === "idle"
-                            ? "Order Made to Order"
-                            : addStatus === "adding"
-                              ? "Adding..."
-                              : "Added ✓"}
-                        </button>
-                        <QuickViewIconButtons
-                          item={quickViewPiece}
-                          saved={isInQvWishlist}
-                          onToggleWishlist={() => {
-                            const wasIn = wishlistStore.has(quickViewPiece.id);
-                            wishlistStore.toggleItem({
-                              id: quickViewPiece.id,
-                              name: quickViewPiece.name,
-                              price: `GHC ${quickViewPiece.price.toLocaleString()}`,
-                              image: quickViewPiece.image,
-                              hoverImage: quickViewPiece.hoverImage,
-                              category: quickViewPiece.categoryName || "",
-                            });
-                            toast.success(
-                              wasIn
-                                ? `${quickViewPiece.name} removed from wishlist`
-                                : `${quickViewPiece.name} added to wishlist`,
-                            );
-                          }}
-                        />
-                      </div>
-
-                      <div
-                        role="status"
-                        aria-live="polite"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          marginTop: "14px",
-                          marginBottom: "2px",
-                          fontSize: "0.78rem",
-                          color: "var(--alaska-gray)",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        <Clock
-                          aria-hidden
-                          style={{
-                            flex: "0 0 auto",
-                            opacity: 0.85,
-                            width: "14px",
-                            height: "14px",
-                            color: "var(--alaska-gray)",
-                          }}
-                        />
-                        <span>
-                          Made to Order piece handcrafted for you within{" "}
-                          {quickViewStockStatus.leadDays || 14} days
-                        </span>
-                      </div>
-
-                      <Link
-                        href={`/shop/${quickViewPiece.slug || quickViewPiece.id}`}
-                        className={shopStyles.modalFullDetail}
-                      >
-                        View Full Details →
-                      </Link>
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
-          </div>
-        </div>
+        <QuickViewModal
+          product={quickViewPiece}
+          initialColorVariantId={quickViewColorVariantId}
+          onClose={closeQuickView}
+        />
       ) : null}
 
-      <SizeGuideModal
-        open={sizeGuideOpen}
-        onClose={() => setSizeGuideOpen(false)}
-        kind="unisex"
-      />
 
       {payConfirmOpen ? (
         <div

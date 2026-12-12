@@ -16,6 +16,8 @@ const companyLinks = [
   { label: "Bespoke", href: "/bespoke" },
   { label: "Custom", href: "/custom" },
   { label: "News & Blog", href: "/news" },
+  { label: "Contact", href: "/contact" },
+  { label: "Your Orders", href: "/orders" },
   { label: "Report an Issue", href: "/report-issue" },
 ];
 
@@ -30,21 +32,10 @@ export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
-        {/* Top — brand + tagline + compact newsletter */}
+        {/* Top — tagline + links + contact */}
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Link href="/" className={styles.logoLink} aria-label="JOEY homepage">
-              <Image
-                src="/white%20logo.png"
-                alt="JOEY THE BRAND"
-                width={750}
-                height={150}
-                className={styles.logoImg}
-                sizes="750px"
-              />
-            </Link>
             <p className={styles.tagline}>Power. Precision. Presence.</p>
-            <FooterNewsletter />
           </div>
 
           <div className={styles.linksWrapper}>
@@ -121,7 +112,23 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Newsletter — its own band after the links */}
+        <FooterNewsletter />
+
         <div className={styles.divider} />
+
+        {/* Big wordmark across the full width, like the RMS footer */}
+        <Link href="/" className={styles.wordmark} aria-label="JOEY homepage">
+          {/* The real logo letterforms (not the site font), so the J and O match the brand. */}
+          <Image
+            src="/joey-wordmark.png"
+            alt=""
+            width={1448}
+            height={428}
+            sizes="(max-width: 1600px) 92vw, 1500px"
+            className={styles.wordmarkImg}
+          />
+        </Link>
 
         {/* Bottom — copyright */}
         <div className={styles.bottom}>

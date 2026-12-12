@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import styles from "./story.module.css";
 import StoryHero from "./StoryHero";
 import FounderSection from "@/components/home/FounderSection";
-import ContactSection from "@/components/contact/ContactSection";
+import AboutSection from "@/components/home/AboutSection";
 import { fetchSiteContentForHome } from "@/lib/fetchSiteContentServer";
 import { fetchCollectionsForHome } from "@/lib/fetchCollectionsServer";
 import { DEFAULT_SITE_CONTENT } from "@/lib/dataStore";
@@ -39,43 +38,13 @@ export default async function StoryPage() {
         </div>
       </StoryHero>
 
-      {/* Brand Manifesto */}
-      <section className={`section ${styles.manifesto}`}>
-        <div className="container">
-          <div className={styles.manifestoGrid}>
-              <div className={styles.manifestoBody}>
-                <p>
-                  JOEY THE BRAND is more than fashion — it is identity stitched into form.
-                  Founded on the belief that clothing should command presence before a word
-                  is spoken, the brand merges architectural tailoring with cultural depth.
-                </p>
-                <p>
-                  Each piece is crafted to embody strength, elegance, and intentional design.
-                  Rooted in bold structure and refined minimalism, JOEY THE BRAND exists for
-                  individuals who understand that style is not decoration — it is declaration.
-                </p>
-                <p>
-                  Born and built in Accra, Ghana, our work draws from the richness of African
-                  symbolism, the discipline of modern tailoring, and the audacity of
-                  contemporary storytelling.
-                </p>
-              </div>
-            <div className={styles.manifestoQuote}>
-              <blockquote className={styles.bigQuote}>
-                &ldquo;Style is not<br />
-                decoration —<br />
-                it is <em>declaration.</em>&rdquo;
-              </blockquote>
-              <p className={styles.quoteAttrib}>— JOEY THE BRAND</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* About the brand (moved from the homepage; replaces the old manifesto, which said the same) */}
+      <AboutSection />
 
       {/* Values */}
-      <section className={`section section-dark ${styles.valuesSection}`}>
+      <section className={`section ${styles.valuesSection}`}>
         <div className="container">
-          <span className="section-label" style={{ color: "var(--cinereous)" }}>What We Stand For</span>
+          <span className="section-label">What We Stand For</span>
           <h2 className={`t-heading ${styles.valuesHeading}`}>Brand Values</h2>
           <div className={styles.valuesGrid}>
             {values.map((v, i) => (
@@ -135,10 +104,6 @@ export default async function StoryPage() {
         </div>
       </section>
 
-      {/* Contact form + store locations (formerly the Contact page) */}
-      <Suspense fallback={null}>
-        <ContactSection />
-      </Suspense>
     </div>
   );
 }

@@ -1,0 +1,56 @@
+/*
+ * public/pickme-peek.webp is 420x424; the forearm "ledge" is at ~90% of its height
+ * and the hands hang below it, so the image is pulled down ~10.5% of its width
+ * to rest the arms on the top edge of the button.
+ */
+.btn {
+  --peek-w: 58px;
+  position: relative;
+  overflow: visible !important;
+}
+
+.peek {
+  position: absolute;
+  left: 8px;
+  bottom: calc(100% - var(--peek-w) * 0.105);
+  width: var(--peek-w);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+  transform: translateY(2px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) .peek {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn {
+    --peek-w: 48px;
+  }
+
+  .peek {
+    left: 6px;
+  }
+}
+
+/* Leave room above the button's row so the character doesn't cover the size picker. */
+:has(> .btn) {
+  margin-top: 46px;
+}
+
+@media (max-width: 480px) {
+  :has(> .btn) {
+    margin-top: 40px;
+  }
+}

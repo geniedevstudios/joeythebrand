@@ -1,0 +1,147 @@
+/*
+ * Peek image geometry (public/quickview-peek.webp, 420x444):
+ * the flat jacket "ledge" is at 89% of its height and the hand hangs below it,
+ * so the image is pulled down by ~11.6% of its width to rest the hand on the bar.
+ */
+.wrap {
+  --peek-w: 64px;
+  position: absolute;
+  /* Flush along the bottom edge of the image, like RMS. */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.peek {
+  position: absolute;
+  left: 3px;
+  bottom: calc(100% - var(--peek-w) * 0.116);
+  width: var(--peek-w);
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+  transform: translateY(3px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem 0.55rem calc(var(--peek-w) + 14px);
+  border-radius: 0;
+  cursor: pointer;
+  color: #0b0d10;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  /* Frosted glass */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.42) 100%);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  transition: background 0.2s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.6) 100%);
+}
+
+
+.btn:focus-visible {
+  outline: 2px solid #0b0d10;
+  outline-offset: -3px;
+}
+
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.note {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The character settles onto the bar when the card is hovered. */
+@media (hover: hover) {
+  :global(article):hover .peek,
+  .wrap:hover .peek {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek,
+  .btn {
+    transition: none;
+  }
+}
+
+/* Small cards (2-up on phones) */
+@container (max-width: 280px) {
+  .wrap {
+    --peek-w: 46px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .peek {
+    left: 2px;
+  }
+
+  .btn {
+    min-height: 2.1rem;
+    padding: 0.35rem 0.7rem 0.35rem calc(var(--peek-w) + 12px);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  .note {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .wrap {
+    --peek-w: 46px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .peek {
+    left: 2px;
+  }
+
+  .btn {
+    min-height: 2.1rem;
+    padding: 0.35rem 0.7rem 0.35rem calc(var(--peek-w) + 12px);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  .note {
+    display: none;
+  }
+}

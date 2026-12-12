@@ -52,12 +52,15 @@ export default function FooterNewsletter() {
 
   return (
     <section id="footer-newsletter" className={styles.newsletter} aria-labelledby="footer-newsletter-heading">
-      <h3 id="footer-newsletter-heading" className={styles.newsletterTitle}>
-        Join the clan
-      </h3>
-      <p className={styles.newsletterIntro}>
-        Be first to know about new collections, events, and exclusive experiences.
-      </p>
+      <div className={styles.newsletterText}>
+        <h3 id="footer-newsletter-heading" className={styles.newsletterTitle}>
+          Join the clan
+        </h3>
+        <p className={styles.newsletterIntro}>
+          Be first to know about new collections, events, and exclusive experiences.
+        </p>
+      </div>
+      <div className={styles.newsletterAction}>
       <form className={styles.newsletterForm} onSubmit={handleSubmit} noValidate>
         <div className={styles.newsletterField}>
           <label htmlFor="footer-newsletter-email" className={styles.newsletterLabel}>
@@ -86,6 +89,7 @@ export default function FooterNewsletter() {
         </Link>
         <span> — how we use your email.</span>
       </p>
+      </div>
     </section>
   );
 }

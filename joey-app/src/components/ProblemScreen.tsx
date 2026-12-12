@@ -25,7 +25,7 @@ export default function ProblemScreen({ title, text, children }: { title: string
         gap: 16,
         minHeight: "70vh",
         padding: "80px 20px",
-        background: "#F5F1EC",
+        background: "#EFEDE8",
         color: "#272B36",
         textAlign: "center",
       }}

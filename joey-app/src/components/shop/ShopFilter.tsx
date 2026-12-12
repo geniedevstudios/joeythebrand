@@ -37,10 +37,13 @@ export default function ShopFilter({
   pieces,
   filters,
   onChange,
+  hideWear = false,
 }: {
   pieces: Piece[];
   filters: ShopFilters;
   onChange: (next: ShopFilters) => void;
+  /** On the Men / Women pages the page already sets the wear, so the "Shop by" choice is hidden. */
+  hideWear?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -73,13 +76,13 @@ export default function ShopFilter({
   const found = !backwards && pieces.some((piece) => matchesFilters(piece, draft));
 
   const hasPrice = filters.min !== null || filters.max !== null;
-  const count = (filters.wear !== "all" ? 1 : 0) + (hasPrice ? 1 : 0);
+  const count = (!hideWear && filters.wear !== "all" ? 1 : 0) + (hasPrice ? 1 : 0);
 
   return (
     <div className={styles.bar}>
-      <div className={`container ${styles.inner}`}>
+      <div className={`container container-wide ${styles.inner}`}>
         <div className={styles.summary}>
-          {filters.wear !== "all" && (
+          {!hideWear && filters.wear !== "all" && (
             <button type="button" className={styles.chip} onClick={() => onChange({ ...filters, wear: "all" })}>
               {wearOptions.find((option) => option.id === filters.wear)?.label}
               <X size={13} aria-hidden="true" />
@@ -125,6 +128,7 @@ export default function ShopFilter({
             </header>
 
             <div className={styles.body}>
+              {!hideWear && (
               <fieldset className={styles.group}>
                 <legend>Shop by</legend>
                 {wearOptions.map((option) => (
@@ -134,6 +138,7 @@ export default function ShopFilter({
                   </label>
                 ))}
               </fieldset>
+              )}
 
               <fieldset className={styles.group}>
                 <legend>Price (GHC)</legend>
@@ -156,7 +161,7 @@ export default function ShopFilter({
                 type="button"
                 className="btn btn-outline"
                 onClick={() => {
-                  setWear("all");
+                  setWear(hideWear ? filters.wear : "all");
                   setMinText("");
                   setMaxText("");
                 }}

@@ -1,0 +1,202 @@
+.page {
+  min-height: 70vh;
+}
+
+.pageHeader {
+  padding: calc(var(--nav-height) + var(--space-2xl)) 0 var(--space-xl);
+}
+
+.pageTitle {
+  margin-top: var(--space-sm);
+}
+
+.intro {
+  margin-top: var(--space-md);
+  max-width: 34rem;
+  color: var(--cinereous);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  line-height: 1.55;
+}
+
+.inlineLink {
+  color: var(--blue-athracite);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-style: normal;
+}
+
+.body {
+  padding-bottom: var(--space-4xl);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 52rem;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(39, 43, 54, 0.08);
+  border-radius: 20px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.cardHead > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cinereous);
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--blue-athracite);
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--cinereous);
+}
+
+.status {
+  flex-shrink: 0;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--blue-athracite);
+  color: #fff;
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.statusMuted {
+  background: rgba(39, 43, 54, 0.12);
+  color: var(--blue-athracite);
+}
+
+.items {
+  list-style: none;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-md);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.thumb {
+  width: 56px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: rgba(39, 43, 54, 0.06);
+  display: block;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.itemText strong {
+  font-weight: 500;
+  color: var(--blue-athracite);
+  text-transform: capitalize;
+}
+
+.itemText span {
+  font-size: 0.82rem;
+  color: var(--cinereous);
+}
+
+.itemPrice {
+  font-size: 0.9rem;
+  color: var(--blue-athracite);
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid rgba(39, 43, 54, 0.1);
+  font-size: 0.88rem;
+  color: var(--cinereous);
+}
+
+.cardFoot strong {
+  color: var(--blue-athracite);
+  font-weight: 500;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  background: var(--blue-athracite);
+  color: #fff;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.help {
+  margin-top: var(--space-2xl);
+  font-size: 0.9rem;
+  color: var(--cinereous);
+}
+
+@media (max-width: 520px) {
+  .cardHead {
+    flex-direction: column;
+  }
+
+  .item {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .thumb {
+    width: 48px;
+    height: 62px;
+  }
+
+  .itemPrice {
+    grid-column: 2;
+    font-size: 0.82rem;
+  }
+}

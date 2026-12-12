@@ -49,12 +49,6 @@
   padding-top: var(--space-sm);
 }
 
-.waBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
 /* Decor */
 .decorCol {
   display: flex;

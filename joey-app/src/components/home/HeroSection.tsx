@@ -1,7 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import styles from "./HeroSection.module.css";
 import type { SiteContent } from "@/lib/types";
 import {
@@ -146,18 +145,6 @@ export default function HeroSection({ initialSiteContent }: { initialSiteContent
         {media.kind === "image" && !media.src.trim() && homeHeroSpinner ? (
           <div className={styles.heroEmptySpinner} aria-hidden="true" />
         ) : null}
-      </div>
-
-      {/* Content */}
-      <div className={`container ${styles.content}`}>
-        <div className={styles.ctas}>
-          <Link href="/shop" className={styles.glassBtn} id="hero-shop-cta">
-            Shop The Collection
-          </Link>
-          <Link href="/story" className={styles.glassBtn} id="hero-story-cta">
-            Discover The Story
-          </Link>
-        </div>
       </div>
 
       {/* Scroll indicator */}

@@ -1,0 +1,541 @@
+/* Shared quick view panel (extracted from the shop so every page uses the same one). */
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(39, 43, 54, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  animation: fadeIn 0.3s ease;
+}
+
+.modalContent {
+  background: var(--color-surface);
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  animation: slideUpExpand 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modalClose {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  background: none;
+  border: none;
+  color: var(--alaska-gray);
+  cursor: pointer;
+  z-index: 10;
+  transition: color var(--transition-fast);
+}
+
+.modalClose:hover {
+  color: var(--blue-athracite);
+}
+
+.modalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.modalImageWrap {
+  position: relative;
+  height: min(720px, 85svh);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.modalImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.modalInfo {
+  min-width: 0;
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+}
+
+.modalTitle {
+  color: var(--blue-athracite);
+  margin-bottom: var(--space-xs);
+  font-size: 1.8rem;
+}
+
+.modalPriceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.modalPrice {
+  color: var(--wood);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.modalOriginalPrice {
+  color: var(--cinereous);
+  text-decoration: line-through;
+  font-size: 1rem;
+}
+
+.modalDesc {
+  color: var(--alaska-gray);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  font-weight: 300;
+  margin-bottom: var(--space-md);
+}
+
+.modalSizeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.modalSizeRow .qtyLabel {
+  display: inline;
+  margin-bottom: 0;
+  padding-top: 2px;
+}
+
+.sizeGuideBtn {
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--cinereous);
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid rgba(0,0,0,0.1);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+
+.sizeGuideBtn:hover {
+  color: var(--wood);
+}
+
+.customNotice {
+  font-size: 0.8rem;
+  color: var(--wood);
+  font-style: italic;
+  margin-top: -4px;
+  margin-bottom: var(--space-md);
+}
+
+.modalQtyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.qtyLabel {
+  font-size: 0.9rem;
+  color: var(--alaska-gray);
+}
+
+.lowStockWarning {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--wood);
+  white-space: nowrap;
+}
+
+.qtyControl {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.qtyBtn {
+  background: none;
+  border: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--alaska-gray);
+  cursor: pointer;
+}
+
+.qtyBtn:hover {
+  color: var(--blue-athracite);
+}
+
+.qtyVal {
+  width: 36px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--blue-athracite);
+}
+
+.modalActions {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modalAddBtn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--button-height);
+  justify-content: center;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: var(--button-size);
+  letter-spacing: var(--button-tracking);
+}
+
+.modalMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-lg);
+}
+
+.modalMeta p {
+  font-size: 0.85rem;
+  color: var(--alaska-gray);
+}
+
+.modalMeta span {
+  font-weight: 500;
+  color: var(--blue-athracite);
+  min-width: 80px;
+  display: inline-block;
+}
+
+.modalFullDetail {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--wood);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.modalFullDetail:hover {
+  color: var(--dark-wood);
+}
+
+@media (max-width: 640px) {
+  .modalGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modalInfo {
+    padding: var(--space-lg);
+  }
+
+  .modalImageWrap {
+    height: min(300px, 34svh);
+  }
+
+  .modalClose {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+}
+
+.colorSelectorSection {
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 8px 0;
+}
+
+.colorSelectorSwatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.colorSelectorBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--color-border), inset 0 1px 3px rgba(0,0,0,0.15);
+  cursor: pointer;
+  padding: 0;
+  transition: all var(--transition-fast);
+}
+
+.colorSelectorBtn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 1px var(--alaska-gray), inset 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.colorSelectorBtnActive {
+  box-shadow: 0 0 0 1px var(--blue-athracite), inset 0 1px 3px rgba(0,0,0,0.15);
+  transform: scale(1.1);
+}
+
+.modalQtyRow:empty {
+  display: none;
+}
+
+.modalSizeRow {
+  --picker-height: 2.5rem;
+  margin-bottom: var(--space-md);
+  align-items: center;
+  gap: 10px var(--space-sm);
+}
+
+.modalSizeRow .qtyLabel {
+  order: 1;
+  margin-bottom: 0;
+  padding-top: 0;
+}
+
+.modalSizeRow .sizeGuideBtn {
+  order: 2;
+  margin-left: auto;
+}
+
+.sizeGuideBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: var(--alaska-gray);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+}
+
+.sizeGuideBtn:hover {
+  color: var(--blue-athracite);
+}
+
+.qtyControl {
+  background: var(--color-surface);
+  flex: none;
+  box-sizing: border-box;
+  height: var(--picker-height);
+  border-radius: var(--radius-sm);
+}
+
+.qtyBtn {
+  width: 44px;
+  height: 100%;
+  font-size: 1.2rem;
+}
+
+.qtyBtn:hover:not(:disabled) {
+  color: var(--blue-athracite);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.qtyBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.qtyVal {
+  width: 40px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.modalSizeRow .qtyBtn {
+  width: 36px;
+}
+
+.modalSizeRow .qtyVal {
+  width: 28px;
+  font-size: 0.875rem;
+}
+
+.modalBackdrop {
+  background: rgba(36, 37, 28, 0.4);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  padding: 30px;
+  animation: qvFade 0.2s ease;
+}
+
+.modalContent {
+  width: min(900px, 90vw);
+  max-width: none;
+  max-height: 93svh;
+  border-radius: var(--radius-md);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 70px rgba(37, 38, 33, 0.22);
+  animation: qvRise 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes qvFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes qvRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modalGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 0;
+}
+
+.modalImageWrap {
+  height: min(650px, 73svh);
+  border-radius: 0;
+}
+
+.modalImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 0;
+}
+
+.modalInfo {
+  padding: 32px;
+}
+
+.modalTitle {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.modalPrice {
+  font-size: 0.8125rem;
+}
+
+.modalDesc {
+  font-size: 0.6875rem;
+  line-height: 1.9;
+  margin-top: 22px;
+}
+
+.modalAddBtn {
+  min-height: 52px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+}
+
+.modalFullDetail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 24px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .modalBackdrop {
+    padding: 12px;
+  }
+
+  .modalContent {
+    width: 100%;
+    max-height: 95svh;
+  }
+
+  .modalGrid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Taller photo so more of the piece shows; name and price sit lower. */
+  .modalImageWrap {
+    height: min(460px, 58svh);
+  }
+
+  .modalInfo {
+    padding: 20px 22px 26px;
+  }
+
+  .modalTitle {
+    font-size: 1.4rem;
+  }
+
+  .modalPriceRow {
+    margin-bottom: 6px;
+  }
+
+  .modalPrice {
+    font-size: 0.875rem;
+  }
+
+  .modalDesc {
+    margin-top: 10px;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+}
+
+/* Phones (RMS layout): square panel, price right under the name, readable description. */
+@media (max-width: 640px) {
+  .modalBackdrop {
+    padding: 10px;
+  }
+
+  .modalContent {
+    /* Same small rounding as Joey's product cards. */
+    border-radius: var(--radius-md);
+  }
+
+  .modalImageWrap {
+    height: min(440px, 56svh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalBackdrop,
+  .modalContent {
+    animation: none;
+  }
+}
+
+.modalInfo .modalFullDetail {
+  display: inline-flex;
+  width: fit-content;
+}

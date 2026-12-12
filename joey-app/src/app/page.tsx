@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import CollectionsSection from "@/components/home/CollectionsSection";
-import AboutSection from "@/components/home/AboutSection";
 import ValuesSection from "@/components/home/ValuesSection";
 import FounderSection from "@/components/home/FounderSection";
 import FeaturedSection from "@/components/home/FeaturedSection";
@@ -49,9 +48,6 @@ export default async function HomePage() {
       </ScrollReveal>
       <ScrollReveal>
         <ValuesSection />
-      </ScrollReveal>
-      <ScrollReveal>
-        <AboutSection />
       </ScrollReveal>
       <ScrollReveal>
         <FeaturedSection splitMode="second-half" hideHeader />

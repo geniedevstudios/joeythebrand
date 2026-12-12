@@ -567,16 +567,14 @@ export const dataStore = {
     const {
       data: { session },
     } = await supabase.auth.getSession();
+    // Guests check out without an account; a signed-in session just links the order.
     const token = session?.access_token || "";
-    if (!token) {
-      throw new Error("Please sign in to place an order.");
-    }
 
     const res = await fetch("/api/orders/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(input),
     });

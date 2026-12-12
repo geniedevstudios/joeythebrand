@@ -134,7 +134,8 @@ export interface CreateOrderLineRequest {
 
 export interface CreateOrderInput {
   idempotencyKey?: string;
-  userId: string;
+  /** Signed-in customer, or null for a guest order keyed by email. */
+  userId: string | null;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -216,15 +217,6 @@ export async function createServerAuthoritativeOrder(params: {
 > {
   const { supabaseAdmin, input } = params;
 
-  if (!input.userId?.trim()) {
-    return {
-      ok: false,
-      status: 401,
-      code: "INVALID_INPUT",
-      error: "Authentication required to create an order.",
-    };
-  }
-
   if (
     !input.customerName?.trim() ||
     !input.customerEmail?.trim() ||
@@ -236,6 +228,16 @@ export async function createServerAuthoritativeOrder(params: {
       status: 400,
       code: "INVALID_INPUT",
       error: "Customer contact and shipping address details are required.",
+    };
+  }
+
+  // Guest orders are keyed by email, so it has to be a real address.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.customerEmail.trim()) || input.customerEmail.trim().length > 254) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_INPUT",
+      error: "Enter a valid email address for your order.",
     };
   }
 
@@ -671,7 +673,7 @@ export async function createServerAuthoritativeOrder(params: {
     "create_order_with_reservations",
     {
       p_idempotency_key: cleanIdempotencyKey || null,
-      p_user_id: input.userId,
+      p_user_id: input.userId?.trim() || null,
       p_customer_name: input.customerName.trim(),
       p_customer_email: input.customerEmail.trim(),
       p_customer_phone: customerPhone,

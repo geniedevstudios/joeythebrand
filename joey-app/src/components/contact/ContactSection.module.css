@@ -222,3 +222,45 @@ a.infoValue:hover { color: var(--wood); }
   .grid { grid-template-columns: 1fr; gap: var(--space-2xl); }
   .formRow { grid-template-columns: 1fr; }
 }
+/* ── Stand-alone /contact page ───────────────────────────────────────────── */
+.asPage .intro {
+  padding: calc(var(--nav-height) + clamp(3rem, 7vw, 5.5rem)) 0 clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid rgba(39, 43, 54, 0.12);
+}
+
+.asPage .introTitle {
+  font-size: clamp(2.4rem, 5.4vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 20ch;
+}
+
+.asPage .introSubtitle {
+  font-size: clamp(1rem, 1.7vw, 1.2rem);
+}
+
+.asPage .body {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Details and form sit on soft white cards. */
+.asPage .infoCol,
+.asPage .formCol {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(39, 43, 54, 0.08);
+  border-radius: 20px;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.asPage .formCol :global(.form-input),
+.asPage .formCol :global(.form-textarea),
+.asPage .formCol :global(.form-select) {
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  .asPage .infoCol,
+  .asPage .formCol {
+    border-radius: 16px;
+  }
+}

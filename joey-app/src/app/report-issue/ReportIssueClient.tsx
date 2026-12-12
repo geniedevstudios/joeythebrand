@@ -13,7 +13,7 @@ export default function ReportIssueClient() {
     <div className={styles.page}>
       <div className={styles.shell}>
         <header className={styles.header}>
-          <BackLink href={fromAccount ? "/account" : "/story#contact"}>{fromAccount ? "Back to account" : "Back to contact"}</BackLink>
+          <BackLink href={fromAccount ? "/account" : "/contact"}>{fromAccount ? "Back to account" : "Back to contact"}</BackLink>
           <h1 className={styles.title}>Report an Issue</h1>
           <p className={styles.lead}>
             Having trouble with the website or an order? Contact our support team below.

@@ -1,14 +1,13 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import ProductMedia from "@/components/shop/ProductMedia";
 import { cartStore, type CartItem } from "@/store/cartStore";
-import { authStore } from "@/store/authStore";
-import { dataStore } from "@/lib/dataStore";
 import { formatSizeLabel } from "@/lib/formatSizeLabel";
 import styles from "./CartDrawer.module.css";
+import { useMoney } from "@/store/currencyStore";
+import { CurrencyNote } from "@/components/CurrencySelect";
+import { Minus, Plus, X, ArrowRight } from "lucide-react";
 
 export const toggleCart = (state?: boolean) => {
   cartStore.toggleCart(state);
@@ -28,14 +27,11 @@ const emptyPhrases = [
 ];
 
 export default function CartDrawer() {
+  const money = useMoney();
   const isOpen = useSyncExternalStore(cartStore.subscribe, cartStore.getIsOpen, () => false);
   const items = useSyncExternalStore(cartStore.subscribe, cartStore.getCart, () => EMPTY_ARRAY);
   const appliedPromo = useSyncExternalStore(cartStore.subscribe, cartStore.getAppliedPromo, () => null);
-  const user = useSyncExternalStore(authStore.subscribe, authStore.getUser, () => null);
   const [emptyPhrase, setEmptyPhrase] = useState(emptyPhrases[0]);
-  const [promoInput, setPromoInput] = useState("");
-  const [promoError, setPromoError] = useState("");
-  const [promoSuccess, setPromoSuccess] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -54,19 +50,8 @@ export default function CartDrawer() {
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      queueMicrotask(() => {
-        setPromoInput("");
-        setPromoError("");
-        setPromoSuccess("");
-      });
-    }
-  }, [isOpen]);
-
   const subtotal = items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const discount = appliedPromo?.discount || 0;
-  const total = subtotal - discount;
 
   const handleUpdateQuantity = (id: string, delta: number) => {
     cartStore.updateQuantity(id, delta);
@@ -74,33 +59,6 @@ export default function CartDrawer() {
 
   const handleRemove = (id: string) => {
     cartStore.removeItem(id);
-  };
-
-  const handleApplyPromo = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPromoError("");
-    setPromoSuccess("");
-    
-    if (!promoInput.trim()) return;
-    
-    try {
-      const promo = await dataStore.validatePromoCode(promoInput.trim());
-      if (!promo) {
-        setPromoError("Invalid or inactive promo code");
-        return;
-      }
-      
-      cartStore.applyPromotion(promo.code, promo.percentage);
-      setPromoSuccess(`Code applied! ${promo.percentage}% off`);
-      setPromoInput("");
-    } catch {
-      setPromoError("Failed to validate code. Please try again.");
-    }
-  };
-
-  const handleRemovePromo = () => {
-    cartStore.removePromotion();
-    setPromoSuccess("");
   };
 
   return (
@@ -111,7 +69,7 @@ export default function CartDrawer() {
 
       <div className={`${styles.drawer} ${isOpen ? styles.open : ""}`} role="dialog" aria-modal="true" aria-label="Shopping Cart">
         <div className={styles.header}>
-          <h2 className={styles.title}>Your cart <sup>{items.length}</sup></h2>
+          <h2 className={styles.title}>Your bag <sup>{items.length}</sup></h2>
           <button className={styles.closeBtn} onClick={() => cartStore.toggleCart(false)} aria-label="Close cart">
             &times;
           </button>
@@ -136,64 +94,38 @@ export default function CartDrawer() {
                 </button>
               </div>
             ) : (
-              <div className={styles.itemsList}>
+              <div className={styles.bagItems}>
                 {items.map((item) => (
-                  <div key={item.id} className={styles.cartItem}>
-                    <div className={styles.itemImagesGrid}>
-                      <div className={styles.itemImageWrap}>
-                        <ProductMedia src={item.image} alt={item.name} className={styles.itemImage} />
-                      </div>
-                      <div className={styles.itemImageWrap}>
-                        <ProductMedia src={item.image2 || item.image} alt={`${item.name} alternate`} className={styles.itemImage} />
-                      </div>
+                  <div key={item.id} className={styles.bagItem}>
+                    <div className={styles.bagThumb}>
+                      <ProductMedia src={item.image} alt={item.name} className={styles.bagImage} />
                     </div>
-                    
-                    <div className={styles.itemDetails}>
-                      <h3 className={styles.itemName}>{item.name.toUpperCase()}</h3>
-                      <p className={styles.itemPrice}>GHC {item.price.toLocaleString()}</p>
-                      
-                      <div className={styles.itemVariantsList}>
-                        {(item.color || item.colorHex) && (
-                          <p className={styles.itemVariantText}>
-                            Color: {item.color}
-                          </p>
-                        )}
-                        <p className={styles.itemVariantText}>
-                          Size: {formatSizeLabel(item.size, item.fit, item.wearTag)}{item.fit ? ` — ${item.fit} Fit` : ""}
-                        </p>
-                      </div>
-
+                    <div className={styles.bagInfo}>
+                      <h3 className={styles.bagName}>{item.name}</h3>
+                      <p className={styles.bagLine}>
+                        {[item.color, formatSizeLabel(item.size, item.fit, item.wearTag) + (item.fit ? ` · ${item.fit} fit` : "")].filter(Boolean).join(" · ")}
+                      </p>
                       {(item.isMadeToOrder || item.isBespoke) && (
-                        <p className={styles.bespokeTag}>
-                          Made to Order · {item.leadDays || item.bespokeLeadDays || 14} days
-                        </p>
+                        <p className={styles.bagNote}>Made to order · about {item.leadDays || item.bespokeLeadDays || 14} days</p>
                       )}
-
-                      <div className={styles.controlsRow}>
-                        <div className={styles.qtyBox}>
-                          <button className={styles.qtyBoxBtn} onClick={() => handleUpdateQuantity(item.id, -1)}>-</button>
-                          <span className={styles.qtyBoxVal}>{item.quantity}</span>
-                          <button 
-                            className={styles.qtyBoxBtn} 
-                            onClick={() => handleUpdateQuantity(item.id, 1)}
-                            disabled={item.quantity >= (item.maxStock ?? 999)}
-                            title={item.quantity >= (item.maxStock ?? 999) ? "Max stock reached" : ""}
-                          >
-                            +
-                          </button>
-                        </div>
-                        <button className={styles.removeIconBtn} onClick={() => handleRemove(item.id)} aria-label="Remove item">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 6h18"></path>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                          </svg>
+                      <span className={styles.bagPrice}>{money(item.price)}</span>
+                      <div className={styles.bagQty}>
+                        <button onClick={() => handleUpdateQuantity(item.id, -1)} aria-label={`Decrease quantity of ${item.name}`}>
+                          <Minus size={12} />
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button
+                          onClick={() => handleUpdateQuantity(item.id, 1)}
+                          disabled={item.quantity >= (item.maxStock ?? 999)}
+                          aria-label={`Increase quantity of ${item.name}`}
+                        >
+                          <Plus size={12} />
                         </button>
                       </div>
-                      
-                      <div className={styles.itemTotal}>
-                        Total: GHC {(item.price * item.quantity).toLocaleString()}
-                      </div>
                     </div>
+                    <button className={styles.bagRemove} onClick={() => handleRemove(item.id)} aria-label="Remove item">
+                      <X size={16} />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -201,73 +133,31 @@ export default function CartDrawer() {
           </div>
 
           {items.length > 0 && (
-            <div className={styles.footer}>
-              <div className={styles.promoSection}>
-                {appliedPromo ? (
-                  <div className={styles.appliedPromo}>
-                    <span className={styles.promoCode}>{appliedPromo.code}</span>
-                    <span className={styles.promoDiscount}>-{appliedPromo.percentage}%</span>
-                    <button className={styles.removePromoBtn} onClick={handleRemovePromo}>Remove</button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleApplyPromo} className={styles.promoForm}>
-                    <input
-                      type="text"
-                      placeholder="Enter promo code"
-                      className={styles.promoInput}
-                      value={promoInput}
-                      onChange={(e) => setPromoInput(e.target.value)}
-                    />
-                    <button type="submit" className={styles.promoApplyBtn}>Apply</button>
-                  </form>
-                )}
-                {promoError && <p className={styles.promoError}>{promoError}</p>}
-                {promoSuccess && <p className={styles.promoSuccess}>{promoSuccess}</p>}
+            <div className={styles.bagSummary}>
+              <div className={styles.bagRow}>
+                <span>Subtotal</span>
+                <strong>{money(subtotal)}</strong>
               </div>
-
-              <div className={styles.subtotalBlock}>
-                <div className={styles.subtotalRow}>
-                  <span className={styles.subtotalLabel}>Subtotal</span>
-                  <span className={styles.subtotalValue}>GHC {subtotal.toLocaleString()}</span>
+              {discount > 0 && (
+                <div className={styles.bagRow}>
+                  <span>Promo {appliedPromo?.code}</span>
+                  <strong>-{money(discount)}</strong>
                 </div>
-
-                {discount > 0 && (
-                  <div className={styles.subtotalRow} style={{ color: "#22aa22" }}>
-                    <span className={styles.subtotalLabel}>Discount ({appliedPromo?.code})</span>
-                    <span className={styles.subtotalValue}>-GHC {discount.toLocaleString()}</span>
-                  </div>
-                )}
-
-                <div className={styles.totalRow}>
-                  <span className={styles.totalLabel}>Total</span>
-                  <span className={styles.totalValue}>GHC {total.toLocaleString()}</span>
-                </div>
-                <p className={styles.taxesNote}>
-                  Taxes included. <Link href="/shipping" style={{textDecoration: 'underline'}}>Shipping</Link> calculated at checkout.
-                </p>
-              </div>
-              
-              <div className={styles.actionButtonsCol}>
-                <Link href="/cart" className={styles.viewCartBtn} onClick={() => cartStore.toggleCart(false)}>
-                  View cart
-                </Link>
-                <button
-                  className={styles.checkoutBtn}
-                  onClick={() => {
-                    if (!user) {
-                      toast.error("Sign in or create an account to proceed to checkout.", {
-                        description: "Head to your account page to sign in or sign up.",
-                        action: { label: "Account", onClick: () => { cartStore.toggleCart(false); router.push("/account"); } },
-                      });
-                    } else {
-                      cartStore.toggleCart(false);
-                      router.push("/checkout");
-                    }
-                  }}
-                >
-                  Checkout
-                </button>
-              </div>
+              )}
+              <p className={styles.bagSmall}>Delivery is shown at checkout.</p>
+              <CurrencyNote />
+              <button
+                className={styles.bagCheckout}
+                onClick={() => {
+                  cartStore.toggleCart(false);
+                  router.push("/checkout");
+                }}
+              >
+                Continue to checkout <ArrowRight size={17} />
+              </button>
+              <button className={styles.bagContinue} onClick={() => cartStore.toggleCart(false)}>
+                Continue exploring
+              </button>
             </div>
           )}
         </div>

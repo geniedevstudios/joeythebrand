@@ -1,4 +1,5 @@
 "use client";
+import { orderStatusLabel } from "@/lib/orderStatusLabel";
 import { SkeletonBlock, SkeletonLine, SkeletonStatus } from "@/components/Skeleton";
 import { problemMessage } from "@/lib/problem";
 import {
@@ -113,24 +114,7 @@ function AccountHeading({ title }: { title: string }) {
   );
 }
 
-function statusLabel(status: Order["status"]) {
-  const map: Record<Order["status"], string> = {
-    pending: "Pending",
-    paid_requires_resolution: "Paid — Under Review",
-    processing: "Processing",
-    "in production": "In Production",
-    "order packaged": "Order Packaged",
-    "courier on his way to pick package": "Courier on his way to pick package",
-    "courier picked package": "Courier picked package",
-    "courier on the way to deliver package":
-      "Courier on the way to deliver package",
-    "package delivered": "Package Delivered",
-    shipped: "Shipped",
-    delivered: "Delivered",
-    cancelled: "Cancelled",
-  };
-  return map[status] || status;
-}
+const statusLabel = orderStatusLabel;
 
 function consultationStatusLabel(status: ConsultationBooking["status"]) {
   const map: Record<ConsultationBooking["status"], string> = {

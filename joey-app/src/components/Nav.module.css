@@ -13,7 +13,6 @@
 /* Light nav colors when transparent (over dark hero) */
 .nav .logo,
 .nav .navLink,
-.nav .cartBtn,
 .nav .iconBtn,
 .nav .hamburger {
   color: #fff;
@@ -27,7 +26,6 @@
 /* Dark type on cream pages (and after scroll). Pill stays on .scrolled only. */
 .nav.darkType .logo,
 .nav.darkType .navLink,
-.nav.darkType .cartBtn,
 .nav.darkType .iconBtn,
 .nav.darkType .hamburger {
   color: #0b0d10;
@@ -37,97 +35,112 @@
   background: var(--wood);
 }
 
+/* Scrolled on tablet/desktop: a full-width solid white bar (no floating pill). */
 .nav.scrolled {
-  /* Glassy translucent nav with rounded ends lives on ::before. */
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-  border-bottom: none;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(11, 13, 16, 0.08);
 }
 
-.nav.scrolled::before {
+/* Over the hero (not scrolled, dark page): a hairline under the transparent bar. */
+.nav:not(.darkType)::after {
   content: "";
   position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 12px;
-  right: 12px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.34) 100%
-  );
-  /* "Lens" feel: boost contrast/brightness on the backdrop */
-  backdrop-filter: blur(22px) saturate(175%) contrast(1.18) brightness(1.06);
-  -webkit-backdrop-filter: blur(22px) saturate(175%) contrast(1.18) brightness(1.06);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.55) inset,
-    0 -1px 0 rgba(39, 43, 54, 0.06) inset,
-    0 0 0 1px rgba(39, 43, 54, 0.08) inset,
-    0 12px 34px rgba(0, 0, 0, 0.10);
-  border: 1px solid rgba(39, 43, 54, 0.10);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
   pointer-events: none;
-  z-index: -1;
 }
 
-/* Add a subtle specular highlight so it reads like a lens. */
-.nav.scrolled::after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 12px;
-  right: 12px;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: -1;
-  background:
-    radial-gradient(120% 90% at 18% 10%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 32%, rgba(255, 255, 255, 0) 60%),
-    radial-gradient(120% 90% at 82% 90%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
-  mix-blend-mode: screen;
-  opacity: 0.55;
+@media (max-width: 640px) {
+  .nav.scrolled {
+    /* Phones keep the glassy pill (lives on ::before). */
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    border-bottom: none;
+  }
+
+  .nav.scrolled::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.34) 100%
+    );
+    /* "Lens" feel: boost contrast/brightness on the backdrop */
+    backdrop-filter: blur(22px) saturate(175%) contrast(1.18) brightness(1.06);
+    -webkit-backdrop-filter: blur(22px) saturate(175%) contrast(1.18) brightness(1.06);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.55) inset,
+      0 -1px 0 rgba(39, 43, 54, 0.06) inset,
+      0 0 0 1px rgba(39, 43, 54, 0.08) inset,
+      0 12px 34px rgba(0, 0, 0, 0.10);
+    border: 1px solid rgba(39, 43, 54, 0.10);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Add a subtle specular highlight so it reads like a lens. */
+  .nav.scrolled::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      radial-gradient(120% 90% at 18% 10%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 32%, rgba(255, 255, 255, 0) 60%),
+      radial-gradient(120% 90% at 82% 90%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
+    mix-blend-mode: screen;
+    opacity: 0.55;
+  }
 }
 
 .inner {
-  max-width: var(--max-width);
+  max-width: none;
   margin: 0 auto;
-  padding: 0 clamp(var(--space-md), 2.4vw, var(--space-xl));
+  padding: 0 clamp(var(--space-md), 2.4vw, 2.75rem);
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Logo far left · links centred · icons far right */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
-  column-gap: clamp(0.5rem, 1.4vw, 1.25rem);
+  column-gap: clamp(0.75rem, 2vw, 2rem);
   position: relative;
   overflow: visible;
 }
 
 /* Logo */
 .logo {
+  grid-column: 1;
+  justify-self: start;
   color: inherit;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
   white-space: nowrap;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  height: clamp(108px, 14vw, 150px);
-  max-width: min(220px, 28vw);
+  height: 36px;
   z-index: 2;
-  pointer-events: auto;
 }
 
 .logo:hover { opacity: 0.65; }
 
 .logoImg {
-  height: clamp(108px, 14vw, 150px);
+  height: 36px;
   width: auto;
-  max-width: 100%;
   display: block;
   object-fit: contain;
 }
@@ -136,10 +149,9 @@
 .logoStack {
   display: grid;
   grid-template: 1fr / 1fr;
-  place-items: center;
-  height: clamp(108px, 14vw, 150px);
+  place-items: center start;
+  height: 36px;
   min-width: 0;
-  max-width: 100%;
 }
 
 .logoLayer {
@@ -158,36 +170,53 @@
   pointer-events: none;
 }
 
-/* Desktop nav links */
-.leftLinks,
-.rightLinks {
+/* Desktop nav links (centred) */
+.centerLinks {
+  grid-column: 2;
   display: flex;
   align-items: center;
-  gap: clamp(0.6rem, 1.5vw, var(--space-xl));
+  justify-content: center;
+  gap: clamp(1rem, 2.2vw, 2.25rem);
   min-width: 0;
 }
 
-.leftLinks {
-  grid-column: 1;
-  justify-self: start;
+/* Right-hand actions: search · account · wishlist · bag */
+.actions,
+.mobileActions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 1.8vw, 1.75rem);
 }
 
-.rightLinks {
-  grid-column: 2;
-  justify-self: end;
+.mobileActions {
+  display: none;
+}
+
+.nav .actions { color: #fff; transition: color var(--transition-slow); }
+.nav.darkType .actions { color: #0b0d10; }
+
+.mobileCurrency {
+  margin-top: var(--space-2xl);
+}
+
+.mobileCurrency .mobileMenuLabel {
+  margin-bottom: var(--space-md);
 }
 
 .nav.scrolled .logo,
 .nav.scrolled .logoImg,
 .nav.scrolled .logoStack {
-  height: 64px;
-  max-width: min(180px, 30vw);
+  height: 32px;
 }
 
 .navLink {
   font-family: var(--font-label);
-  font-size: clamp(0.7rem, 0.95vw, 0.8rem);
-  letter-spacing: 0.14em;
+  /* Small, widely tracked caps like the reference header (~11px). */
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
   color: inherit;
   text-transform: uppercase;
   white-space: nowrap;
@@ -546,57 +575,190 @@
 }
 
 /* Responsive */
-@media (max-width: 640px) {
-  .leftLinks {
-    display: none;
+@media (max-width: 1024px) {
+  /* iPads / tablets keep the desktop layout (logo left · links centred · icons right), just tighter. */
+  .inner {
+    padding: 0 var(--space-md);
+    column-gap: 0.75rem;
   }
 
-  /* Keep rightLinks visible for the rotating icon */
-  .rightLinks {
-    display: flex;
-    gap: 0;
+  .centerLinks {
+    gap: 0.85rem;
   }
 
-  /* Hide text links in rightLinks on mobile */
-  .rightLinks .navLink {
-    display: none;
+  .navLink {
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
   }
 
-  .hamburger {
-    display: flex;
+  .actions {
+    gap: 0.85rem;
   }
 
-  /* Ensure logo stays centered on mobile */
-  .logo {
-    height: 120px;
-    max-width: min(220px, 46vw);
+  .logo,
+  .logoImg,
+  .logoStack {
+    height: 28px;
   }
 
   .nav.scrolled .logo,
   .nav.scrolled .logoImg,
   .nav.scrolled .logoStack {
-    height: 56px;
-    max-width: min(160px, 44vw);
+    height: 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Phones: hamburger left, logo centred, rotating icon right. */
+  .centerLinks {
+    display: none;
   }
 
-  .logoImg {
-    height: 120px;
+  .hamburger {
+    display: flex;
+    grid-column: 1;
+  }
+
+  .logo {
+    grid-column: 2;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .actions {
+    display: none;
+  }
+
+  /* Phones keep the single rotating icon */
+  .mobileActions {
+    display: flex;
+    gap: 0;
+  }
+
+  .logo,
+  .logoImg,
+  .logoStack {
+    height: 26px;
+  }
+
+  .nav.scrolled .logo,
+  .nav.scrolled .logoImg,
+  .nav.scrolled .logoStack {
+    height: 24px;
   }
 
   .logoStack {
-    height: 120px;
+    place-items: center;
   }
 
   .inner {
     padding: 0 var(--space-xl);
   }
 
-  /* Adjust icon slot for mobile if needed */
   .iconSlot {
     width: 24px;
     height: 24px;
   }
+}
 
-  /* Hide icon dropdown on mobile completely */
-  /* (Now opens on tap via JS; keep dropdown available) */
+/* Nav items with a dropdown: label + small chevron (the chevron opens it by tap / keyboard). */
+.navItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+}
+
+.navChevron {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.25s ease, color var(--transition-slow);
+}
+
+.nav .navChevron {
+  color: #fff;
+}
+
+.nav.darkType .navChevron {
+  color: #0b0d10;
+}
+
+.navItemOpen .navChevron {
+  transform: rotate(180deg);
+}
+
+.navItemOpen .navLink::after {
+  transform: scaleX(1);
+}
+
+/* Small tablets (e.g. iPad portrait): seven links + icons don't fit the centred layout,
+   so let the links take the space between logo and icons, tighten type, and drop the
+   dropdown arrows (the links themselves still go to each page). */
+@media (min-width: 641px) and (max-width: 900px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.9rem;
+  }
+
+  .centerLinks {
+    justify-self: center;
+    gap: 0.7rem;
+  }
+
+  .navLink {
+    letter-spacing: 0.07em;
+  }
+
+  .navChevron {
+    display: none;
+  }
+
+  .navItem {
+    gap: 0;
+  }
+
+  .actions {
+    gap: 0.65rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 740px) {
+  .inner {
+    column-gap: 0.6rem;
+  }
+
+  .centerLinks {
+    gap: 0.5rem;
+  }
+
+  .navLink {
+    font-size: 0.5625rem;
+    letter-spacing: 0.05em;
+  }
+
+  .actions {
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 700px) {
+  .centerLinks {
+    gap: 0.4rem;
+  }
+
+  .navLink {
+    letter-spacing: 0.03em;
+  }
+
+  .actions {
+    gap: 0.4rem;
+  }
 }

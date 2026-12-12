@@ -1,0 +1,109 @@
+.menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: inherit;
+  transition: opacity var(--transition-fast);
+}
+
+.trigger:hover { opacity: 0.6; }
+
+.list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1200;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  color: #0b0d10;
+  border: 1px solid rgba(11, 13, 16, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  text-align: left;
+  color: #0b0d10;
+}
+
+.list button strong {
+  display: inline-block;
+  min-width: 36px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.list button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.list button:hover:not(:disabled),
+.list button[aria-selected="true"] {
+  background: #eeeae4;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pills button {
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-light, #fff);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.pills button[aria-pressed="true"] {
+  background: #fff;
+  border-color: #fff;
+  color: var(--blue-athracite);
+}
+
+.pills button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.note {
+  font-size: 0.7rem;
+  line-height: 1.7;
+  opacity: 0.7;
+  margin-top: 12px;
+}
