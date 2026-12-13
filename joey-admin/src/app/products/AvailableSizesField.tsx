@@ -79,7 +79,7 @@ export function AvailableSizesField({
             <div
               key={size}
               className={`rounded-lg border px-3 py-3 ${
-                on ? "border-zinc-900 bg-zinc-50" : "border-zinc-200 bg-white"
+                on ? "border-zinc-300 bg-white" : "border-zinc-200 bg-zinc-50 opacity-70"
               }`}
             >
               <label className="flex cursor-pointer items-center gap-2">
@@ -87,7 +87,7 @@ export function AvailableSizesField({
                   type="checkbox"
                   checked={on}
                   onChange={(e) => toggle(size, e.target.checked)}
-                  className="rounded border-zinc-300"
+                  className="rounded"
                 />
                 <strong className="text-sm font-medium text-zinc-900">{size}</strong>
               </label>
@@ -105,7 +105,7 @@ export function AvailableSizesField({
                     onChange={(e) =>
                       emit(chosen, { ...draft, [size]: e.target.value })
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-2 text-sm text-zinc-900"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 text-sm text-zinc-900"
                   />
                 </label>
               ) : null}

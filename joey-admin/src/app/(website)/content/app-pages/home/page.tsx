@@ -136,7 +136,7 @@ export default function HomeHeroPage() {
       </div>
 
       <form onSubmit={save} className="space-y-8">
-        <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-visible">
+        <div className="bg-white rounded-2xl border border-zinc-200 overflow-visible">
           <div className="border-b border-zinc-200 px-6 py-5 bg-white">
             <h3 className="text-base font-semibold leading-6 text-zinc-900">Media</h3>
           </div>
@@ -250,7 +250,7 @@ export default function HomeHeroPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-visible">
+        <div className="bg-white rounded-2xl border border-zinc-200 overflow-visible">
           <div className="border-b border-zinc-200 px-6 py-5 bg-white">
             <h3 className="text-base font-semibold leading-6 text-zinc-900">Founder section</h3>
           </div>

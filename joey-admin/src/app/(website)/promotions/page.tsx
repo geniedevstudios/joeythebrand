@@ -8,6 +8,7 @@ import { Plus, Trash2, Tag, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import PromotionPopupsEditor from "@/components/PromotionPopupsEditor";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import PageHeader from "@/components/PageHeader";
 
 type TabId = "codes" | "popup";
 
@@ -112,8 +113,10 @@ export default function PromotionsPage() {
 
   return (
     <div className="w-full max-w-none space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Promotions</h1>
+      <PageHeader
+        eyebrow="Marketing"
+        title="Promotions"
+        aside={
         <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-1">
           <button
             type="button"
@@ -136,12 +139,13 @@ export default function PromotionsPage() {
             Popup ads
           </button>
         </div>
-      </div>
+        }
+      />
 
       {tab === "codes" && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div className="sm:col-span-1">
-            <form onSubmit={handleCreatePromo} className="bg-white rounded-xl shadow-sm border border-zinc-200 p-6 space-y-4 sticky top-6">
+            <form onSubmit={handleCreatePromo} className="bg-white rounded-2xl border border-zinc-200 p-6 space-y-4 sticky top-6">
               <h3 className="text-lg font-semibold text-zinc-900 flex items-center">
                 <Tag className="w-5 h-5 mr-2" />
                 New discount code
@@ -198,7 +202,7 @@ export default function PromotionsPage() {
           </div>
 
           <div className="sm:col-span-2">
-            <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
               {promotions.length === 0 ? (
                 <div className="p-12 text-center text-zinc-900">
                   <Tag className="mx-auto h-12 w-12 text-zinc-300" />

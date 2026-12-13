@@ -240,7 +240,7 @@ export default function PromotionPopupsEditor() {
 
   if (loading) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-xl border border-zinc-200 bg-white text-sm text-zinc-800">
+      <div className="flex h-48 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-sm text-zinc-800">
         Loading popup settings…
       </div>
     );
@@ -253,7 +253,7 @@ export default function PromotionPopupsEditor() {
         copy and button. If multiple are enabled, they will cycle automatically.
       </p>
 
-      <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
         <div className="border-b border-zinc-200 px-6 py-5 bg-white flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold leading-6 text-zinc-900">Popups</h2>

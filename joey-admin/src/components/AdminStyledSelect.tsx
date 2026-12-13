@@ -183,7 +183,7 @@ export default function AdminStyledSelect({
               onChange={(event) => setSearch(event.target.value)}
               aria-label={searchPlaceholder}
               placeholder={searchPlaceholder}
-              className="w-full rounded-xl border border-[#b6b7ba]/80 px-3 py-2 text-sm text-[#1c1e22] focus-visible:outline focus-visible:outline-[#b6b7ba]"
+              className="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-[#272b36] focus-visible:outline focus-visible:outline-[#d6d2ca]"
             />
           </div>
         )}

@@ -211,22 +211,19 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
 
   return (
     <>
-      <div className="sticky top-0 z-30 border-b border-[#b6b7ba]/50 bg-[#f5f1eb]/95 backdrop-blur-md">
+      <div className="sticky top-0 z-30 border-b border-zinc-200 bg-[#efede8]/95 backdrop-blur-md">
         <header className="px-3 sm:px-5 md:px-8">
           <div className="flex min-h-[4.5rem] w-full min-w-0 items-center justify-between gap-3 py-3">
             <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3" aria-label="JOEY studio overview">
-              <span className="inline-flex items-center rounded-full border border-[#b6b7ba] bg-white px-3 py-1.5 sm:px-4 sm:py-2">
-                <Image
-                  src="/white-logo.png"
-                  alt="JOEY THE BRAND"
-                  width={560}
-                  height={112}
-                  className="h-7 w-auto max-w-[9.5rem] object-contain invert sm:h-8 sm:max-w-[11rem]"
-                  priority
-                  sizes="11rem"
-                />
-              </span>
-              <span className="hidden max-w-[4.5rem] text-[7px] font-semibold uppercase leading-tight tracking-[0.22em] text-[#1c1e22]/45 sm:block">
+              <Image
+                src="/joey-logo-black.png"
+                alt="JOEY THE BRAND"
+                width={355}
+                height={107}
+                className="h-[22px] w-auto object-contain sm:h-6"
+                priority
+              />
+              <span className="hidden border-l border-zinc-300 pl-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 sm:block">
                 The studio
               </span>
             </Link>
@@ -258,8 +255,8 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                 title="Settings"
                 aria-label="Settings"
                 aria-current={settingsActive ? "page" : undefined}
-                className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#b6b7ba] px-3 text-sm font-semibold transition ${
-                  settingsActive ? "bg-[#1c1e22] text-[#f5f1eb]" : "bg-white text-[#1c1e22]/75 hover:bg-[#ebe8e2]"
+                className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-200 px-3 text-sm font-semibold transition ${
+                  settingsActive ? "bg-[#272b36] text-[#efede8]" : "bg-white text-[#272b36]/75 hover:bg-[#e6e3dc]"
                 }`}
               >
                 <Settings className="h-4 w-4" strokeWidth={1.75} />
@@ -269,7 +266,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-bold text-[#1c1e22] ring-1 ring-[#b6b7ba]"
+                className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-bold text-[#272b36] ring-1 ring-zinc-200"
                 aria-label="Open profile"
               >
                 {userLabel ? (
@@ -297,14 +294,14 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                     setSigningOut(false);
                   }
                 }}
-                className="hidden h-11 w-11 items-center justify-center rounded-full border border-[#b6b7ba] bg-white text-[#1c1e22]/75 hover:bg-[#ebe8e2] sm:inline-flex"
+                className="hidden h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-[#272b36]/75 hover:bg-[#e6e3dc] sm:inline-flex"
               >
                 <LogOut className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
               <button
                 type="button"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#b6b7ba] bg-white text-[#1c1e22] lg:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-[#272b36] lg:hidden"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((o) => !o)}
@@ -315,21 +312,21 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
           </div>
         </header>
 
-        <div className="mx-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#b6b7ba]/60 py-3 sm:mx-5 md:mx-8">
+        <div className="mx-3 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 py-3 sm:mx-5 md:mx-8">
           <div className="flex min-w-0 items-center gap-4">
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold tracking-wide text-[#1c1e22]/50">
+              <p className="truncate text-[11px] font-semibold tracking-wide text-[#272b36]/50">
                 {userLabel?.name || "Admin"},
               </p>
-              <p className="text-xl font-medium tracking-tight text-[#1c1e22] sm:text-2xl">Welcome back</p>
+              <p className="text-xl font-medium tracking-tight text-[#272b36] sm:text-2xl">Welcome back</p>
             </div>
             <time className="hidden items-center gap-2.5 sm:flex" dateTime={new Date().toISOString().slice(0, 10)}>
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#1c1e22] text-sm font-semibold text-[#f5f1eb]">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#272b36] text-sm font-semibold text-[#efede8]">
                 {today.day}
               </span>
               <span className="leading-tight">
-                <span className="block text-sm font-semibold text-[#1c1e22]">{today.weekday}</span>
-                <span className="block text-xs text-[#1c1e22]/55">{today.month}</span>
+                <span className="block text-sm font-semibold text-[#272b36]">{today.weekday}</span>
+                <span className="block text-xs text-[#272b36]/55">{today.month}</span>
               </span>
             </time>
           </div>
@@ -338,7 +335,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
               href={storefrontUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#b6b7ba] bg-white px-3 py-2 text-xs font-semibold text-[#1c1e22]/80 hover:bg-[#ebe8e2]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-[#272b36]/80 hover:bg-[#e6e3dc]"
             >
               View storefront
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -349,7 +346,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                 dataStore.notify();
                 toast.success("Database refreshed");
               }}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#b6b7ba] bg-white text-[#1c1e22]/70 hover:bg-[#ebe8e2]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-[#272b36]/70 hover:bg-[#e6e3dc]"
               aria-label="Refresh data"
               title="Refresh data"
             >
@@ -362,12 +359,12 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
       {menuOpen ? (
         <div className="fixed inset-0 z-[100] lg:hidden" id="admin-mobile-nav" role="dialog" aria-modal="true" aria-label="Admin menu">
           <button type="button" className="absolute inset-0 bg-black/60" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
-          <div className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col border-l border-[#b6b7ba] bg-[#f5f1eb]">
-            <div className="flex items-center justify-between border-b border-[#b6b7ba]/70 px-4 py-4">
-              <span className="text-sm font-semibold text-[#1c1e22]">Menu</span>
+          <div className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col border-l border-zinc-200 bg-[#efede8]">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-4">
+              <span className="text-sm font-semibold text-[#272b36]">Menu</span>
               <button
                 type="button"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#b6b7ba] bg-white text-[#1c1e22]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-[#272b36]"
                 aria-label="Close menu"
                 onClick={() => setMenuOpen(false)}
               >
@@ -384,7 +381,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
                       className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold ${
-                        active ? "bg-[#1c1e22] text-[#f5f1eb]" : "text-[#1c1e22]/85 hover:bg-white"
+                        active ? "bg-[#272b36] text-[#efede8]" : "text-[#272b36]/85 hover:bg-white"
                       }`}
                     >
                       {item.label}
@@ -401,7 +398,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                 href="/settings"
                 onClick={() => setMenuOpen(false)}
                 className={`mt-6 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold ${
-                  settingsActive ? "bg-[#1c1e22] text-[#f5f1eb]" : "text-[#1c1e22]/85 hover:bg-white"
+                  settingsActive ? "bg-[#272b36] text-[#efede8]" : "text-[#272b36]/85 hover:bg-white"
                 }`}
               >
                 <Settings className="h-4 w-4" />
@@ -429,18 +426,18 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
             role="dialog"
             aria-modal="true"
             aria-label="Edit profile"
-            className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#b6b7ba] bg-white shadow-[0_26px_90px_rgba(28,30,34,0.18)]"
+            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_26px_90px_rgba(28,30,34,0.18)]"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-[#b6b7ba]/60 px-6 py-5">
-              <h2 className="text-lg font-semibold tracking-tight text-[#1c1e22]">Profile</h2>
-              <p className="mt-1 text-sm text-[#1c1e22]/60">Update your name and profile picture.</p>
+            <div className="border-b border-zinc-200 px-6 py-5">
+              <h2 className="text-lg font-semibold tracking-tight text-[#272b36]">Profile</h2>
+              <p className="mt-1 text-sm text-[#272b36]/60">Update your name and profile picture.</p>
             </div>
 
             <div className="space-y-5 px-6 py-5">
               <div className="flex items-center gap-4">
-                <div className="h-14 w-14 overflow-hidden rounded-full bg-[#f5f1eb] ring-1 ring-[#b6b7ba]">
-                  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-[#1c1e22]/70">
+                <div className="h-14 w-14 overflow-hidden rounded-full bg-[#efede8] ring-1 ring-zinc-200">
+                  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-[#272b36]/70">
                     <ProfilePhoto url={profileAvatarUrl} initials={userLabel?.initials || "AD"} />
                   </div>
                 </div>
@@ -474,7 +471,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                     type="button"
                     disabled={profileUploading}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-[#b6b7ba] bg-[#f5f1eb] px-4 py-2.5 text-sm font-semibold text-[#1c1e22]/80 transition hover:bg-[#ebe8e2] disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-2xl border border-zinc-200 bg-[#efede8] px-4 py-2.5 text-sm font-semibold text-[#272b36]/80 transition hover:bg-[#e6e3dc] disabled:opacity-60"
                   >
                     {profileUploading ? "Uploading…" : (
                       <>
@@ -489,7 +486,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                       disabled={profileUploading}
                       onClick={() => setProfileAvatarUrl("")}
                       aria-label="Remove photo"
-                      className="inline-flex items-center justify-center rounded-2xl border border-[#b6b7ba] bg-[#f5f1eb] p-2.5 text-[#1c1e22]/70 transition hover:bg-[#ebe8e2] hover:text-red-600 disabled:opacity-60"
+                      className="inline-flex items-center justify-center rounded-2xl border border-zinc-200 bg-[#efede8] p-2.5 text-[#272b36]/70 transition hover:bg-[#e6e3dc] hover:text-red-600 disabled:opacity-60"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -498,16 +495,16 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#1c1e22]/80">Name</label>
+                <label className="block text-sm font-semibold text-[#272b36]/80">Name</label>
                 <input
                   type="text"
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="Your name"
-                  className="mt-2 w-full rounded-2xl border border-[#b6b7ba] bg-[#f5f1eb] px-4 py-3 text-sm text-[#1c1e22] placeholder:text-[#1c1e22]/40 outline-none focus:border-[#1c1e22]/40 focus:ring-2 focus:ring-[#b6b7ba]/50"
+                  className="mt-2 w-full rounded-2xl border border-zinc-200 bg-[#efede8] px-4 py-3 text-sm text-[#272b36] placeholder:text-[#272b36]/40 outline-none focus:border-[#272b36]/40 focus:ring-2 focus:ring-zinc-200"
                 />
                 
-                <label className="mt-4 block text-sm font-semibold text-[#1c1e22]/80">Change Password</label>
+                <label className="mt-4 block text-sm font-semibold text-[#272b36]/80">Change Password</label>
                 <div className="relative mt-2">
                   <input
                     type={showProfilePassword ? "text" : "password"}
@@ -515,19 +512,19 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                     onChange={(e) => setProfilePassword(e.target.value)}
                     placeholder="Leave blank to keep current password"
                     autoComplete="new-password"
-                    className="w-full rounded-2xl border border-[#b6b7ba] bg-[#f5f1eb] py-3 pl-4 pr-12 text-sm text-[#1c1e22] placeholder:text-[#1c1e22]/40 outline-none focus:border-[#1c1e22]/40 focus:ring-2 focus:ring-[#b6b7ba]/50"
+                    className="w-full rounded-2xl border border-zinc-200 bg-[#efede8] py-3 pl-4 pr-12 text-sm text-[#272b36] placeholder:text-[#272b36]/40 outline-none focus:border-[#272b36]/40 focus:ring-2 focus:ring-zinc-200"
                   />
                   <button
                     type="button"
                     onClick={() => setShowProfilePassword((v) => !v)}
                     aria-label={showProfilePassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-[#1c1e22]/55 transition hover:bg-white hover:text-[#1c1e22]"
+                    className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-[#272b36]/55 transition hover:bg-white hover:text-[#272b36]"
                   >
                     {showProfilePassword ? <EyeOff className="h-5 w-5" strokeWidth={2} /> : <Eye className="h-5 w-5" strokeWidth={2} />}
                   </button>
                 </div>
                 
-                <p className="mt-4 text-xs text-[#1c1e22]/50">{userLabel?.email || ""}</p>
+                <p className="mt-4 text-xs text-[#272b36]/50">{userLabel?.email || ""}</p>
                 <button
                   type="button"
                   aria-label="Sign out of admin"
@@ -549,7 +546,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                       setSigningOut(false);
                     }
                   }}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-[#b6b7ba] bg-[#f5f1eb] px-4 py-2.5 text-sm font-semibold text-[#1c1e22]/75 transition hover:bg-[#ebe8e2] hover:text-[#1c1e22] disabled:opacity-60"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-[#efede8] px-4 py-2.5 text-sm font-semibold text-[#272b36]/75 transition hover:bg-[#e6e3dc] hover:text-[#272b36] disabled:opacity-60"
                 >
                   <LogOut className="h-4 w-4 shrink-0 opacity-90" strokeWidth={2} aria-hidden />
                   {signingOut ? "Signing out…" : "Sign out"}
@@ -557,12 +554,12 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
               </div>
             </div>
 
-            <div className="flex flex-col-reverse gap-2 border-t border-[#b6b7ba]/60 px-6 py-4 sm:flex-row sm:justify-end sm:gap-3">
+            <div className="flex flex-col-reverse gap-2 border-t border-zinc-200 px-6 py-4 sm:flex-row sm:justify-end sm:gap-3">
               <button
                 type="button"
                 onClick={() => setProfileOpen(false)}
                 disabled={profileSaving || signingOut}
-                className="rounded-2xl border border-[#b6b7ba] bg-[#f5f1eb] px-4 py-2.5 text-sm font-semibold text-[#1c1e22]/80 transition hover:bg-[#ebe8e2] disabled:opacity-60"
+                className="rounded-2xl border border-zinc-200 bg-[#efede8] px-4 py-2.5 text-sm font-semibold text-[#272b36]/80 transition hover:bg-[#e6e3dc] disabled:opacity-60"
               >
                 Cancel
               </button>
@@ -625,7 +622,7 @@ import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
                     setProfileSaving(false);
                   }
                 }}
-                className="rounded-2xl bg-[#1c1e22] px-5 py-2.5 text-sm font-semibold text-[#f5f1eb] shadow-sm transition hover:bg-[#2a2c30] disabled:opacity-60"
+                className="rounded-2xl bg-[#272b36] px-5 py-2.5 text-sm font-semibold text-[#efede8] shadow-sm transition hover:bg-[#353a47] disabled:opacity-60"
               >
                 {profileSaving ? "Saving…" : "Save"}
               </button>

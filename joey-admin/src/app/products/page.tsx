@@ -19,6 +19,10 @@ function isMadeToOrder(product: Product) {
   return product.fulfillmentMode === "made_to_order_only";
 }
 
+/** One shape for every status label in the product list. */
+const badgeClass =
+  "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-4";
+
 function colourwaysOf(product: Product) {
   const colors = (product.variants || []).filter(
     (v) => v.type === "color" || !v.type,
@@ -183,17 +187,17 @@ export default function ProductsPage() {
       {tab !== "collections" ? (
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1c1e22]/45">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
               The wardrobe
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#1c1e22]">
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight text-zinc-900 sm:text-[32px]">
               {tab === "mto" ? "Made to order." : "Ready to wear."}
             </h1>
           </div>
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex items-center justify-center rounded-full bg-[#1c1e22] px-4 py-2 text-sm font-medium text-[#f5f1eb] shadow-sm hover:bg-[#2a2c30]"
+            className="inline-flex items-center justify-center rounded-full bg-[#272b36] px-4 py-2 text-sm font-medium text-[#efede8] shadow-sm hover:bg-[#353a47]"
           >
             <Plus className="-ml-1 mr-2 h-4 w-4" aria-hidden />
             Add {tab === "mto" ? "design" : "product"}
@@ -204,10 +208,10 @@ export default function ProductsPage() {
       {tab === "collections" && (
         <div className="space-y-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1c1e22]/45">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
               The wardrobe
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#1c1e22]">
+            <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight text-zinc-900 sm:text-[32px]">
               Collections.
             </h1>
           </div>
@@ -217,14 +221,14 @@ export default function ProductsPage() {
             </div>
           )}
           <div className="flex items-center justify-between">
-            <p className="text-sm text-[#1c1e22]/55">
+            <p className="text-sm text-[#272b36]/55">
               Collections define shop category slugs. Each product must use one
               slug; display names can differ per product if needed.
             </p>
             <button
               type="button"
               onClick={openAddCollection}
-              className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#1c1e22] px-4 py-2 text-sm font-medium text-[#f5f1eb] shadow-sm hover:bg-[#2a2c30]"
+              className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#272b36] px-4 py-2 text-sm font-medium text-[#efede8] shadow-sm hover:bg-[#353a47]"
             >
               <Plus className="-ml-1 mr-2 h-4 w-4" aria-hidden />
               Add collection
@@ -232,7 +236,7 @@ export default function ProductsPage() {
           </div>
 
           {collections.length === 0 ? (
-            <div className="rounded-xl border border-[#b6b7ba]/70 bg-white px-4 py-10 text-center text-sm text-[#1c1e22]/55">
+            <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-10 text-center text-sm text-[#272b36]/55">
               No collections yet. Create your first collection above.
             </div>
           ) : (
@@ -244,7 +248,7 @@ export default function ProductsPage() {
                   return (
                     <section
                       key={c.id}
-                      className="flex gap-4 overflow-hidden rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"
+                      className="flex gap-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-4"
                     >
                       <div className="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
                         {c.image?.trim() ? (
@@ -300,32 +304,32 @@ export default function ProductsPage() {
 
       {tab !== "collections" && (
         <>
-          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-zinc-200">
-                <thead className="bg-white">
+                <thead className="bg-zinc-50">
                   <tr>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-zinc-900">
+                    <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                       Piece
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-zinc-900">
+                    <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                       Category
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-zinc-900">
+                    <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                       Price
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-zinc-900">
+                    <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                       {tab === "mto" ? "Lead time" : "Colour"}
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-zinc-900">
+                    <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                       Status
                     </th>
-                    <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-zinc-900">
+                    <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 bg-white">
+                <tbody className="divide-y divide-zinc-100 bg-white">
                   {visibleProducts.length === 0 ? (
                     <tr>
                       <td
@@ -339,14 +343,18 @@ export default function ProductsPage() {
                     </tr>
                   ) : null}
                   {visibleProducts.map((product) => (
-                    <tr key={product.id}>
-                      <td className="whitespace-nowrap px-6 py-4">
+                    <tr
+                      key={product.id}
+                      onClick={() => handleEdit(product)}
+                      className="cursor-pointer transition-colors hover:bg-zinc-50"
+                    >
+                      <td className="whitespace-nowrap px-5 py-3">
                         <div className="flex items-center">
-                          <div className="h-10 w-10 flex-shrink-0">
+                          <div className="h-[52px] w-10 flex-shrink-0">
                             {product.image?.trim() ? (
                               product.image.trim().match(/\.(mp4|webm)$/i) ? (
                                 <video
-                                  className="h-10 w-10 rounded-md object-cover"
+                                  className="h-[52px] w-10 rounded-md bg-zinc-100 object-cover"
                                   src={product.image.trim()}
                                   autoPlay
                                   muted
@@ -355,38 +363,48 @@ export default function ProductsPage() {
                                 />
                               ) : (
                                 <img
-                                  className="h-10 w-10 rounded-md object-cover"
+                                  className="h-[52px] w-10 rounded-md bg-zinc-100 object-cover"
                                   src={product.image.trim()}
                                   alt=""
                                 />
                               )
                             ) : (
                               <div
-                                className="h-10 w-10 rounded-md bg-zinc-200"
+                                className="h-[52px] w-10 rounded-md bg-zinc-100"
                                 aria-hidden
                               />
                             )}
                           </div>
                           <div className="ml-4">
-                            <div className="font-medium text-zinc-900">
+                            <div className="text-sm font-semibold capitalize text-zinc-900">
                               {product.name}
                             </div>
-                            <div className="text-xs text-zinc-600">
-                              {product.id}
+                            <div className="mt-0.5 text-xs text-zinc-500">
+                              {[
+                                product.wearTag === "mens" ? "Men's" : product.wearTag === "womens" ? "Women's" : product.wearTag === "unisex" ? "Unisex" : null,
+                                tab === "mto"
+                                  ? "Made to order"
+                                  : product.isOutOfStock || !product.quantity
+                                    ? "Out of stock"
+                                    : `${product.quantity} in stock`,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-zinc-900">
-                        {product.category === "none"
-                          ? "—"
-                          : collections.find((c) => c.slug === product.category)
-                              ?.name || product.categoryName}
+                      <td className="whitespace-nowrap px-5 py-3 text-sm text-zinc-700">
+                        {product.category === "none" || !product.category ? (
+                          <span className="text-zinc-400">None</span>
+                        ) : (
+                          collections.find((c) => c.slug === product.category)?.name || product.categoryName
+                        )}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-sm font-semibold text-zinc-900">
+                      <td className="whitespace-nowrap px-5 py-3 text-sm font-semibold tabular-nums text-zinc-900">
                         GHC {product.price.toLocaleString()}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-sm text-zinc-700">
+                      <td className="whitespace-nowrap px-5 py-3 text-sm text-zinc-700">
                         {tab === "mto" ? (
                           `${product.madeToOrderLeadDays ?? product.bespokeLeadDays ?? 14} days`
                         ) : (
@@ -405,58 +423,70 @@ export default function ProductsPage() {
                                 </span>
                               ))}
                             {!colourwaysOf(product).some((way) => way.name?.trim()) && (
-                              <span className="text-zinc-400">No colour</span>
+                              <span className="text-zinc-400">—</span>
                             )}
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-sm">
+                      <td className="whitespace-nowrap px-5 py-3 text-sm">
+                        <span className="inline-flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${
+                          className={`${badgeClass} ${
                             product.isPublished === false
-                              ? "bg-zinc-200 text-zinc-800"
-                              : "bg-green-100 text-green-800"
+                              ? "border-zinc-200 bg-zinc-100 text-zinc-600"
+                              : "border-emerald-200 bg-emerald-50 text-emerald-700"
                           }`}
                         >
                           {product.isPublished === false ? "Draft" : "Active"}
                         </span>
                         {product.isLimited && (
-                          <span className="ml-2 inline-flex rounded-full bg-orange-100 px-2 text-xs font-semibold leading-5 text-orange-800">
+                          <span className={`${badgeClass} border-amber-200 bg-amber-50 text-amber-700`}>
                             Limited
                           </span>
                         )}
                         {product.isBestSeller && (
-                          <span className="ml-2 inline-flex rounded-full bg-yellow-100 px-2 text-xs font-semibold leading-5 text-yellow-800">
+                          <span className={`${badgeClass} border-amber-200 bg-amber-50 text-amber-700`}>
                             Best Seller
                           </span>
                         )}
                         {product.featured && (
-                          <span className="ml-2 inline-flex rounded-full bg-zinc-200 px-2 text-xs font-semibold leading-5 text-zinc-800">
+                          <span className={`${badgeClass} border-zinc-200 bg-white text-zinc-600`}>
                             Featured
                           </span>
                         )}
                         {tab === "rtw" &&
                           (product.fulfillmentMode === "stock_then_made_to_order" ||
                             product.bespokeAvailable) && (
-                            <span className="ml-2 inline-flex rounded-full bg-zinc-200 px-2 text-xs font-semibold leading-5 text-zinc-800">
+                            <span className={`${badgeClass} border-zinc-200 bg-white text-zinc-600`}>
                               MTO fallback
                             </span>
                           )}
+                        </span>
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                      <td className="whitespace-nowrap px-5 py-3 text-right text-sm font-medium">
                         <button
                           type="button"
-                          onClick={() => handleEdit(product)}
-                          className="mr-4 text-zinc-600 hover:text-zinc-900"
+                          aria-label={`Edit ${product.name}`}
+                          title="Edit"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEdit(product);
+                          }}
+                          className="mr-1 inline-grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
                         >
-                          <Edit2 className="h-4 w-4" />
+                          <Edit2 className="h-[15px] w-[15px]" />
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleRequestDeleteProduct(product)}
-                          className="text-red-500 hover:text-red-700"
+                          aria-label={`Delete ${product.name}`}
+                          title="Delete"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRequestDeleteProduct(product);
+                          }}
+                          className="inline-grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition hover:bg-red-50 hover:text-red-600"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-[15px] w-[15px]" />
                         </button>
                       </td>
                     </tr>

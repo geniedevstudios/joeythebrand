@@ -14,19 +14,19 @@ export function AdminToaster() {
       toastOptions={{
         classNames: {
           toast:
-            "!bg-white !border !border-[#b6b7ba]/70 !text-[#1c1e22] shadow-[0_18px_50px_rgba(28,30,34,0.14)]",
-          title: "!text-[#1c1e22] !font-semibold",
-          description: "!text-[#1c1e22]/70",
-          icon: "!text-[#1c1e22]",
+            "!bg-white !border !border-zinc-200 !text-[#272b36] shadow-[0_18px_50px_rgba(28,30,34,0.14)]",
+          title: "!text-[#272b36] !font-semibold",
+          description: "!text-[#272b36]/70",
+          icon: "!text-[#272b36]",
           closeButton:
-            "!bg-[#f5f1eb] !text-[#1c1e22] !border-[#b6b7ba]/70 hover:!bg-[#ebe8e2] [&>svg]:!text-[#1c1e22]",
-          actionButton: "!bg-[#1c1e22] !text-[#f5f1eb] !font-semibold hover:!opacity-90",
-          cancelButton: "!border-[#b6b7ba]/70 !bg-[#f5f1eb] !text-[#1c1e22] hover:!bg-[#ebe8e2]",
+            "!bg-[#efede8] !text-[#272b36] !border-zinc-200 hover:!bg-[#e6e3dc] [&>svg]:!text-[#272b36]",
+          actionButton: "!bg-[#272b36] !text-[#efede8] !font-semibold hover:!opacity-90",
+          cancelButton: "!border-zinc-200 !bg-[#efede8] !text-[#272b36] hover:!bg-[#e6e3dc]",
           success: "!bg-[#ecfdf5] !border !border-emerald-500/35",
           error: "!bg-[#fef2f2] !border !border-red-500/35",
           warning: "!bg-[#fffbeb] !border !border-amber-500/35",
           info: "!bg-[#eff6ff] !border !border-sky-500/35",
-          loading: "!bg-white !border !border-[#b6b7ba]/70",
+          loading: "!bg-white !border !border-zinc-200",
         },
       }}
     />

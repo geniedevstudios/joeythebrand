@@ -96,7 +96,7 @@ export default function AssetUrlField({
                   if (!uploading) inputRef.current?.click();
                 }
               }}
-              className={`group relative aspect-square w-full cursor-pointer overflow-hidden rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 text-zinc-600 shadow-sm transition-colors hover:border-zinc-400 hover:bg-zinc-100 ${uploading ? "opacity-50" : ""}`}
+              className={`group relative aspect-square w-full cursor-pointer overflow-hidden rounded-lg text-zinc-600 transition-colors ${previewSrc ? "border border-zinc-200 bg-zinc-50 hover:border-zinc-400" : "border-2 border-dashed border-zinc-300 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100"} ${uploading ? "opacity-50" : ""}`}
               aria-disabled={uploading}
               aria-label={previewSrc ? "Change image" : "Add image"}
             >

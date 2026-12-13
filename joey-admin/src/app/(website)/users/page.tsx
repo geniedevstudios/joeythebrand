@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Users } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 
 export type UnifiedUserRow = {
   id: string;
@@ -92,12 +93,13 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Clan members</h1>
-        <span className="text-sm text-zinc-800">{rows.length} rows</span>
-      </div>
+      <PageHeader
+        eyebrow="Community"
+        title="Clan members"
+        aside={<span className="text-sm text-zinc-500">{rows.length} {rows.length === 1 ? "member" : "members"}</span>}
+      />
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
         <div className="overflow-x-auto">
           {rows.length === 0 ? (
             <div className="py-12 text-center">
@@ -140,7 +142,7 @@ export default function UsersPage() {
               </thead>
               <tbody className="divide-y divide-zinc-200">
                 {rows.map((u) => (
-                  <tr key={u.id} className="transition hover:bg-[#f5f1eb]">
+                  <tr key={u.id} className="transition hover:bg-[#efede8]">
                     <td className="px-4 py-3 text-sm text-zinc-800">
                       {u.hasAccount ? (
                         <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-200">

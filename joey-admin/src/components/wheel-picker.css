@@ -16,7 +16,7 @@
   height: 200px;
   padding: 0 8px;
   border-radius: 18px;
-  background: #f5f1eb;
+  background: #efede8;
   overflow: hidden;
   user-select: none;
 }
@@ -81,7 +81,7 @@
   z-index: 3;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(#f5f1eb 0%, rgba(245, 241, 235, 0.2) 32%, rgba(245, 241, 235, 0.2) 68%, #f5f1eb 100%);
+  background: linear-gradient(#efede8 0%, rgba(245, 241, 235, 0.2) 32%, rgba(245, 241, 235, 0.2) 68%, #efede8 100%);
 }
 .wheel-readout {
   margin: 0;
@@ -90,5 +90,5 @@
   font-size: 18px;
   letter-spacing: 0;
   text-transform: none;
-  color: #1c1e22;
+  color: #272b36;
 }

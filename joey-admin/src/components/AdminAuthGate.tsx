@@ -28,14 +28,14 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
 
   if (session === "loading") {
     return (
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f5f1eb" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#efede8" }}>
         <div style={{ textAlign: "center" }}>
           <div
             style={{
               width: 32,
               height: 32,
               border: "3px solid rgba(28,30,34,0.18)",
-              borderTopColor: "#1c1e22",
+              borderTopColor: "#272b36",
               borderRadius: "50%",
               animation: "spin 0.8s linear infinite",
               margin: "0 auto 12px",
@@ -57,7 +57,7 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#f5f1eb",
+          background: "#efede8",
           padding: "2rem 1rem",
         }}
       >
@@ -77,19 +77,18 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
           <div style={{ textAlign: "center", marginBottom: "2rem" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginBottom: 10 }}>
               <Image
-                src="/white-logo.png"
+                src="/joey-logo-black.png"
                 alt="JOEY THE BRAND"
-                width={560}
-                height={112}
-                className="h-14 w-auto max-w-[16rem] object-contain opacity-95 invert sm:h-16 sm:max-w-[18rem]"
+                width={355}
+                height={107}
+                className="h-8 w-auto object-contain"
                 priority
-                sizes="18rem"
               />
-              <div className="truncate text-xs font-semibold tracking-wide text-[#1c1e22]">
+              <div className="border-l border-zinc-300 pl-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
                 Studio
               </div>
             </div>
-            <h1 style={{ fontSize: "1.6rem", fontWeight: 650, color: "#1c1e22", margin: 0 }}>Sign In</h1>
+            <h1 style={{ fontSize: "1.6rem", fontWeight: 650, color: "#272b36", margin: 0 }}>Sign In</h1>
             <p style={{ fontSize: "0.9rem", color: "rgba(28,30,34,0.65)", marginTop: 8 }}>Studio access</p>
           </div>
 
@@ -121,8 +120,8 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
                   fontSize: "0.9rem",
                   outline: "none",
                   boxSizing: "border-box",
-                  background: "#f5f1eb",
-                  color: "#1c1e22",
+                  background: "#efede8",
+                  color: "#272b36",
                 }}
               />
             </div>
@@ -147,8 +146,8 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
                     fontSize: "0.9rem",
                     outline: "none",
                     boxSizing: "border-box",
-                    background: "#f5f1eb",
-                    color: "#1c1e22",
+                    background: "#efede8",
+                    color: "#272b36",
                   }}
                 />
                 <button
@@ -208,8 +207,8 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
               disabled={isLoading}
               style={{
                 width: "100%",
-                background: isLoading ? "rgba(28,30,34,0.45)" : "#1c1e22",
-                color: "#f5f1eb",
+                background: isLoading ? "rgba(28,30,34,0.45)" : "#272b36",
+                color: "#efede8",
                 border: "1px solid rgba(28,30,34,0.2)",
                 borderRadius: 9999,
                 padding: "12px 0",

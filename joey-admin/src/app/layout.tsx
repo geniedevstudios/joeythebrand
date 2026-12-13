@@ -48,7 +48,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full w-full antialiased`}
     >
-      <body className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden overscroll-x-none touch-pan-y bg-[#f5f1eb] font-sans text-[#1c1e22]">
+      <body className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden overscroll-x-none touch-pan-y bg-[#efede8] font-sans text-[#272b36]">
         <AdminAuthGate>
           <AdminRealtimeSync />
           <TopNav />

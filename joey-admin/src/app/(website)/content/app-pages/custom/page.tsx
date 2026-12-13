@@ -82,7 +82,7 @@ export default function CustomPageEditor() {
       </div>
 
       <form onSubmit={save} className="space-y-8">
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
           <div className="border-b border-zinc-200 bg-white px-6 py-5">
             <h3 className="text-base font-semibold leading-6 text-zinc-900">Banner — Background Video</h3>
             <p className="mt-1 text-xs text-zinc-600">

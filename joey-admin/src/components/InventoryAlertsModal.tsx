@@ -39,7 +39,7 @@ export default function InventoryAlertsModal({ isOpen, onClose, alerts }: Invent
         </h3>
         <div className="space-y-3">
           {items.map(item => (
-            <div key={item.id} className="flex items-center justify-between p-4 bg-white border border-zinc-200 rounded-xl hover:border-zinc-300 transition-colors shadow-sm">
+            <div key={item.id} className="flex items-center justify-between p-4 bg-white border border-zinc-200 rounded-2xl hover:border-zinc-300 transition-colors">
               <div className="flex items-center gap-4">
                 <div className="relative w-12 h-12 bg-zinc-100 rounded overflow-hidden shrink-0">
                   <img src={item.productImage || "/placeholder.png"} alt={item.productName} className="object-cover w-full h-full" />

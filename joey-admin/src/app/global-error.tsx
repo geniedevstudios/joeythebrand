@@ -10,7 +10,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   }, [error]);
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#f5f1eb", fontFamily: "system-ui, sans-serif" }}>
+      <body style={{ margin: 0, background: "#efede8", fontFamily: "system-ui, sans-serif" }}>
         <title>Something didn’t go to plan</title>
         <ProblemScreen title="Something didn’t go to plan." text="Please refresh the page to continue.">
           <button type="button" style={problemButton} onClick={() => window.location.reload()}>Refresh the page</button>

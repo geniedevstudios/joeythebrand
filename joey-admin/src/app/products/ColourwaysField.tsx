@@ -277,7 +277,7 @@ export function ColourwaysField({
         const swatch = way.colorHex || "";
         const hasSwatch = HEX.test(swatch);
         return (
-          <article key={way.draftKey} className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+          <article key={way.draftKey} className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <strong className="text-base font-semibold text-zinc-900">
                 {way.name?.trim() || `Colour ${index + 1}`}

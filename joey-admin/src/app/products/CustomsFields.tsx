@@ -87,8 +87,8 @@ export default function CustomsFields({
   };
 
   return (
-    <details className="rounded-md border border-zinc-200 p-4" open={components.length > 0 || undefined}>
-      <summary className="cursor-pointer text-sm font-medium">Export customs · {verified ? "Verified" : "Unverified"}</summary>
+    <details className="rounded-xl border border-zinc-200 bg-zinc-50 p-4" open={components.length > 0 || undefined}>
+      <summary className="text-sm font-semibold text-zinc-800">Export customs · {verified ? "Verified" : "Unverified"}</summary>
       <p className="my-3 text-xs text-zinc-600">
         Verify the classification before using DHL internationally. For a set declared as separate garments, add one line per garment and split the sale value across them.
       </p>
@@ -99,8 +99,8 @@ export default function CustomsFields({
         const garmentId = `${fieldId}-garment-${index}`;
         const fabricId = `${fieldId}-fabric-${index}`;
         return (
-          <fieldset key={index} className="mb-3 grid gap-3 rounded-md border border-zinc-200 p-3 text-xs sm:grid-cols-2">
-            <legend>Customs line {index + 1}</legend>
+          <fieldset key={index} className="mb-3 grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-xs sm:grid-cols-2">
+            <legend className="px-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Customs line {index + 1}</legend>
             <label className="sm:col-span-2">
               Customs description
               <input className={field} maxLength={DHL_CUSTOMS_DESCRIPTION_MAX} value={line.description} onChange={(e) => replace(index, { description: e.target.value })} placeholder="e.g. Men’s woven 100% cotton long-sleeve shirt" />

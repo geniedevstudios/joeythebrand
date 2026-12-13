@@ -40,7 +40,9 @@ export default function ScrollReveal({ children, className = "" }: Props) {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.05, rootMargin: "60px 0px 0px 0px" },
+      // Start the fade while the block is still below the screen, so fast scrolling
+      // never lands on a blank, not-yet-revealed section.
+      { threshold: 0, rootMargin: "0px 0px 35% 0px" },
     );
 
     const attachObserverIfNeeded = () => {

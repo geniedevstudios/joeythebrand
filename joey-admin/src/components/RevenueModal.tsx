@@ -80,7 +80,7 @@ export default function RevenueModal({ isOpen, onClose, orders, consultations }:
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-2 text-[#1c1e22]/60 transition-colors hover:bg-[#ebe8e2] hover:text-[#1c1e22]"
+              className="rounded-lg p-2 text-[#272b36]/60 transition-colors hover:bg-[#e6e3dc] hover:text-[#272b36]"
               aria-label="Close"
             >
               <X className="h-5 w-5" strokeWidth={2} />
@@ -109,7 +109,7 @@ export default function RevenueModal({ isOpen, onClose, orders, consultations }:
                 </tr>
               ) : (
                 payments.map((payment) => (
-                  <tr key={`${payment.type}-${payment.id}`} className="group transition-colors hover:bg-[#f5f1eb]">
+                  <tr key={`${payment.type}-${payment.id}`} className="group transition-colors hover:bg-[#efede8]">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-zinc-800">
                       {formatOrderPlacedAt(payment.createdAt)}
                     </td>

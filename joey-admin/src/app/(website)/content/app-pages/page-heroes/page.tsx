@@ -117,7 +117,7 @@ export default function PageHeroesIndexPage() {
       </div>
 
       <form onSubmit={save} className="space-y-6">
-        <div className="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden">
           <div className="border-b border-zinc-200 px-6 py-5 bg-white">
             <h3 className="text-base font-semibold leading-6 text-zinc-900">All page heroes</h3>
           </div>

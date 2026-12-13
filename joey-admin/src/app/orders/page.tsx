@@ -15,6 +15,7 @@ import { formatOrderPlacedAt } from "@/lib/formatOrderPlacedAt";
 import OrderDetailsDialog, { PaymentBadge } from "./OrderDetailsDialog";
 import OrderThumbnail from "./OrderThumbnail";
 import { fulfilmentLabel, money, orderProgressLabel, statusLabel } from "./orderDisplay";
+import PageHeader from "@/components/PageHeader";
 
 const MEASUREMENTS = ["length", "width", "height"] as const;
 const blankParcel = (): DhlParcel => ({ weight: 0, dimensions: { length: 0, width: 0, height: 0 } });
@@ -295,13 +296,15 @@ export default function OrdersPage() {
   );
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-6xl">
-      <header className="mb-5 flex items-end justify-between gap-3 sm:mb-7">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Orders</h1>
-        {!isLoading && <span className="pb-1 text-sm font-medium text-zinc-700">{orders.length} {orders.length === 1 ? "order" : "orders"}</span>}
-      </header>
+    <div className="w-full min-w-0">
+      <PageHeader
+        className="mb-6"
+        eyebrow="The shop"
+        title="Orders"
+        aside={!isLoading ? <span className="text-sm text-zinc-500">{orders.length} {orders.length === 1 ? "order" : "orders"}</span> : null}
+      />
       {loadError && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">Could not load the latest orders. <button type="button" onClick={() => void load()} className="font-semibold underline">Try again</button></p>}
-      <section aria-label="Orders" className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm sm:rounded-3xl">
+      <section aria-label="Orders" className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
         {isLoading ? (
           <p role="status" className="px-5 py-12 text-center text-sm text-zinc-700">Loading orders…</p>
         ) : orders.length === 0 ? (

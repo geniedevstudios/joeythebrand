@@ -26,8 +26,11 @@ import {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIELD =
-  "mt-1 block w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 shadow-sm";
-const LABEL = "block text-sm font-medium text-zinc-700";
+  "mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900";
+const LABEL = "block text-[13px] font-medium text-zinc-700";
+/** Section heading inside the form: small caps label with a divider underneath. */
+const SECTION_TITLE =
+  "mb-5 border-b border-zinc-200 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500";
 
 export default function ProductWizard({
   isOpen,
@@ -279,7 +282,8 @@ export default function ProductWizard({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-          <div className="grid gap-8 lg:grid-cols-2">
+          <h3 className={SECTION_TITLE}>The piece</h3>
+          <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
             <div className="space-y-4">
               <label className="block">
                 <span className={LABEL}>Product name</span>
@@ -404,7 +408,7 @@ export default function ProductWizard({
                   type="checkbox"
                   checked={featured}
                   onChange={(e) => setFeatured(e.target.checked)}
-                  className="rounded border-zinc-300"
+                  className="rounded"
                 />
                 Feature on homepage
               </label>
@@ -508,31 +512,37 @@ export default function ProductWizard({
                     type="checkbox"
                     checked={isPublished}
                     onChange={(e) => setIsPublished(e.target.checked)}
-                    className="rounded border-zinc-300"
+                    className="rounded"
                   />
                   Active — show on the storefront
                 </label>
               )}
 
-              <label className="block">
-                <span className={LABEL}>Garment weight (kg)</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.001"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(e.target.value ? Number(e.target.value) : "")}
-                  className={FIELD}
-                />
-                <span className="mt-1 block text-xs text-zinc-600">
-                  Weigh everything included in one unit, before shipping packaging. For Made to Order, use a representative sample.
-                </span>
-              </label>
-              <CustomsFields profile={customsProfile} legacyCode={editingProduct?.hsCode} onChange={setCustomsProfile} />
             </div>
           </div>
 
-          <div className="mt-8">
+          <section className="mt-10">
+            <h3 className={SECTION_TITLE}>Shipping</h3>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                <label className="block">
+                  <span className={LABEL}>Garment weight (kg)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(e.target.value ? Number(e.target.value) : "")}
+                    className={FIELD}
+                  />
+                  <span className="mt-1 block text-xs text-zinc-600">
+                    Weigh everything included in one unit, before shipping packaging. For Made to Order, use a representative sample.
+                  </span>
+                </label>
+                <CustomsFields profile={customsProfile} legacyCode={editingProduct?.hsCode} onChange={setCustomsProfile} />
+            </div>
+          </section>
+
+          <section className="mt-10 border-t border-zinc-200 pt-8">
             <ColourwaysField
               key={editingProduct?.id ?? uploadKey}
               variants={variants}
@@ -541,7 +551,7 @@ export default function ProductWizard({
               trackStock={!isMtoForm}
               allSizes={allSizes}
             />
-          </div>
+          </section>
 
           {error ? (
             <p className="mt-4 text-sm text-red-600" role="alert">

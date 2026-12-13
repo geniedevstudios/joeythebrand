@@ -15,6 +15,7 @@ import { CalendarRange } from "lucide-react";
 import { toast } from "sonner";
 import { WheelDatePicker, accraToday } from "@/components/wheel-picker";
 import { adminPillClass, adminPillTrackClass } from "@/lib/adminChrome";
+import PageHeader from "@/components/PageHeader";
 
 function formatCreatedAccra(iso?: string) {
   if (!iso?.trim()) return "—";
@@ -541,14 +542,13 @@ export default function ConsultationsPage() {
         </nav>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Consultations</h1>
-        </div>
-        <span className="text-sm text-zinc-800">{rows.length} total</span>
-      </div>
+      <PageHeader
+        eyebrow="Bookings"
+        title="Consultations"
+        aside={<span className="text-sm text-zinc-500">{rows.length} total</span>}
+      />
 
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-zinc-200 bg-white p-5">
         <div className="text-sm text-zinc-700">
           Set the max number of consultation slots for a specific day (Africa/Accra).
         </div>
@@ -566,7 +566,7 @@ export default function ConsultationsPage() {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
         <div className="overflow-x-auto">
           {(() => {
             const filtered = rows.filter((r) => r.source === tab);
@@ -620,7 +620,7 @@ export default function ConsultationsPage() {
                   {filtered.map((b) => {
                     const isCancelledOrDeclined = b.status === "cancelled" || b.status === "declined";
                     return (
-                      <tr key={b.id} className="align-top transition hover:bg-[#f5f1eb]">
+                      <tr key={b.id} className="align-top transition hover:bg-[#efede8]">
                         <td className="px-5 py-4 text-sm text-zinc-700 whitespace-nowrap">
                           {formatCreatedAccra(b.createdAt)}
                         </td>
@@ -739,7 +739,7 @@ export default function ConsultationsPage() {
                                 {b.status !== "confirmed" ? (
                                   <button
                                     type="button"
-                                    className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-[#1c1e22] hover:bg-emerald-800 disabled:opacity-50"
+                                    className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-[#272b36] hover:bg-emerald-800 disabled:opacity-50"
                                     disabled={updatingId === b.id}
                                     onClick={() => openConfirm(b)}
                                   >

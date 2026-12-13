@@ -1,27 +1,38 @@
 @import "tailwindcss";
 
 @theme {
-  /* Joey admin palette — cream workspace + cool gray chrome */
-  --color-zinc-950: #1c1e22;
-  --color-zinc-900: #1c1e22;
-  --color-zinc-800: #2a2c30;
-  --color-zinc-700: #3f4146;
-  --color-zinc-500: #6b6d72;
-  --color-zinc-400: #8b8d92;
-  --color-zinc-300: #b6b7ba;
-  --color-zinc-200: #d4d2cd;
+  /* Joey admin palette, matched to the storefront: stone workspace (#EFEDE8),
+     ink #272B36, and one warm-grey scale for lines and muted text. */
+  --color-zinc-950: #272b36;
+  --color-zinc-900: #272b36;
+  --color-zinc-800: #353a47;
+  --color-zinc-700: #474c59;
+  --color-zinc-600: #595d66;
+  --color-zinc-500: #6c7079;
+  --color-zinc-400: #969991;
+  --color-zinc-300: #cdc9c1;
+  --color-zinc-200: #e0ddd6;
   --color-zinc-100: #ebe8e2;
-  --color-zinc-50: #f5f1eb;
-  --color-stone-50: #f5f1eb;
+  --color-zinc-50: #f6f5f1;
+  --color-stone-50: #efede8;
+
+  /* One small set of corner sizes, so fields, buttons and cards line up. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
 }
 
 :root {
-  --admin-cream: #f5f1eb;
-  --admin-gray: #b6b7ba;
-  --admin-ink: #1c1e22;
-  --admin-ink-muted: #5c5e63;
+  --admin-cream: #efede8;
+  --admin-gray: #d6d2ca;
+  --admin-ink: #272b36;
+  --admin-ink-muted: #595d66;
   --admin-surface: #ffffff;
-  --admin-border: rgba(28, 30, 34, 0.12);
+  --admin-border: #e0ddd6;
+  --admin-border-strong: #cdc9c1;
 }
 
 body {
@@ -213,7 +224,7 @@ a.bg-zinc-950.text-white:hover:not(:disabled),
 button.bg-zinc-900.text-white.rounded-md:hover:not(:disabled),
 a.bg-zinc-900.text-white.rounded-md:hover:not(:disabled),
 button.border-transparent.bg-zinc-950.text-white:hover:not(:disabled) {
-  background-color: #2a2c30 !important;
+  background-color: #353a47 !important;
   color: var(--admin-cream) !important;
 }
 
@@ -279,3 +290,71 @@ main .overflow-hidden.rounded-xl.bg-white.shadow-2xl {
     font-size: 16px !important;
   }
 }
+
+
+@layer base {
+/* ── Shared form details ──────────────────────────────────────────────────
+   Native controls drawn in the admin's ink instead of browser blue. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--admin-ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  border-color: var(--admin-border-strong);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--admin-ink);
+  box-shadow: 0 0 0 3px rgba(39, 43, 54, 0.08);
+  outline: none;
+}
+
+::placeholder {
+  color: #a3a6ad;
+}
+
+/* Collapsible sections (e.g. Export customs): a tidy chevron instead of the browser triangle. */
+details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--admin-border);
+}
+}
+
