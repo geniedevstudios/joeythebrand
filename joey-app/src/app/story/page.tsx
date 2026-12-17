@@ -6,12 +6,14 @@ import AboutSection from "@/components/home/AboutSection";
 import { fetchSiteContentForHome } from "@/lib/fetchSiteContentServer";
 import { fetchCollectionsForHome } from "@/lib/fetchCollectionsServer";
 import { DEFAULT_SITE_CONTENT } from "@/lib/dataStore";
+import { pageMeta } from "@/lib/pageMeta";
 /* eslint-disable @next/next/no-img-element */
 
-export const metadata: Metadata = {
-  title: "Our Story",
-  description: "The story behind JOEY THE BRAND — a contemporary fashion house born in Accra, Ghana. Get in touch, send us a message, or find our locations.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/story",
+  title: "Our Story: a Fashion House in Accra, Ghana",
+  description: "The story behind JOEY THE BRAND, a contemporary fashion house born in Accra, Ghana, redefining modern silhouettes through structure and identity.",
+});
 
 const values = [
   { title: "POWER", body: "We design for presence. Every silhouette is intentional." },

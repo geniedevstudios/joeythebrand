@@ -115,6 +115,19 @@ export default async function RootLayout({
             })(window,document,'script','dataLayer','GTM-WGFJSVJM');
           `}
         </Script>
+        {/* Microsoft Clarity (heatmaps and session recordings). Live site only, so
+            local testing and preview builds don't count as visitors. */}
+        <Script id="microsoft-clarity" strategy="afterInteractive">
+          {`
+            if (/(^|\\.)joeythebrand\\.com$/.test(location.hostname)) {
+              (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window,document,"clarity","script","zu9qvezzv3");
+            }
+          `}
+        </Script>
         <Script id="org-jsonld" type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",

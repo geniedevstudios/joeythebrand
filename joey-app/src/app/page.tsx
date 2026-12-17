@@ -10,16 +10,17 @@ import { fetchSiteContentForHome } from "@/lib/fetchSiteContentServer";
 import { fetchCollectionsForHome } from "@/lib/fetchCollectionsServer";
 import { DEFAULT_SITE_CONTENT } from "@/lib/dataStore";
 import { getPublicSiteUrl } from "@/lib/emailAssets";
+import { pageMeta } from "@/lib/pageMeta";
 
 /** Fresh hero from Supabase on each request so admin edits show without a stale shell. */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Home | JOEY The brand",
-  alternates: {
-    canonical: "/",
-  },
-};
+export const metadata: Metadata = pageMeta({
+  path: "/",
+  title: "Contemporary Fashion & Bespoke Tailoring in Accra, Ghana | JOEY The brand",
+  description: "JOEY THE BRAND is a contemporary fashion house in Accra, Ghana: men's and women's ready-to-wear, made-to-order pieces and bespoke tailoring, shipped worldwide.",
+  absoluteTitle: true,
+});
 
 export default async function HomePage() {
   const initialSiteContent = (await fetchSiteContentForHome()) ?? DEFAULT_SITE_CONTENT;

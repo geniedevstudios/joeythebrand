@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./shipping.module.css";
 import ShippingHero from "./ShippingHero";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "Shipping & Returns Policy",
-  description: "Information on domestic (Ghana) and international shipping, delivery times, and our return policy.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/shipping",
+  title: "Shipping & Returns: Ghana and Worldwide",
+  description: "Delivery in Accra and across Ghana, international shipping, delivery times and the JOEY THE BRAND returns policy.",
+});
 
 export default function ShippingPage() {
   return (

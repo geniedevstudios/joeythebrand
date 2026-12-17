@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import BespokeClient from "./BespokeClient";
 import { fetchSiteContentForHome } from "@/lib/fetchSiteContentServer";
 import { DEFAULT_SITE_CONTENT } from "@/lib/dataStore";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "Bespoke",
-  description: "Book a bespoke or styling consultation with JOEY THE BRAND.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/bespoke",
+  title: "Bespoke Tailoring & Styling in Accra, Ghana",
+  description: "Book a bespoke tailoring or styling consultation with JOEY THE BRAND in Accra, Ghana: garments designed, measured and made for you.",
+});
 
 export const dynamic = "force-dynamic";
 

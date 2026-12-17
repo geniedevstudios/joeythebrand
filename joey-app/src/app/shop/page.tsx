@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import ShopClient from "./ShopClient";
 import { ShopProductGridSkeleton } from "@/components/shop/ShopProductGridSkeleton";
 import styles from "./ShopClient.module.css";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "Shop",
-  description: "Browse JOEY THE BRAND collections: Always Lit, Limited-Edition, and Sample Sale. Architectural tailoring with cultural depth.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/shop",
+  title: "Men's & Women's Clothing in Accra, Ghana",
+  description: "Shop JOEY THE BRAND ready-to-wear for men and women: architectural tailoring, prints and statement pieces made in Accra, Ghana, with delivery in Ghana and worldwide.",
+});
 
 export default function ShopPage() {
   return (

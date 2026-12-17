@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ContactSection from "@/components/contact/ContactSection";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with JOEY THE BRAND for press, collaborations, custom orders and bespoke inquiries, or find our store in Accra.",
-};
+export const metadata: Metadata = pageMeta({
+  path: "/contact",
+  title: "Contact Our Fashion Studio in Accra, Ghana",
+  description: "Get in touch with JOEY THE BRAND in Accra, Ghana for orders, custom and bespoke pieces, press and collaborations.",
+});
 
 export default function ContactPage() {
   return (

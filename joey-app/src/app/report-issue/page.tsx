@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ReportIssueClient from "./ReportIssueClient";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/report-issue",
   title: "Report an Issue",
-  description: "Encountered a bug or having trouble with your order? Report the issue to our team for quick support.",
-};
+  description: "Having trouble with your JOEY THE BRAND order or the website? Tell our team and we'll help quickly.",
+});
 
 export default function ReportIssuePage() {
   return (

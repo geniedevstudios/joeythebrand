@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../shipping/shipping.module.css";
 import PrivacyHero from "./PrivacyHero";
+import { pageMeta } from "@/lib/pageMeta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy Policy",
-  description:
-    "How JOEY THE BRAND collects, uses, and protects your personal information when you shop or contact us.",
-};
+  description: "How JOEY THE BRAND collects, uses and protects your personal information when you shop or contact us.",
+});
 
 export default function PrivacyPage() {
   return (
